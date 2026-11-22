@@ -140,7 +140,16 @@
   .buff.more { color: var(--muted); }
 
   .bench { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 3px; min-height: 24px; }
-  .bench-pet { min-width: 0; text-align: center; display: flex; flex-direction: column; }
+  .bench-pet { min-width: 0; text-align: center; display: flex; flex-direction: column;
+    background: transparent; color: inherit; font: inherit; padding: 0; border: 1px solid transparent; border-radius: 5px; }
+  .bench-pet[data-bench-pet] { cursor: pointer; }
+  .bench-pet[aria-pressed="true"] { border-color: var(--warm); background: rgba(255,216,138,.1); }
+  .bench-preview { border-top: 1px solid var(--line); padding-top: 4px; }
+  .bench-preview-head { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+  .bench-preview-head button { cursor: pointer; font: inherit; color: var(--text); background: transparent; border: 1px solid var(--line); border-radius: 4px; }
+  .bench-skill { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,65%); gap: 4px; padding: 4px 0; border-bottom: 1px solid var(--line); }
+  .bench-skill-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bench-quote { color: var(--warm); text-align: right; overflow-wrap: anywhere; font-size: 12px; }
   .bench-pet img { order: 1; align-self: center; }
   .bench-pet .hp-track { order: 2; height: 5px; margin-top: 2px; }
   .bench-energy { order: 4; margin-top: 2px; padding: 1px 2px; border-radius: 4px; background: #243d50; font-size: 10px; }
@@ -211,10 +220,12 @@
   var diag = null;   // /api/live/battle 的 state：抓包健康度，用来解释"为什么没数据"
   var snapshotAge = 0;
   var cachedSnapshot = null;
-  var worldData = null, worldView = null, worldChoice = null;
+  var worldData = null, worldView = null, worldChoice = null, worldFilter = '', worldFilterName = '';
+  var worldRefreshing = false, worldRefreshRequested = false, worldRefreshError = '';
   var skillPoolCache = {}, skillPoolRequests = {}, skillPoolQueries = {};
   var poolPreview = null;
   var targetQueries = {}, targetSession = '';
+  var benchQuery = null;
   var historyKey = '';
   var historySession = '';
   var worldStarError = '';
@@ -517,6 +528,7 @@
   }
 
   function quoteText(quote) {
+    if (quote && quote.nonDamaging) return '<span title="' + esc(quote.reason || '') + '">无伤害</span>';
     if (!quote || quote.reason) return '<span title="' + esc(quote && quote.reason || '缺少计算条件') + '">待核实</span>';
     if (Array.isArray(quote.traitScenarios)) return quote.traitScenarios.map(function(branch) {
       return '<div title="' + esc(branch.condition || '') + '"><small>' + esc(branch.label) + ' </small>' + quoteText(branch) + '</div>';
@@ -525,8 +537,9 @@
     var high = quote.perHitMax != null ? quote.perHitMax : quote.normalMax != null ? quote.normalMax : quote.normal;
     var referenceLow = quote.referencePerHitMin != null ? quote.referencePerHitMin : quote.referenceMin;
     var referenceHigh = quote.referencePerHitMax != null ? quote.referencePerHitMax : quote.referenceMax;
-    return damageText(low, high, referenceLow, referenceHigh, quote.hits) +
+    var text = damageText(low, high, referenceLow, referenceHigh, quote.hits) +
       (quote.oneShot ? '<span class="ohko">秒！</span>' : '');
+    return quote.referenceUnavailable ? '<span title="参考值未给出：' + esc(quote.referenceUnavailable) + '">' + text + '</span>' : text;
   }
 
   function targetKey(move) {
@@ -669,7 +682,7 @@
           dmgTitle += "（对方攻击 " + move.damageAtkRange[0] + "~" + move.damageAtkRange[1] + "）";
         }
       } else if (move.damageNonDamaging) {
-        dmg = "无直接伤害";
+        dmg = "无伤害";
         dmgTitle = "变化或防御技能，不产生直接攻击伤害";
       } else if (move.damageNote) {
         dmg = move.damageBeforeKnockoutMissing ? '无力竭前记录' : move.damageNote.includes('历史不完整') ?
@@ -812,6 +825,61 @@
     return rows.length ? '<div class="extra-damage">' + rows.join('') + '</div>' : '';
   }
 
+  function benchPreviewRows() {
+    var query = benchQuery, runtime = (cachedSnapshot || {}).runtime || {};
+    if (!query || !query.open || side !== 'my' || battleMode !== 'pvp') return '';
+    var team = runtime.myTeam || [], actor = team.find(function(p) { return String(p.petId) === query.actorId; });
+    if (!actor || actor === team[activeIndex(cachedSnapshot)] || actor.alive === false || actor.currentHp === 0) { benchQuery = null; return ''; }
+    var fresh = query.token === runtime.snapshotToken;
+    var html = '<section class="bench-preview" aria-label="备战精灵伤害试算"><div class="bench-preview-head"><b>' +
+      esc(actor.petName || actor.name || '备战精灵') + ' · 四技能试算</b><button type="button" data-bench-close aria-label="关闭备战试算">×</button></div>';
+    if (query.pending) html += '<div class="dmg-note" role="status">正在计算对敌方场上精灵的伤害…</div>';
+    else if (query.error) html += '<div class="dmg-note" role="status">' + esc(query.error) + ' <button type="button" class="pool-select" data-bench-retry>重试</button></div>';
+    else if (query.result && fresh) {
+      html += '<div class="dmg-note">目标：' + esc(query.result.targetName || '敌方场上精灵') + '</div>';
+      html += (query.result.moves || []).map(function(row) {
+        var quote = row.estimate || {};
+        function line(q) { return quoteText(q) + (q.response ? '<div>应对 ' + quoteText(q.response) + '</div>' : ''); }
+        var text = quote.choices ? quote.choices.map(function(c) { return '<div>' + esc(c.label) + ' ' + line(c) + '</div>'; }).join('') : line(quote);
+        return '<div class="bench-skill" data-bench-slot="' + esc(row.slot) + '"><span class="bench-skill-name" title="' + esc(row.skillName) + '">' +
+          esc(row.skillName) + '</span><b class="bench-quote">' + text + '</b></div>';
+      }).join('');
+      html += '<div class="dmg-note">' + esc(query.result.note) + '</div>';
+    } else html += '<div class="dmg-note" role="status">状态已更新，正在刷新试算。</div>';
+    return html + '</section>';
+  }
+
+  async function previewBench(petId) {
+    if (!cachedSnapshot) return;
+    var runtime = cachedSnapshot.runtime || {}, enemyIndex = ((runtime.active || {}).enemy || {}).rosterIndex;
+    var target = (runtime.enemyTeam || [])[enemyIndex];
+    var query = benchQuery = {open:true, actorId:String(petId), token:runtime.snapshotToken, pending:true};
+    render(cachedSnapshot);
+    try {
+      if (!target) throw Error('敌方在场精灵尚未确认');
+      var response = await fetch('/api/hud/preview-bench', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+        sessionId:runtime.sessionId,snapshotToken:runtime.snapshotToken,actorPetId:petId,targetPetId:target.petId})});
+      var result = await response.json();
+      if (benchQuery !== query) return;
+      if (!response.ok) throw Error(result.error || '试算失败');
+      if (result.sessionId !== runtime.sessionId || result.snapshotToken !== query.token ||
+          String(result.actorPetId) !== query.actorId || String(result.targetPetId) !== String(target.petId)) throw Error('试算结果与当前目标不匹配');
+      query.result = result;
+    } catch(error) { if (benchQuery !== query) return; query.error = error.message; }
+    query.pending = false;
+    if (benchQuery === query) {
+      render(cachedSnapshot);
+      refreshBench();
+      var view = panel.querySelectorAll('.bench-preview')[0];
+      if (view) view.scrollIntoView({block:'nearest'});
+    }
+  }
+
+  function refreshBench() {
+    var query = benchQuery, runtime = (cachedSnapshot || {}).runtime || {};
+    if (query && query.open && !query.pending && query.token !== runtime.snapshotToken) previewBench(query.actorId);
+  }
+
   function benchRow(team, active) {
     var rest = team.filter(function (entry, index) { return index !== active; }).slice(0, 5);
     if (!rest.length) return '<div class="bench"><span class="none">无替补</span></div>';
@@ -819,10 +887,14 @@
       var hp = hpOf(entry, {}), energy = entry.energy == null ? '?' : entry.energy;
       var title = (entry.petName || entry.name || '') + ' · ' + (isFinite(hp.current) ? hp.current : '?') +
         (hp.frozen > 0 ? '（' + hp.frozen + '）' : '') + '/' + (hp.max || '?') + ' · 能量 ' + energy;
-      return '<div class="bench-pet" title="' + esc(title) + '"><img src="' + esc(iconUrl(entry)) + '" alt="' + esc(entry.petName || entry.name || '') + '" onerror="window.rocoImageError(this)" />' +
+      var clickable = side === 'my' && battleMode === 'pvp' && entry.petId != null && entry.alive !== false && hp.current !== 0;
+      var selected = clickable && benchQuery && benchQuery.open && benchQuery.actorId === String(entry.petId);
+      var tag = clickable ? 'button' : 'div';
+      var attrs = clickable ? ' type="button" data-bench-pet="' + esc(entry.petId) + '" aria-pressed="' + !!selected + '" aria-label="试算' + esc(entry.petName || entry.name || '备战精灵') + '的四技能伤害"' : '';
+      return '<' + tag + ' class="bench-pet"' + attrs + ' title="' + esc(title) + '"><img src="' + esc(iconUrl(entry)) + '" alt="' + esc(entry.petName || entry.name || '') + '" onerror="window.rocoImageError(this)" />' +
         '<span class="bench-energy">⚡' + esc(energy) + '</span><div class="hp-track"><div class="' + hpClass(hp.percent) + '" style="width:' + (isFinite(hp.percent) ? hp.percent : 0) + '%"></div>' +
         (hp.frozenPercent > 0 ? '<div class="hp-frozen-fill" style="width:' + hp.frozenPercent + '%"></div>' : '') + '</div><span class="bench-hp">' +
-        (isFinite(hp.percent) ? hp.percent + '%' : '?') + '</span></div>';
+        (isFinite(hp.percent) ? hp.percent + '%' : '?') + '</span></' + tag + '>';
     }).join("") + "</div>";
   }
 
@@ -853,7 +925,7 @@
       var result = query.result, estimate = result.estimate || {};
       html += '<span title="' + esc(result.note) + '">对我方在场 ' + esc(result.targetName || target.petName || target.name || '?') + ' · ';
       if (estimate.choices) html += estimate.choices.map(function(c) { return '<div>' + esc(c.label) + ' ' + quoteText(c) + (c.response ? ' / 应对 ' + quoteText(c.response) : '') + '</div>'; }).join('');
-      else html += (estimate.nonDamaging ? '无直接伤害' : quoteText(estimate)) + (estimate.response ? ' / 应对 ' + quoteText(estimate.response) : '');
+      else html += (estimate.nonDamaging ? '无伤害' : quoteText(estimate)) + (estimate.response ? ' / 应对 ' + quoteText(estimate.response) : '');
       html += '</span>';
     }
     return html + '</div>';
@@ -957,15 +1029,23 @@
       return '<span title="' + esc(medal.basis || '报文明示佩戴奖牌') + '">' + esc(prefix + medal.name) + '</span>';
     }).join(' · ');
     var point = pet.position || {};
-    var position = point.x != null && point.y != null ? ' · 位置 ' + Math.round(point.x) + ', ' + Math.round(point.y) : '';
+    var position = point.x != null && point.y != null ? '位置 ' + Math.round(point.x) + ', ' + Math.round(point.y) : '';
+    var distance = pet.distanceMeters != null ? ' · 距离 ' + esc(pet.distanceMeters) + '米' : '';
     return '<article class="world-card"><b title="' + esc(pet.identitySource) + '">' + esc(pet.name) + '</b>' +
-      '<p class="dmg-note">实例 ' + esc(pet.actorId) + esc(position) + '</p>' +
+      '<p class="dmg-note" title="' + esc(pet.actorId + ' · ' + position) + '">实例 ' + esc(pet.actorId.slice(-6)) + distance + '</p>' +
       '<p>' + metrics + '</p><p class="world-medals">' + (medals || '暂无可确认的奖牌提示') + '</p>' +
       (!pet.formId ? '<p class="dmg-note">形态映射未确认，暂不预测体型奖牌。</p>' : '') + '</article>';
   }
 
   function renderWorld() {
-    var pets = worldData.pets || [];
+    var nearby = worldData.pets || [], groups = {};
+    function species(p) { return p.formId != null ? 'form:' + p.formId : 'npc:' + p.npcConfigId; }
+    nearby.forEach(function(p) { groups[species(p)] = p.formId != null ? p.name : p.name + '（配置' + p.npcConfigId + '）'; });
+    var filters = '<option value="">全部精灵</option>' + Object.keys(groups).sort(function(a,b) { return groups[a].localeCompare(groups[b], 'zh'); }).map(function(key) {
+      return '<option value="' + esc(key) + '"' + (worldFilter === key ? ' selected' : '') + '>' + esc(groups[key]) + '</option>';
+    }).join('');
+    if (worldFilter && !groups[worldFilter]) filters += '<option value="' + esc(worldFilter) + '" selected>' + esc(worldFilterName) + '</option>';
+    var pets = nearby.filter(function(p) { return !worldFilter || species(p) === worldFilter; });
     var chosen = pets.find(function (p) { return p.instanceKey === worldChoice; });
     if (worldChoice && !chosen) worldChoice = null;
     if (!chosen && worldData.selectedActorId) chosen = pets.find(function (p) { return p.actorId === worldData.selectedActorId; });
@@ -974,19 +1054,40 @@
       var label = p.name + ' #' + p.actorId.slice(-6) + (physical.height ? ' · ' + physical.height.text : '');
       return '<option value="' + esc(p.instanceKey) + '"' + (chosen && p.instanceKey === chosen.instanceKey ? ' selected' : '') + '>' + esc(label) + '</option>';
     }).join('');
-    panel.innerHTML = worldToolbar() + '<b>大世界精灵 · ' + pets.length + '只</b>' +
+    panel.innerHTML = worldToolbar() + '<div class="bench-preview-head"><b>附近' + esc(worldData.radiusMeters || 50) + '米 · ' + pets.length + '只</b>' +
+      '<button type="button" class="pool-select" data-world-refresh' + (worldRefreshing ? ' disabled' : '') + '>' + (worldRefreshing ? '刷新中…' : '手动刷新') + '</button></div>' +
       (diag && !diag.relay_ok ? '<div class="dmg-note">抓包中继离线，以下为历史场景数据。</div>' : '') +
+      '<select class="world-select" data-world-filter aria-label="筛选精灵">' + filters + '</select>' +
       '<select class="world-select" data-world-select aria-label="选择场景精灵实例">' + options + '</select>' +
+      (worldRefreshError ? '<div class="dmg-note" role="status">' + esc(worldRefreshError) + '</div>' : '') +
+      (worldData.notice ? '<div class="dmg-note" role="status">' + esc(worldData.notice) + '</div>' : '') +
+      (!pets.length ? '<div class="dmg-note">' + (worldFilter ? '附近没有符合筛选的精灵。' : '附近暂无已同步精灵。') + '</div>' : '') +
       '<div class="dmg-note">' + esc(chosen ? (worldChoice ? '手动选择实例' : worldData.selectionSource) : '尚未确认当前目标，请选择实例。') + '</div>' +
       (chosen ? worldCard(chosen) + '<button type="button" class="pool-select" data-world-follow>跟随交互目标</button>' : pets.map(worldCard).join('')) +
-      '<div class="dmg-note">列表含场景已同步精灵，可能位于视野外。奖牌预测不代表已经获得。</div>';
+      '<div class="dmg-note">仅显示50米内已同步的精灵。刷新重读已接收数据。奖牌预测不代表已经获得。</div>';
     var select = panel.querySelectorAll('[data-world-select]')[0];
     if (select) select.addEventListener('change', function () { worldChoice = select.value || null; renderWorld(); });
+    var filter = panel.querySelectorAll('[data-world-filter]')[0];
+    if (filter) filter.addEventListener('change', function () { worldFilter = filter.value; worldFilterName = filter.selectedOptions[0].textContent; worldChoice = null; renderWorld(); });
+  }
+
+  function refreshWorld() {
+    worldRefreshing = true; worldRefreshRequested = true; worldRefreshError = ''; lastKey = '';
+    renderWorld();
+    poll();
   }
 
   panel.addEventListener('click', function (event) {
-    var button = event.target.closest('[data-world-mode], [data-world-follow]');
+    var benchButton = event.target.closest('[data-bench-pet], [data-bench-close], [data-bench-retry]');
+    if (benchButton && panel.contains(benchButton)) {
+      if (benchButton.hasAttribute('data-bench-close') || (benchQuery && benchQuery.open && benchQuery.actorId === benchButton.dataset.benchPet)) {
+        benchQuery.open = false; render(cachedSnapshot);
+      } else previewBench(benchButton.dataset.benchPet || (benchQuery || {}).actorId);
+      return;
+    }
+    var button = event.target.closest('[data-world-mode], [data-world-follow], [data-world-refresh]');
     if (!button || !panel.contains(button)) return;
+    if (button.hasAttribute('data-world-refresh')) { refreshWorld(); return; }
     if (button.hasAttribute('data-world-follow')) { worldChoice = null; renderWorld(); return; }
     worldView = button.dataset.worldMode === 'world';
     render(cachedSnapshot);
@@ -994,7 +1095,7 @@
 
   function render(snapshot) {
     if (side === 'enemy' && worldData && (worldView === true || worldView === null &&
-        (!snapshot || (snapshot.runtime || {}).finished) && (worldData.pets || []).length)) {
+        (!snapshot || (snapshot.runtime || {}).finished) && (worldData.epoch > 0 || worldData.positionKnown || (worldData.pets || []).length))) {
       renderWorld(); return;
     }
     if (!snapshot) {
@@ -1004,7 +1105,7 @@
     }
     cachedSnapshot = snapshot;
     var liveSession = String((snapshot.runtime || {}).sessionId || '');
-    if (targetSession !== liveSession) { targetSession = liveSession; targetQueries = {}; poolPreview = null; worldStarError = ''; }
+    if (targetSession !== liveSession) { targetSession = liveSession; targetQueries = {}; poolPreview = null; worldStarError = ''; benchQuery = null; }
     if (side === 'history') {
       var session = String((snapshot.runtime || {}).sessionId || (snapshot.runtime || {}).battleId || '');
       var html = historyRows(snapshot);
@@ -1151,7 +1252,7 @@
       '<div class="skills">' + skillRows(entry) + "</div>" +
       extraDamageRows(entry) +
       '<div class="dmg-note">当前状态伤害估计</div>' +
-      benchRow(team, index) + (side === 'enemy' ? skillPoolRows(entry) : '');
+      benchRow(team, index) + benchPreviewRows() + (side === 'enemy' ? skillPoolRows(entry) : '');
     panel.dataset.inferenceView = viewKey;
     var starSelect = panel.querySelectorAll('[data-world-stars]')[0];
     if (starSelect) starSelect.addEventListener('change', async function() {
@@ -1218,33 +1319,38 @@
   function poll() {
     if (pollPending) return;
     pollPending = true;
+    var forcedWorld = worldRefreshRequested;
+    worldRefreshRequested = false;
     var controller = new AbortController();
     var timer = setTimeout(function () { controller.abort(); }, 1500);
     var query = [];
     if (lastAt) query.push('after=' + encodeURIComponent(lastAt));
-    if (worldData) query.push('worldAfter=' + encodeURIComponent(worldData.revision));
+    if (worldData && !forcedWorld) query.push('worldAfter=' + encodeURIComponent(worldData.revision));
     return fetch("/api/hud/snapshot" + (query.length ? '?' + query.join('&') : ''), { cache: "no-store", signal: controller.signal }).then(function (response) {
       if (!response || !response.ok) throw Error('工作台状态请求失败');
       return response.json();
     }).then(function (data) {
       if (!data) return;
+      if (forcedWorld) { worldRefreshing = false; worldRefreshError = ''; }
       diag = data.state || diag;
       if (data.world) worldData = data.world;
       var payload = data.unchanged ? cachedSnapshot : data.payload || null;
       cachedSnapshot = payload;
       snapshotAge = Math.max(0, Math.floor(data.age_seconds || 0));
-      var key = String(data.at || 0) + "|" + side + "|" + (worldData ? worldData.revision : '') + "|" + (diag ? (diag.key_missing + ":" + diag.relay_ok) : "") + (diag && !diag.relay_ok ? ":" + snapshotAge : "") + (!payload && diag ? ':' + diag.events_seen : '');
+      var key = String(data.at || 0) + "|" + side + "|" + (worldData ? worldData.revision : '') + ':' + worldRefreshing + ':' + worldRefreshError + "|" + (diag ? (diag.key_missing + ":" + diag.relay_ok) : "") + (diag && !diag.relay_ok ? ":" + snapshotAge : "") + (!payload && diag ? ':' + diag.events_seen : '');
       var at = data.at || 0;
       if (key === lastKey && at === lastAt) return;
       lastKey = key;
       lastAt = at;
       render(payload);
+      refreshBench();
     }).catch(function () {
+      if (forcedWorld) { worldRefreshing = false; worldRefreshError = '刷新失败，已保留当前数据。'; }
       diag = Object.assign({}, diag || {}, { fetch_error: '工作台请求暂缓，正在重试' });
       lastKey = '';
       snapshotAge = lastAt ? Math.max(0, Math.floor(Date.now() / 1000 - lastAt)) : 0;
       render(cachedSnapshot);
-    }).finally(function () { clearTimeout(timer); pollPending = false; });
+    }).finally(function () { clearTimeout(timer); pollPending = false; if (worldRefreshRequested) poll(); });
   }
 
   poll();

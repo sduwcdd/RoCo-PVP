@@ -7,18 +7,26 @@ from lab.live_battle import LiveBattleFeed
 
 FIRST = 9007199254740993
 SECOND = FIRST + 1
+AVATAR = SECOND + 1
+ORIGIN = {"x": 0, "y": 0, "z": 0}
+DESTINATION = {"x": 15000, "y": 0, "z": 0}
 
 
-def actor(key=FIRST, *, cfg=10333, height=58, voice=99, born=100):
+def actor(key=FIRST, *, cfg=10333, height=58, voice=99, born=100, position=None):
     return {"npc": {"base": {"actor_id": key, "born_time": born, "lv": 43,
-                             "pt": {"pos": {"x": 100, "y": 200}}},
+                             "pt": {"pos": {"x": 100, "y": 200, "z": 0} if position is None else position}},
                     "npc_base": {"npc_cfg_id": cfg, "height": height, "weight": 12345, "voice": voice}}}
+
+
+def enter_scene():
+    return {"ret_info": {"ret_code": 0}, "scene_inst_id": 700,
+            "self_info": {"avatar": {"base": {"actor_id": AVATAR, "pt": {"pos": ORIGIN}}}}}
 
 
 class WorldPetTests(unittest.TestCase):
     def setUp(self):
         self.world = WorldPets()
-        self.world.handle("0x0152", {"ret_info": {"ret_code": 0}, "scene_inst_id": 700})
+        self.world.handle("0x0152", enter_scene())
 
     def spawn(self, *actors):
         return self.world.handle("0x0413", {"acts": [{"acts": [{"actor_enter": {"actors": list(actors)}}]}]})
@@ -96,9 +104,88 @@ class WorldPetTests(unittest.TestCase):
         self.assertFalse(self.world.handle("0x0414", {"acts": [{"client_move": {"actor_id": FIRST}}]}))
         self.assertIs(before, self.world._snapshot)
 
+    def test_nearby_radius_includes_3d_boundary_and_excludes_unknown_pet_position(self):
+        boundary = {"x": 3000, "y": 0, "z": 4000}
+        self.spawn(actor(position=boundary), actor(SECOND, position={**boundary, "z": 4001}),
+                   actor(SECOND + 10, position={"x": 100, "y": 200}))
+        snapshot = self.world.snapshot()
+        self.assertEqual(snapshot["radiusMeters"], 50)
+        self.assertTrue(snapshot["positionKnown"])
+        self.assertEqual([(p["actorId"], p["distanceMeters"]) for p in snapshot["pets"]], [(str(FIRST), 50)])
+
+    def test_local_movement_can_reveal_cached_pets_and_hide_out_of_range_selection(self):
+        self.spawn(actor(), actor(SECOND, position=DESTINATION))
+        self.world.handle("0x02F1", {"target_pet_npc_id": FIRST})
+        self.world.handle("0x0133", {"to_pos": DESTINATION})
+        snapshot = self.world.snapshot()
+        self.assertEqual([p["actorId"] for p in snapshot["pets"]], [str(SECOND)])
+        self.assertIsNone(snapshot["selectedActorId"])
+        self.world.handle("0x0133", {"to_pos": {"x": 30000, "y": 0, "z": 0}})
+        before = self.world._snapshot
+        self.assertFalse(self.world.handle("0x0133", {"to_pos": {"x": 31000, "y": 0, "z": 0}}))
+        self.assertIs(before, self.world._snapshot)
+
+    def test_teleport_request_hides_old_pets_until_destination_response(self):
+        for request, response, point in ((0x01D7, 0x01D8, "target_pt"), (0x01D9, 0x01DA, "target_pt"),
+                                         (0x184D, 0x184E, "target_pt"), (0x18A4, 0x18A5, "point")):
+            with self.subTest(request=request):
+                self.world.handle("0x0152", enter_scene())
+                self.spawn(actor(), actor(SECOND, position=DESTINATION))
+                self.world.handle(request, {})
+                self.world.handle("0x0133", {"to_pos": ORIGIN})
+                waiting = self.world.snapshot()
+                self.assertFalse(waiting["positionKnown"])
+                self.assertEqual(waiting["pets"], [])
+                self.assertTrue(waiting["notice"])
+                self.world.handle(response, {point: {"pos": DESTINATION}})
+                self.assertEqual([p["actorId"] for p in self.world.snapshot()["pets"]], [str(SECOND)])
+
+    def test_cross_scene_teleport_discards_cached_pets_at_same_coordinates(self):
+        self.spawn(actor())
+        self.world.handle("0x1507", {})
+        self.world.handle("0x1508", {"ret_info": {"ret_code": 0}})
+        self.assertFalse(self.world.snapshot()["positionKnown"])
+        self.world.handle("0x015D", {"to_scene_inst_id": 701, "to_pt": {"pos": ORIGIN}})
+        self.assertEqual(self.world.snapshot()["pets"], [])
+        self.world.handle("0x015C", {"to_scene_inst_id": 701, "to_pt": {"pos": ORIGIN}})
+        snapshot = self.world.snapshot()
+        self.assertTrue(snapshot["positionKnown"])
+        self.assertEqual(snapshot["sceneId"], "701")
+        self.assertEqual(snapshot["pets"], [])
+
+    def test_movement_actions_update_self_and_known_npcs_without_following_other_players(self):
+        self.spawn(actor(), actor(SECOND, position=DESTINATION))
+        move = {"actor_id": AVATAR + 100, "to_pos": DESTINATION}
+        self.assertFalse(self.world.handle("0x0414", {"acts": [{"client_move": move}]}))
+        self.assertEqual([p["actorId"] for p in self.world.snapshot()["pets"]], [str(FIRST)])
+        self.world.handle("0x0414", {"acts": [{"set_npc_pos": {**move, "actor_id": FIRST}}]})
+        self.assertEqual(self.world.snapshot()["pets"], [])
+        self.world.handle("0x0414", {"acts": [{"client_move": {**move, "actor_id": AVATAR}}]})
+        self.assertEqual(len(self.world.snapshot()["pets"]), 2)
+        self.world.handle("0x0414", {"acts": [{"same_cell_teleport": {"actor_id": SECOND, "to_pt": {"pos": ORIGIN}}}]})
+        self.assertEqual([p["actorId"] for p in self.world.snapshot()["pets"]], [str(FIRST)])
+        self.world.handle("0x03F4", {})
+        self.world.handle("0x03F5", {"ret_info": {"ret_code": 0}})
+        self.world.handle("0x0414", {"acts": [{"same_cell_teleport": {"actor_id": AVATAR, "to_pt": {"pos": ORIGIN}}}]})
+        self.assertEqual([p["actorId"] for p in self.world.snapshot()["pets"]], [str(SECOND)])
+
+    def test_missing_position_never_centers_at_origin_or_reuses_pre_teleport_position(self):
+        content = enter_scene()
+        del content["self_info"]["avatar"]["base"]["pt"]
+        self.world.handle("0x0152", content)
+        self.spawn(actor())
+        self.assertEqual(self.world.snapshot()["pets"], [])
+        self.assertFalse(self.world.snapshot()["positionKnown"])
+        self.world.handle("0x0133", {"to_pos": ORIGIN})
+        self.assertEqual(len(self.world.snapshot()["pets"]), 1)
+        self.world.handle("0x01D8", {"ret_info": {"ret_code": 0}})
+        self.assertEqual(self.world.snapshot()["pets"], [])
+        self.assertFalse(self.world.snapshot()["positionKnown"])
+
     def test_live_feed_consumes_scene_events_without_publishing_a_battle(self):
         feed = LiveBattleFeed()
-        feed._get = lambda path: [{"_relay_event_id": 1, "opencode": "0x014B",
+        feed._get = lambda path: [{"_relay_event_id": 1, "opencode": "0x0152", "content": enter_scene()},
+                                  {"_relay_event_id": 2, "opencode": "0x014B",
                                   "content": {"other_actors": [actor()]}}]
         self.assertIsNone(feed.poll_once())
         self.assertIsNone(feed.snapshot())

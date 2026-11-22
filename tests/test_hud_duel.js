@@ -8,13 +8,106 @@ const path = require("node:path");
 function hud(side = "my", overrides = {}) {
   const html = fs.readFileSync(path.join(__dirname,"../web/hud_duel.html"),"utf8");
   let script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
-  script = script.replace("  poll();", "  globalThis.hudTest={radarChart,skillRows,activeIndex,extraDamageRows,render,panel,iconUrl,skillIconUrl,poll,skillPoolRows,poolResults,skillPoolCache,previewPoolSkill,historyRows,benchRow,previewTarget,targetKey,previewListening,listeningPanel,renderWorld,worldCard,setWorldData:value=>{worldData=value},imageError:window.rocoImageError};").replace("  watchRevision();", "");
-  const panel={dataset:{},scrollTop:0,querySelectorAll:()=>[],addEventListener(){},contains:()=>true};
+  script = script.replace(/^  poll\(\);$/m, "  globalThis.hudTest={radarChart,skillRows,activeIndex,extraDamageRows,render,panel,iconUrl,skillIconUrl,poll,skillPoolRows,poolResults,skillPoolCache,previewPoolSkill,historyRows,benchRow,previewTarget,previewBench,benchPreviewRows,refreshBench,targetKey,previewListening,listeningPanel,renderWorld,refreshWorld,worldCard,setWorldData:value=>{worldData=value},imageError:window.rocoImageError};").replace("  watchRevision();", "");
+  const listeners={}; const panel={dataset:{},scrollTop:0,querySelectorAll:()=>[],addEventListener:(name,fn)=>{listeners[name]=fn},contains:()=>true,listeners};
   const context = {URLSearchParams,location:{search:"?side="+side},document:{getElementById:()=>panel},window:{addEventListener(){}},setInterval(){},
     setTimeout(){return 1},clearTimeout(){},AbortController:class {constructor(){this.signal={}}abort(){}},...overrides};
   vm.runInNewContext(script,context);
   return context.hudTest;
 }
+
+test('own PVP reserves request four skills on click and refresh for the current active target',async()=>{
+  const calls=[];
+  const api=hud('my',{fetch:async(url,options)=>{
+    assert.equal(url,'/api/hud/preview-bench');
+    const request=JSON.parse(options.body);calls.push(request);
+    return {ok:true,json:async()=>({...request,targetName:'敌方场上',note:'尚未结算换入触发。',moves:[
+      {slot:1,skillId:7040370,skillName:'火焰箭',estimate:{normalMin:100,normalMax:150,referenceMin:120,referenceMax:120,oneShot:true}},
+      {slot:2,skillId:7020690,skillName:'快速移动',estimate:{nonDamaging:true,reason:'状态技能'}},
+      {slot:3,skillId:7020410,skillName:'音爆',estimate:{normalMin:80,normalMax:100,response:{normalMin:120,normalMax:150}}},
+      {slot:4,skillId:7100260,skillName:'绵里藏针',estimate:{normalMin:30,normalMax:40,hits:2}}]})};
+  }});
+  const snapshot={runtime:{mode:'pvp',sessionId:'bench',snapshotToken:1,
+    myTeam:[{petId:1,name:'在场',moves:[]},{petId:2,name:'备战',currentHp:200,maxHp:300,moves:[]},
+      {petId:3,name:'倒下',alive:false,currentHp:0,moves:[]}],
+    enemyTeam:[{petId:401},{petId:402}],active:{my:{rosterIndex:0},enemy:{rosterIndex:0}}}};
+  api.render(snapshot);assert.equal(calls.length,0);
+  assert.match(api.panel.innerHTML,/data-bench-pet="2"/);
+  assert.doesNotMatch(api.panel.innerHTML,/data-bench-pet="3"/);
+  const button={dataset:{benchPet:'2'},hasAttribute:()=>false};
+  api.panel.listeners.click({target:{closest:()=>button}});
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(calls.length,1);assert.equal(String(calls[0].actorPetId),'2');assert.equal(calls[0].targetPetId,401);
+  assert.equal((api.panel.innerHTML.match(/data-bench-slot=/g)||[]).length,4);
+  assert.match(api.panel.innerHTML,/参考伤害/);assert.match(api.panel.innerHTML,/秒！/);
+  assert.match(api.panel.innerHTML,/无伤害/);assert.match(api.panel.innerHTML,/应对/);
+  snapshot.runtime.snapshotToken=2;snapshot.runtime.active.enemy.rosterIndex=1;
+  api.render(snapshot);assert.doesNotMatch(api.benchPreviewRows(),/data-bench-slot/);
+  api.refreshBench();await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(calls.length,2);assert.equal(calls[1].targetPetId,402);assert.equal(calls[1].snapshotToken,2);
+  api.panel.listeners.click({target:{closest:()=>button}});
+  assert.doesNotMatch(api.panel.innerHTML,/data-bench-slot/);
+  snapshot.runtime.snapshotToken=3;api.render(snapshot);api.refreshBench();
+  assert.equal(calls.length,2);
+  const enemy=hud('enemy');enemy.render(snapshot);
+  assert.doesNotMatch(enemy.panel.innerHTML,/data-bench-pet=/);
+  snapshot.runtime.mode='world';api.render(snapshot);
+  assert.doesNotMatch(api.panel.innerHTML,/data-bench-pet=/);
+});
+
+test('late reserve responses cannot replace a new choice or leak into a new session',async()=>{
+  const pending=[];
+  const api=hud('my',{fetch:async(_,options)=>{const request=JSON.parse(options.body);return new Promise(resolve=>pending.push(()=>resolve({ok:true,json:async()=>({...request,targetName:'敌方',moves:[{slot:1,skillName:'技能'+request.actorPetId,estimate:{normalMin:10,normalMax:20}}]})})))}});
+  const snapshot={runtime:{mode:'pvp',sessionId:'s1',snapshotToken:1,myTeam:[{petId:1,moves:[]},{petId:2,moves:[]},{petId:3,moves:[]}],enemyTeam:[{petId:401}],active:{my:{rosterIndex:0},enemy:{rosterIndex:0}}}};
+  api.render(snapshot);const first=api.previewBench('2'),second=api.previewBench('3');
+  pending[1]();await second;pending[0]();await first;
+  assert.match(api.panel.innerHTML,/技能3/);assert.doesNotMatch(api.panel.innerHTML,/技能2/);
+  const old=api.previewBench('2');snapshot.runtime.sessionId='s2';api.render(snapshot);
+  pending[2]();await old;assert.doesNotMatch(api.panel.innerHTML,/data-bench-slot/);
+});
+
+test('PVP defense and status labels use the short no-damage text',()=>{
+  const api=hud('my');
+  const html=api.skillRows({moves:[{slot:1,skillId:7020780,skillName:'防御',damageNonDamaging:true},
+    {slot:2,skillId:7020690,skillName:'快速移动',damageNonDamaging:true}]});
+  assert.equal((html.match(/>无伤害</g)||[]).length,2);
+  assert.doesNotMatch(html,/无直接伤害|待确认/);
+});
+
+test('world species filters remain selected when nearby species disappear',()=>{
+  const api=hud('enemy');
+  const first={actorId:'100',instanceKey:'1:100',formId:3307,name:'矿晶虫',distanceMeters:12,physical:{}};
+  const second={actorId:'101',instanceKey:'1:101',formId:3510,name:'嗜波螺',distanceMeters:22,physical:{}};
+  const world={revision:1,epoch:1,radiusMeters:50,positionKnown:true,pets:[first,second]};
+  let change;const filter={value:'form:3307',selectedOptions:[{textContent:'矿晶虫'}],addEventListener:(_,fn)=>{change=fn}};
+  api.panel.querySelectorAll=selector=>selector==='[data-world-filter]'?[filter]:[];
+  api.setWorldData(world);api.render(null);change();
+  assert.equal((api.panel.innerHTML.match(/class="world-card"/g)||[]).length,1);
+  assert.match(api.panel.innerHTML,/距离 12米/);
+  assert.doesNotMatch(api.panel.innerHTML,/<b title="[^"]*">嗜波螺/);
+  world.pets=[second];api.renderWorld();
+  assert.match(api.panel.innerHTML,/value="form:3307" selected>矿晶虫/);
+  assert.match(api.panel.innerHTML,/附近没有符合筛选的精灵/);
+  assert.doesNotMatch(api.panel.innerHTML,/class="world-card"/);
+  world.pets=[];world.positionKnown=false;world.notice='等待角色位置同步';api.render(null);
+  assert.match(api.panel.innerHTML,/等待角色位置同步/);
+  assert.match(api.panel.innerHTML,/手动刷新/);
+});
+
+test('manual world refresh forces a full read through the existing single-flight poll',async()=>{
+  const urls=[];let finish;
+  const world={revision:1,epoch:1,radiusMeters:50,positionKnown:true,pets:[]};
+  const reply={ok:true,json:async()=>({at:0,payload:null,world,state:{relay_ok:true}})};
+  const pending=new Promise(resolve=>{finish=resolve});
+  const api=hud('enemy',{fetch:url=>{urls.push(url);return urls.length===1?pending:Promise.resolve(reply)}});
+  api.setWorldData(world);api.render(null);
+  const initial=api.poll();api.refreshWorld();
+  assert.equal(urls.length,1);
+  assert.match(api.panel.innerHTML,/刷新中/);
+  finish(reply);await initial;await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(urls.length,2);assert.match(urls[0],/worldAfter=1/);assert.doesNotMatch(urls[1],/worldAfter/);
+  assert.match(api.panel.innerHTML,/手动刷新/);assert.doesNotMatch(api.panel.innerHTML,/刷新中/);
+});
 
 test('world medals remain bound to exact instances and need an explicit selection',()=>{
   const api=hud('enemy');
@@ -34,7 +127,7 @@ test('world medals remain bound to exact instances and need an explicit selectio
   assert.match(api.panel.innerHTML,/预计·粗嗓门/);
   assert.doesNotMatch(api.panel.innerHTML,/预计·婉转声/);
   let change;const select={value:first.instanceKey,addEventListener:(_,fn)=>{change=fn}};
-  api.panel.querySelectorAll=()=>[select];api.renderWorld();change();
+  api.panel.querySelectorAll=selector=>selector==='[data-world-select]'?[select]:[];api.renderWorld();change();
   assert.match(api.panel.innerHTML,/手动选择实例/);
   assert.match(api.panel.innerHTML,/预计·婉转声/);
   world.pets=[second];api.renderWorld();
@@ -145,7 +238,7 @@ test("non-damaging skills are distinguished from blocked damage estimates",()=>{
     {slot:4,skillId:7020800,skillName:'血气',damageNonDamaging:true}]});
   assert.match(html,/231 ~ 283/);
   assert.match(html,/title="缺少威力历史">待确认/);
-  assert.equal((html.match(/无直接伤害/g)||[]).length,2);
+  assert.equal((html.match(/无伤害/g)||[]).length,2);
 });
 
 test("missing cumulative history is visible without opening a tooltip",()=>{

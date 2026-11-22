@@ -633,7 +633,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self.local_request_allowed():
             return
         path = urlparse(self.path).path
-        if path not in ("/api/hud/world-stars", "/api/hud/preview-target", "/api/hud/publish", "/api/weather/replay", "/api/inference/damage", "/api/preview/damage", "/api/belief", "/api/team-code/parse", "/api/team-codes/parse", "/api/opponent/recognize", "/api/opponent/search", "/api/rules/skill", "/api/rules/turn-plan", "/api/rules/execute-actions", "/api/rules/execute-statuses", "/api/rules/execute-action-status-sequence", "/api/rules/execute-switch", "/api/research/turn", "/api/research/replace", "/api/research/game-skill", "/api/simulation/prepare", "/api/simulation/demo", "/api/simulation/start", "/api/simulation/act", "/api/simulation/replace", "/api/simulation/magic"):
+        if path not in ("/api/hud/world-stars", "/api/hud/preview-bench", "/api/hud/preview-target", "/api/hud/publish", "/api/weather/replay", "/api/inference/damage", "/api/preview/damage", "/api/belief", "/api/team-code/parse", "/api/team-codes/parse", "/api/opponent/recognize", "/api/opponent/search", "/api/rules/skill", "/api/rules/turn-plan", "/api/rules/execute-actions", "/api/rules/execute-statuses", "/api/rules/execute-action-status-sequence", "/api/rules/execute-switch", "/api/research/turn", "/api/research/replace", "/api/research/game-skill", "/api/simulation/prepare", "/api/simulation/demo", "/api/simulation/start", "/api/simulation/act", "/api/simulation/replace", "/api/simulation/magic"):
             self.send_body(404, {"error": "没有这个接口"})
             return
         try:
@@ -644,6 +644,14 @@ class Handler(BaseHTTPRequestHandler):
             if path == '/api/hud/world-stars':
                 from lab.live_battle import shared_feed
                 self.send_body(200, shared_feed().set_world_stars(payload))
+                return
+            if path == '/api/hud/preview-bench':
+                from lab.live_battle import shared_feed
+                from lab.live_damage import preview_bench
+                from lab.trait_runtime import query_scope
+                with query_scope():
+                    result = preview_bench(shared_feed().snapshot(), payload)
+                self.send_body(200, result)
                 return
             if path == '/api/hud/preview-target':
                 from lab.live_battle import shared_feed

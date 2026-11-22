@@ -1,4 +1,9 @@
-# 洛克 PVP 辅助工具 · 1.1.17
+# 洛克 PVP 辅助工具 · 1.1.18
+PVP左侧备战栏支持点击四技能试算。
+防御与状态技能统一显示“无伤害”。
+参考伤害保留已知面板与配置约束。
+大世界新增物种筛选、附近50米与手动刷新。
+详见[本轮核查](docs/verification/pvp-bench-nearby-reference-20261122.md)。
 Windows右侧HUD新增大世界精灵列表。按场景实例关联身体参数与奖牌提示。无明确目标时手动选择，形态歧义不猜测。详见[核查记录](docs/verification/world-pet-medals-20261122.md)。
 本轮修复暴风雪特性、观战累计威力反推和抓包退出。HUD字号缩小1px，左右默认宽度280px。详见[核查记录](docs/verification/growth-capture-compact-20261122.md)。
 新增同先手度出手顺序约束。雷达图可据此缩窄敌方速度。确定加点后标黄，确定速度性格后显示箭头。条件与限制见[核查记录](docs/verification/speed-order-20261121.md)。

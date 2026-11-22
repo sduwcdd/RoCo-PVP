@@ -502,36 +502,74 @@ def attack_bounds(pet: dict, stat: str):
         return None
 
 
-def _reference_panel(pet, stat, opponent):
-    """Counterfactual uninvested stat, keeping known positive nature and live modifiers."""
-    dim = _ATTR_TO_SHORT[stat]
-    race, _source = _race_stats(_effective_base(pet))
-    pairs = _nature_pairs(pet)
-    up = dim if pairs and all(pair[0] == dim for pair in pairs) else None
-    evidence = pet.get("talentEvidence") or {}
-    row = (evidence.get("dimensions") or {}).get(stat) or {}
-    # Protocol base panels contain the actual investment, so recompute this hypothesis.
-    fields = {k: v for k, v in row.items() if k not in ("talent", "talent_add_value", "base_value")}
-    fields.update(talent=0, talent_add_value=0)
-    hypothesis = {**pet, "talentEvidence": {**evidence, "dimensions": {
-        **evidence.get("dimensions", {}), stat: fields}},
-        "initialStats": {k: v for k, v in (pet.get("initialStats") or {}).items() if k != stat},
-        "stats": {k: v for k, v in (pet.get("stats") or {}).items() if k != stat}}
-    values = sorted({value for stars in star_candidates(pet)
-                     for value in stat_candidates(hypothesis, race, dim, 0, up, None, stars)})
-    if not values:
-        raise ValueError("该属性的未加点参考面板尚未核实")
+def _reference_panel(pet, opponent, observed_panels):
+    """Resolve zero investment against the available protocol and inference constraints."""
     from .live_modifiers import panel_candidates
-    return panel_candidates({**pet, "_referenceBaseStats": {stat: values}}, stat, opponent)[0]
+    dims = {stat: _ATTR_TO_SHORT[stat] for stat in observed_panels}
+    evidence = (pet.get("talentEvidence") or {}).get("dimensions") or {}
+    known_zero = set()
+    for stat, dim in dims.items():
+        row = evidence.get(stat) or {}
+        investment = row.get("talent_add_value")
+        if investment is None and not is_world(pet):
+            investment = row.get("talent")
+        talents = _talent_values(pet, dim)
+        if 0 not in talents or (type(investment) is int and investment > 0):
+            raise ValueError("已知个体值排除了未加点假设")
+        if talents == [0] or (type(investment) is int and investment == 0):
+            known_zero.add(dim)
+
+    inference = pet.get("configurationInference") or {}
+    if inference.get("status") in ("model_mismatch", "protocol_model_mismatch"):
+        raise ValueError("下发面板与配置模型冲突，无法核实未加点假设")
+    pairs = _nature_pairs(pet)
+    stars = star_candidates(pet)
+    if inference.get("status") in ("conditional", "protocol", "damage_conflict"):
+        options = inference.get("talent_value_options") or {}
+        if any(dim in options and 0 not in options[dim] for dim in dims.values()):
+            raise ValueError("现有配置约束排除了未加点假设")
+        known_zero.update(dim for dim in dims.values() if options.get(dim) == [0])
+        groups = inference.get("groups") or []
+        if groups:
+            eligible = [group for group in groups if any(
+                all(0 in case["value_options"].get(dim, [0]) for dim in dims.values())
+                for case in group["selection_cases"])]
+            if not eligible:
+                raise ValueError("现有配置约束排除了未加点假设")
+            directions = {(group["directions"]["up"], group["directions"]["down"]) for group in eligible}
+            pairs = [pair for pair in pairs if pair in directions]
+            stars = [s for s in stars if any(group.get("stars", s) == s for group in eligible)]
+    if not pairs or not stars:
+        raise ValueError("未加点假设与现有性格或星级约束冲突")
+
+    race, _ = _race_stats(_effective_base(pet))
+    ups = {pair[0] for pair in pairs}
+    up = next(iter(ups)) if len(ups) == 1 else None
+    panels = {}
+    for stat, dim in dims.items():
+        low, high = min(observed_panels[stat]), max(observed_panels[stat])
+        sent = (pet.get("battleStats") or {}).get(stat)
+        if (dim in known_zero and low == high and type(sent) in (int, float) and sent > 0
+                and stat not in (pet.get("battleStatsEstimated") or {}) and all(down != dim for _, down in pairs)):
+            panels[stat] = [low]
+            continue
+        values = sorted({value for star in stars for value in stat_candidates(pet, race, dim, 0, up, None, star)})
+        if not values:
+            raise ValueError("该属性的未加点参考面板尚未核实")
+        effective, _ = panel_candidates({**pet, "_referenceBaseStats": {stat: values}}, stat, opponent)
+        panels[stat] = [value for value in effective if low <= value <= high]
+        if not panels[stat]:
+            raise ValueError("未加点参考面板与下发面板或推断范围冲突")
+    return panels
 
 
 def _damage_case(attacker, defender, profile, kind, attack_values=None, *, reference=True):
     from .live_modifiers import damage_profile, panel_candidates
+    higher = profile.get("kind") == "higher"
     profile = damage_profile(attacker, defender, profile["skillId"], {**profile, "kind": kind})
     attack_key, defense_key = _PANEL_KEYS[kind]
-    attack, attack_source = panel_candidates(attacker, attack_key, defender)
-    if attack_values is not None:
-        attack = attack_values
+    attack_panels, attack_source = panel_candidates(attacker, attack_key, defender)
+    attack = attack_panels if attack_values is None else attack_values
     defense, defense_source = panel_candidates(defender, defense_key, attacker)
     level_ratio = profile.get("levelTraitDamageRatio")
     def hit(a, d, power, final_factor, critical=1):
@@ -554,19 +592,26 @@ def _damage_case(attacker, defender, profile, kind, attack_values=None, *, refer
         "atkSource": attack_source, "defSource": defense_source,
         "powerRange": profile["powerRange"], "finalMultiplierRange": profile["finalMultiplierRange"], "effects": profile["effects"],
     }
-    if reference and (result["minimum"] != result["maximum"] or profile["kind"] == "higher") and "_simulation_actor" not in attacker:
+    if reference and (result["minimum"] != result["maximum"] or higher) and "_simulation_actor" not in attacker:
         try:
             if attacker.get("side") == 1:
-                reference_attack = _reference_panel(attacker, attack_key, defender)
+                observed = {attack_key: attack_panels}
                 reference_defense = defense
-                if profile["kind"] == "higher":
+                if higher:
                     other_key = "magAtk" if kind == "physical" else "phyAtk"
-                    other_values = _reference_panel(attacker, other_key, defender)
+                    observed[other_key] = panel_candidates(attacker, other_key, defender)[0]
+                panels = _reference_panel(attacker, defender, observed)
+                reference_attack = panels[attack_key]
+                if higher:
                     reference_attack = [value for value in reference_attack if any(
-                        value >= other if kind == "physical" else value > other for other in other_values)]
+                        value >= other if kind == "physical" else value > other for other in panels[other_key])]
+                    if reference_attack:
+                        reference_attack = [value for value in reference_attack if min(attack) <= value <= max(attack)]
+                        if not reference_attack:
+                            raise ValueError("未加点参考与双攻伤害类型的现有约束冲突")
             else:
                 reference_attack = attack
-                reference_defense = _reference_panel(defender, defense_key, attacker)
+                reference_defense = _reference_panel(defender, attacker, {defense_key: defense})[defense_key]
             if reference_attack:
                 result.update(referenceMinimum=hit(min(reference_attack), max(reference_defense), low_power, low_final),
                               referenceMaximum=hit(max(reference_attack), min(reference_defense), high_power, high_final))
@@ -630,14 +675,17 @@ def _estimate_profile(attacker, defender, profile, higher_values=None):
              "criticalPerHitMin": crit_low // hits, "criticalPerHitMax": crit_high // hits,
              "effects": [c["effects"] for c in cases]}
     references = [case for case in cases if "referenceMinimum" in case]
-    if references and not any(case.get("referenceUnavailable") for case in cases):
+    unavailable = dict.fromkeys(case["referenceUnavailable"] for case in cases if case.get("referenceUnavailable"))
+    if unavailable:
+        entry["referenceUnavailable"] = "；".join(unavailable)
+    elif references:
         reference_low = min(case["referenceMinimum"] for case in references)
         reference_high = max(case["referenceMaximum"] for case in references)
         entry.update(referenceMin=reference_low * hits, referenceMax=reference_high * hits,
                      referencePerHitMin=reference_low, referencePerHitMax=reference_high,
                      referenceAssumption="对方对应属性未加个体值；忽略性格减益，保留已知加成；状态、特性和天气照常计算")
-    if "referenceMin" not in entry and any(case.get("referenceUnavailable") for case in cases):
-        entry["referenceUnavailable"] = "；".join(dict.fromkeys(case["referenceUnavailable"] for case in cases if case.get("referenceUnavailable")))
+    elif any(case.get("referenceInapplicable") for case in cases):
+        entry["referenceUnavailable"] = "未加点参考的伤害类型与现有双攻约束冲突"
     if attacker.get("level") not in (None, 60):
         entry["levelDamageCandidate"] = {"attackerLevel": attacker["level"], "calibrated": False,
                                         "source": "data/rules/reviewed-world-npc-stats-1.json"}
@@ -695,14 +743,61 @@ def wish_scenarios(attacker, defender):
                 return {'normalMin': None, 'normalMax': None}
             result = {'normalMin': min(q['normalMin'] for q in quotes), 'normalMax': max(q['normalMax'] for q in quotes),
                       'oneShot': all(q.get('oneShot', False) for q in quotes)}
-            references = [q for q in quotes if q.get('referenceMin') is not None]
-            if references:
-                result.update(referenceMin=min(q['referenceMin'] for q in references),
-                              referenceMax=max(q['referenceMax'] for q in references))
+            unavailable = dict.fromkeys(q['referenceUnavailable'] for q in quotes if q.get('referenceUnavailable'))
+            if unavailable:
+                result['referenceUnavailable'] = '；'.join(unavailable)
+            elif all('referenceMin' in q for q in quotes):
+                result.update(referenceMin=min(q['referenceMin'] for q in quotes),
+                              referenceMax=max(q['referenceMax'] for q in quotes))
             return result
         rows.append({'label': group['label'], 'multiplier': group['multiplier'], 'types': group['types'],
                      **bounds(group[False]), 'response': bounds(group[True])})
     return {'hypothetical': True, 'rows': rows, 'note': '按当前目标实际可出现的愿力属性倍率分组；未知血脉，不代表已确认携带属性。'}
+
+
+def preview_bench(snapshot, request):
+    """Forecast the selected own reserve's four real slots against the active enemy."""
+    if not isinstance(request, dict):
+        raise ValueError('请求应为对象')
+    runtime = (snapshot or {}).get('runtime') or {}
+    if (not runtime.get('sessionId') or not runtime.get('snapshotToken') or request.get('sessionId') != runtime.get('sessionId')
+            or request.get('snapshotToken') != runtime['snapshotToken']):
+        raise ValueError('对局状态已更新，请重新试算')
+    if runtime.get('mode') != 'pvp' or runtime.get('finished'):
+        raise ValueError('替补试算仅适用于进行中的PVP对局')
+    own, other = runtime.get('myTeam') or [], runtime.get('enemyTeam') or []
+    active = runtime.get('active') or {}
+    own_index = (active.get('my') or {}).get('rosterIndex')
+    enemy_index = (active.get('enemy') or {}).get('rosterIndex')
+    if (type(own_index) is not int or not 0 <= own_index < len(own)
+            or type(enemy_index) is not int or not 0 <= enemy_index < len(other)):
+        raise ValueError('双方在场精灵尚未确认')
+    candidates = [p for i, p in enumerate(own)
+                  if i != own_index and str(p.get('petId')) == str(request.get('actorPetId'))]
+    if len(candidates) != 1:
+        raise ValueError('请选择己方场下备战精灵')
+    attacker, defender = candidates[0], other[enemy_index]
+    if attacker.get('alive') is False or attacker.get('currentHp') == 0:
+        raise ValueError('该备战精灵已经倒下')
+    if (str(defender.get('petId')) != str(request.get('targetPetId'))
+            or defender.get('alive') is False or defender.get('currentHp') == 0):
+        raise ValueError('敌方在场精灵已变化或已经倒下')
+    moves = [m for m in attacker.get('moves') or [] if type(m.get('slot')) is int and 1 <= m['slot'] <= 4]
+    if len({m['slot'] for m in moves}) != len(moves):
+        raise ValueError('已携带技能槽位冲突，无法试算')
+    estimates = {q['slot']: q for q in estimate_moves({**attacker, 'moves': moves}, defender)}
+    by_slot = {m['slot']: m for m in moves}
+    rows = []
+    for slot in range(1, 5):
+        move = by_slot.get(slot, {})
+        sid = move.get('skillId')
+        name = move.get('skillName') or (battle_data.skill_info(sid).get('name') if type(sid) is int else None)
+        rows.append({'slot': slot, 'skillId': sid, 'skillName': name or '技能未下发', 'cost': move.get('cost'),
+                     'estimate': estimates.get(slot, {'reason': '该槽技能未下发，不能从技能池补入'})})
+    return {'sessionId': runtime['sessionId'], 'snapshotToken': runtime['snapshotToken'],
+            'actorPetId': attacker.get('petId'), 'actorName': attacker.get('petName') or attacker.get('name'),
+            'targetPetId': defender.get('petId'), 'targetName': defender.get('petName') or defender.get('name'),
+            'moves': rows, 'note': '按当前已知面板和状态试算。尚未结算换入触发。'}
 
 
 def preview_target(snapshot, request):
@@ -849,7 +944,8 @@ def _estimate_choices(attacker, defender, profile, spec):
                 return _estimate_profile(attacker, defender, {**selected, 'hits': hits.pop()})
             branch.update(quote(False))
             response = quote(True)
-            if any(response[k] != branch[k] for k in ('normalMin', 'normalMax', 'hits')):
+            if any(response.get(k) != branch.get(k) for k in ('normalMin', 'normalMax', 'hits',
+                   'referenceMin', 'referenceMax', 'referenceUnavailable')):
                 branch['response'] = response
         except (ValueError, KeyError, TypeError) as error:
             branch['reason'] = str(error)
@@ -857,9 +953,8 @@ def _estimate_choices(attacker, defender, profile, spec):
     if any(c.get('reason') for c in choices):
         return {'choices': choices, 'reason': '选择分支存在待核实项，请查看各分支'}
     def signature(c):
-        return (c['normalMin'], c['normalMax'], c['hits'],
-                (c.get('response') or {}).get('normalMin'), (c.get('response') or {}).get('normalMax'),
-                (c.get('response') or {}).get('hits'))
+        keys = ('normalMin', 'normalMax', 'hits', 'referenceMin', 'referenceMax', 'referenceUnavailable')
+        return tuple(q.get(key) for q in (c, c.get('response') or {}) for key in keys)
     if signature(choices[0]) == signature(choices[1]):
         return {k: v for k, v in choices[0].items() if k not in ('option', 'label', 'note')}
     # The legacy aggregate remains a bound; the UI shows the two choices separately.
@@ -872,12 +967,18 @@ def _estimate_choices(attacker, defender, profile, spec):
               'criticalMax': max(c['criticalMax'] for c in choices)}
     for key in ('normal', 'critical', 'perHit', 'response', 'option', 'label', 'note', 'normalPct', 'criticalPct', 'maxPct'):
         result.pop(key, None)
-    references = [choice for choice in choices if choice.get('referenceMin') is not None]
-    if references:
-        result.update(referenceMin=min(q['referenceMin'] for q in references),
-                      referenceMax=max(q['referenceMax'] for q in references),
-                      referencePerHitMin=min(q['referencePerHitMin'] for q in references),
-                      referencePerHitMax=max(q['referencePerHitMax'] for q in references))
+    reference_keys = ('referenceMin', 'referenceMax', 'referencePerHitMin', 'referencePerHitMax', 'referenceAssumption')
+    if all('referenceMin' in q for q in choices):
+        result.update(referenceMin=min(q['referenceMin'] for q in choices),
+                      referenceMax=max(q['referenceMax'] for q in choices),
+                      referencePerHitMin=min(q['referencePerHitMin'] for q in choices),
+                      referencePerHitMax=max(q['referencePerHitMax'] for q in choices))
+    else:
+        for key in reference_keys:
+            result.pop(key, None)
+        unavailable = dict.fromkeys(q['referenceUnavailable'] for q in choices if q.get('referenceUnavailable'))
+        if unavailable:
+            result['referenceUnavailable'] = '；'.join(unavailable)
     result.update(perHitMin=low // result['hits'], perHitMax=high // result['hits'],
                   criticalPerHitMin=result['criticalMin'] // result['hits'],
                   criticalPerHitMax=result['criticalMax'] // result['hits'])
@@ -913,7 +1014,7 @@ def estimate_incoming(attacker: dict, defender: dict) -> list[dict[str, Any]]:
                        "skillId": normal_id, "selectedSlot": None if move.get("observedOnly") else move.get("slot")}
             if profile.get("reason"):
                 entry["reason"] = profile["reason"]
-                entry["nonDamaging"] = battle_data.skill_info(normal_id).get("kind") == "status"
+                entry["nonDamaging"] = battle_data.skill_info(normal_id).get("kind") in ("status", "defense")
                 out.append(entry)
                 continue
             if profile.get("resolvedVariant"):
@@ -935,7 +1036,8 @@ def estimate_incoming(attacker: dict, defender: dict) -> list[dict[str, Any]]:
                                         "skillId": response_id, "selectedSlot": profile.get("selectedSlot")}
                     response = _estimate_profile(attacker, defender, response_profile)
                     spec = specification(normal_id)
-                    if (any(response[k] != entry[k] for k in ("normalMin", "normalMax", "hits"))
+                    if (any(response.get(k) != entry.get(k) for k in ("normalMin", "normalMax", "hits",
+                            "referenceMin", "referenceMax", "referenceUnavailable"))
                             or spec["dam_para"] != spec["response"]["dam_para"]):
                         entry["response"] = {**response, "skillId": response_id, "condition": "应对成功"}
                 except (ValueError, KeyError, TypeError) as error:
