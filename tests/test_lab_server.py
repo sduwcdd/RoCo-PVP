@@ -28,6 +28,8 @@ class LocalServiceTests(unittest.TestCase):
         class QuietHandler(module.Handler):
             def log_message(self,*args):pass
         feed=Mock();feed.state.return_value={"relay_ok":True};feed.snapshot.return_value={"runtime":{}}
+        from lab.world_pets import WorldPets
+        feed.world = WorldPets()
         feed.tracker.snapshot.side_effect=AssertionError("request must not run analysis")
         server=ThreadingHTTPServer(("127.0.0.1",0),QuietHandler)
         worker=Thread(target=server.serve_forever,daemon=True);worker.start()
@@ -37,6 +39,12 @@ class LocalServiceTests(unittest.TestCase):
             with patch("lab.live_battle.shared_feed",return_value=feed),patch.object(module,"_SKILL_ICON_ALIAS",{}):
                 self.assertNotIn("snapshot",json.load(opener.open(base+"/api/live/battle?state=1",timeout=2)))
                 self.assertEqual(json.load(opener.open(base+"/api/live/battle",timeout=2))["snapshot"],{"runtime":{}})
+                world = json.load(opener.open(base+"/api/world/pets",timeout=2))
+                self.assertEqual(world["pets"], [])
+                response = json.load(opener.open(base+"/api/hud/snapshot",timeout=2))
+                self.assertEqual(response["world"], world)
+                cached = json.load(opener.open(base+"/api/hud/snapshot?worldAfter=0",timeout=2))
+                self.assertNotIn("world", cached)
                 feed.tracker.snapshot.assert_not_called()
                 for url in ("/roco-pet-avatars-id/3776.png","/roco-skill-icons/706026000.png"):
                     with opener.open(base+url,timeout=2) as response:

@@ -485,7 +485,8 @@ class Handler(BaseHTTPRequestHandler):
                 at = HUD_SNAPSHOT["at"]
                 payload = HUD_SNAPSHOT["payload"]
             from lab.live_battle import shared_feed
-            state = shared_feed().state()
+            feed = shared_feed()
+            state = feed.state()
             body = {"at": at, "age_seconds": (time.time() - at) if at else None,
                     "state": {k:state[k] for k in ("relay_ok", "capture", "key_missing", "hint", "last_error", "events_seen", "replay_archive") if k in state}}
             try:
@@ -496,7 +497,13 @@ class Handler(BaseHTTPRequestHandler):
                 body["unchanged"] = True
             else:
                 body["payload"] = payload
+            world_after = (parse_qs(urlparse(self.path).query).get("worldAfter") or [""])[0]
+            if world_after != str(feed.world.revision):
+                body["world"] = feed.world.snapshot()
             self.send_body(200, body)
+        elif path == "/api/world/pets":
+            from lab.live_battle import shared_feed
+            self.send_body(200, shared_feed().world.snapshot())
         elif path == "/api/hud/revision":
             # 常驻悬浮窗靠这个自己重载：前端文件一改（或后端重启），revision 就变。
             # 只读文件元数据，不读内容，成本可以忽略。

@@ -8,13 +8,41 @@ const path = require("node:path");
 function hud(side = "my", overrides = {}) {
   const html = fs.readFileSync(path.join(__dirname,"../web/hud_duel.html"),"utf8");
   let script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
-  script = script.replace("  poll();", "  globalThis.hudTest={radarChart,skillRows,activeIndex,extraDamageRows,render,panel,iconUrl,skillIconUrl,poll,skillPoolRows,poolResults,skillPoolCache,previewPoolSkill,historyRows,benchRow,previewTarget,targetKey,previewListening,listeningPanel,imageError:window.rocoImageError};").replace("  watchRevision();", "");
-  const panel={dataset:{},scrollTop:0,querySelectorAll:()=>[]};
+  script = script.replace("  poll();", "  globalThis.hudTest={radarChart,skillRows,activeIndex,extraDamageRows,render,panel,iconUrl,skillIconUrl,poll,skillPoolRows,poolResults,skillPoolCache,previewPoolSkill,historyRows,benchRow,previewTarget,targetKey,previewListening,listeningPanel,renderWorld,worldCard,setWorldData:value=>{worldData=value},imageError:window.rocoImageError};").replace("  watchRevision();", "");
+  const panel={dataset:{},scrollTop:0,querySelectorAll:()=>[],addEventListener(){},contains:()=>true};
   const context = {URLSearchParams,location:{search:"?side="+side},document:{getElementById:()=>panel},window:{addEventListener(){}},setInterval(){},
     setTimeout(){return 1},clearTimeout(){},AbortController:class {constructor(){this.signal={}}abort(){}},...overrides};
   vm.runInNewContext(script,context);
   return context.hudTest;
 }
+
+test('world medals remain bound to exact instances and need an explicit selection',()=>{
+  const api=hud('enemy');
+  const pet=(id,voice,medal)=>({actorId:id,instanceKey:'1:'+id+':10',name:'矿晶虫',formId:3307,
+    identitySource:'历史映射',physical:{height:{text:'0.58米'},voice:{text:voice},medals:[{name:medal,status:'predicted'}]}});
+  const first=pet('9007199254740993','+99','婉转声'),second=pet('9007199254740994','-99','粗嗓门');
+  const world={revision:1,pets:[first,second]};
+  api.setWorldData(world);api.render(null);
+  assert.match(api.panel.innerHTML,/尚未确认当前目标/);
+  assert.match(api.panel.innerHTML,/9007199254740993/);
+  assert.match(api.panel.innerHTML,/9007199254740994/);
+  assert.match(api.panel.innerHTML,/预计·婉转声/);
+  assert.doesNotMatch(api.panel.innerHTML,/已确认·/);
+  world.selectedActorId=second.actorId;world.selectionSource='最近交互目标';
+  api.render(null);
+  assert.match(api.panel.innerHTML,/最近交互目标/);
+  assert.match(api.panel.innerHTML,/预计·粗嗓门/);
+  assert.doesNotMatch(api.panel.innerHTML,/预计·婉转声/);
+  let change;const select={value:first.instanceKey,addEventListener:(_,fn)=>{change=fn}};
+  api.panel.querySelectorAll=()=>[select];api.renderWorld();change();
+  assert.match(api.panel.innerHTML,/手动选择实例/);
+  assert.match(api.panel.innerHTML,/预计·婉转声/);
+  world.pets=[second];api.renderWorld();
+  assert.doesNotMatch(api.panel.innerHTML,/预计·婉转声/);
+  first.name='<精灵>';first.physical.medals[0].name='<奖牌>';
+  assert.match(api.worldCard(first),/&lt;精灵&gt;/);
+  assert.match(api.worldCard(first),/&lt;奖牌&gt;/);
+});
 
 test("speed order constraints narrow the radar and explain confirmed speed investment",()=>{
   const api=hud('enemy');
@@ -429,7 +457,7 @@ test("enemy learnset click previews current opposing active without adding an ob
   const input={addEventListener(){},value:''};
   const details={dataset:{skillQuery:'3003'},addEventListener:(name,fn)=>{handlers[name]=fn},contains:b=>b===button,
     querySelector:selector=>selector==='input'?input:{addEventListener(){}}};
-  const panel={dataset:{},scrollTop:0,querySelectorAll:selector=>selector==='details[data-skill-query]'?[details]:[]};
+  const panel={dataset:{},scrollTop:0,addEventListener(){},querySelectorAll:selector=>selector==='details[data-skill-query]'?[details]:[]};
   const api=hud('enemy',{document:{getElementById:()=>panel},fetch:async(url,init)=>{
     assert.equal(url,'/api/hud/preview-target');calls.push(JSON.parse(init.body));
     return {ok:true,json:async()=>({snapshotToken:7,hypothetical:true,targetName:'我方在场',note:'假设携带',

@@ -1,9 +1,9 @@
 {
-  "version": "1.1.16",
+  "version": "1.1.17",
   "root": ".",
   "snapshot_id": "20261121T162937+0800",
-  "file_count": 5430,
-  "bytes": 456424941,
+  "file_count": 5433,
+  "bytes": 456448826,
   "files": [
     {
       "path": ".gitattributes",
@@ -27,8 +27,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 3581,
-      "sha256": "74a6c1e7ca3d7f403cb5a9f7c2a9e1abede34c4a911b361144954e8d98615777"
+      "bytes": 3807,
+      "sha256": "91b3991e267ee220d2d7293910896204766572a0cb4f1325d149493c8e0bec94"
     },
     {
       "path": "artifacts/action_mechanics_20261025/random_skill_pools.json",
@@ -3026,6 +3026,11 @@
       "sha256": "398d5024f55e1c1c0177cd360007f83f431a947ea22b33e43ec9f58b16f7f061"
     },
     {
+      "path": "docs/verification/world-pet-medals-20261122.md",
+      "bytes": 3222,
+      "sha256": "9e02ee457ffdc5d480639bf75dc6070b3f33efd96f1a81b08edb8aad370192ec"
+    },
+    {
       "path": "docs/verification/world-stat-capture-20261101.json",
       "bytes": 3186,
       "sha256": "4effae79e166223173f7534d8bc39e5a2f314ea35e1b4d0608dfdc17da055df5"
@@ -3257,8 +3262,8 @@
     },
     {
       "path": "lab/live_battle.py",
-      "bytes": 143451,
-      "sha256": "a3b75a5bcb3a5f0aba920c6fa91454788b7ede55f447725ae94fa555694bb2f4"
+      "bytes": 143604,
+      "sha256": "e2d8dc87755498b84006808b8cddd0dd37fc82bf19a0cbe066092f8e50121ff2"
     },
     {
       "path": "lab/live_bridge.py",
@@ -3457,8 +3462,8 @@
     },
     {
       "path": "lab/server.py",
-      "bytes": 39258,
-      "sha256": "1afae81a20eda3ac95cdc2b71e6bb09042759e86e564be1bd44e613595e70799"
+      "bytes": 39648,
+      "sha256": "c5fa8413f27e87e08d7f9f19a0dc224bb907943dd9bde522bda6f89148cd0ac2"
     },
     {
       "path": "lab/simulation.py",
@@ -3604,6 +3609,11 @@
       "path": "lab/weather_runtime.py",
       "bytes": 24088,
       "sha256": "d49fc2f6a6bea74b71c650489e83324dbcb0f51c88ee14034bda03a0e8ef980a"
+    },
+    {
+      "path": "lab/world_pets.py",
+      "bytes": 7380,
+      "sha256": "9b85fe3efdf65e6834556bb66c8b2c440c598da484eca3196fcbea748713a65d"
     },
     {
       "path": "mobile/.gitignore",
@@ -3953,12 +3963,12 @@
     {
       "path": "overlay/package-lock.json",
       "bytes": 150988,
-      "sha256": "d38f14911a41d2b93c9c8a6d42e0d18e0526c61935c20cf4eee663e2586de6ef"
+      "sha256": "1d2bb48642eb214dd4caebe8eaf2dbf7a8687fecb74a0d480fe18f4eb4d65067"
     },
     {
       "path": "overlay/package.json",
       "bytes": 431,
-      "sha256": "9657351198212d560d826817efd4b37ab2bc34c28049c01a7319938b9ffae2d5"
+      "sha256": "504d552268ddc8afee654b072620a955518cc10eb8cd2b97a9a88f5226f43957"
     },
     {
       "path": "overlay/preload.js",
@@ -3968,7 +3978,7 @@
     {
       "path": "overlay/update_config.json",
       "bytes": 109,
-      "sha256": "0ddf6eb9d11b6bb535e62a547f8653e8bce00728a9141f87ac538d4bfb2482c4"
+      "sha256": "0dc6101d00a93aed3a3e7d2a694d2631a4199aa137b22d9c47ca9b8209a2b1d0"
     },
     {
       "path": "requirements-release.txt",
@@ -4507,8 +4517,8 @@
     },
     {
       "path": "tests/test_hud_duel.js",
-      "bytes": 37471,
-      "sha256": "64fb27d4ffb9a62fdbcef611ddc3a6117b385ae4b707f96507d9ba197794ebf8"
+      "bytes": 39269,
+      "sha256": "ba742a704e2fd5a0bf462b60677ce0e5eb3527033a891a7cc56da19668909287"
     },
     {
       "path": "tests/test_hud_render.js",
@@ -4527,8 +4537,8 @@
     },
     {
       "path": "tests/test_lab_server.py",
-      "bytes": 13108,
-      "sha256": "c156d846e03feaaf60ead576b28dda688d2a98b20a1ed2cb657bf811aa41a8d1"
+      "bytes": 13611,
+      "sha256": "a2f9c2ae3691be7d8f904a2d70dc640efbf62f35f352e4b97972e18c3f54a367"
     },
     {
       "path": "tests/test_live_battle.py",
@@ -5014,6 +5024,11 @@
       "path": "tests/test_world_npc_damage.py",
       "bytes": 4920,
       "sha256": "bf993f76f31a8ed27b4bf1270155e6c0176ec2b4854f4cb3ea279e742e1eb056"
+    },
+    {
+      "path": "tests/test_world_pets.py",
+      "bytes": 5494,
+      "sha256": "178003cb7a6c18d0cacc82e1e5fc7531da0ae664304e867407d4075716f60520"
     },
     {
       "path": "tests/test_world_stat_model.py",
@@ -27122,8 +27137,8 @@
     },
     {
       "path": "web/hud_duel.html",
-      "bytes": 76373,
-      "sha256": "93266168f0fa9b8d9ad12403a73e86a28893b46ce1e969c66e011379bcc4308c"
+      "bytes": 81092,
+      "sha256": "f8e67f62d740862990cb33b6f73e564be09e0e4a9d29de57382e43082c6921d0"
     },
     {
       "path": "web/lab.html",
@@ -27163,5 +27178,5 @@
     }
   ],
   "privacy": "No credentials, personal captures, replay DB, teams, signing material, environments or build outputs. Regression fixtures are anonymized.",
-  "release_build_id": "20261122-hud-growth-capture"
+  "release_build_id": "20261122-world-pets"
 }

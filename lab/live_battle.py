@@ -2410,6 +2410,8 @@ class LiveBattleFeed:
         self.on_snapshot = on_snapshot
         self.page = max(20, min(int(page), 500))
         self.tracker = BattleTracker()
+        from lab.world_pets import WorldPets
+        self.world = WorldPets()
         self.archive = archive
         self.archive_error = ''
         self.archive_failures = 0
@@ -2531,6 +2533,7 @@ class LiveBattleFeed:
             opcode = row.get("opencode") or row.get("opcode")
             code = str(opcode or "").strip()
             if not _is_battle_code(code):
+                self.world.handle(opcode, _as_dict(row.get("content")))
                 if code:
                     self.unknown_opcodes[code] = self.unknown_opcodes.get(code, 0) + 1
                 continue

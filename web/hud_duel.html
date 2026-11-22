@@ -184,6 +184,13 @@
   .history-line { padding: 2px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
   .history-my { color: #a7d9ff; } .history-enemy { color: #ffbfab; }
   .history-damage { color: var(--warm); font-weight: 800; }
+  .world-switch { display: flex; gap: 4px; }
+  .world-switch button, .world-select { font: inherit; color: var(--text); background: #243e4d; border: 1px solid var(--line); border-radius: 4px; padding: 3px 5px; }
+  .world-switch button { cursor: pointer; }
+  .world-select { width: 100%; min-width: 0; }
+  .world-card { border-top: 1px solid var(--line); padding: 5px 0; overflow-wrap: anywhere; }
+  .world-card p { margin: 3px 0; }
+  .world-medals { color: var(--warm); font-weight: 800; }
 </style>
 </head>
 <body>
@@ -204,6 +211,7 @@
   var diag = null;   // /api/live/battle 的 state：抓包健康度，用来解释"为什么没数据"
   var snapshotAge = 0;
   var cachedSnapshot = null;
+  var worldData = null, worldView = null, worldChoice = null;
   var skillPoolCache = {}, skillPoolRequests = {}, skillPoolQueries = {};
   var poolPreview = null;
   var targetQueries = {}, targetSession = '';
@@ -935,10 +943,63 @@
     }).join('');
   }
 
+  function worldToolbar() {
+    return side === 'enemy' && worldData ? '<div class="world-switch"><button type="button" data-world-mode="battle">对战</button><button type="button" data-world-mode="world">大世界</button></div>' : '';
+  }
+
+  function worldCard(pet) {
+    var physical = pet.physical || {};
+    var metrics = ['height', 'weight', 'voice'].map(function (key, i) {
+      return physical[key] ? ['身高 ', '体重 ', '音调参数 '][i] + esc(physical[key].text) : '';
+    }).filter(Boolean).join(' · ');
+    var medals = (physical.medals || []).map(function (medal) {
+      var prefix = medal.status === 'confirmed' ? '已确认·' : medal.status === 'boundary' ? '边界待核实·' : '预计·';
+      return '<span title="' + esc(medal.basis || '报文明示佩戴奖牌') + '">' + esc(prefix + medal.name) + '</span>';
+    }).join(' · ');
+    var point = pet.position || {};
+    var position = point.x != null && point.y != null ? ' · 位置 ' + Math.round(point.x) + ', ' + Math.round(point.y) : '';
+    return '<article class="world-card"><b title="' + esc(pet.identitySource) + '">' + esc(pet.name) + '</b>' +
+      '<p class="dmg-note">实例 ' + esc(pet.actorId) + esc(position) + '</p>' +
+      '<p>' + metrics + '</p><p class="world-medals">' + (medals || '暂无可确认的奖牌提示') + '</p>' +
+      (!pet.formId ? '<p class="dmg-note">形态映射未确认，暂不预测体型奖牌。</p>' : '') + '</article>';
+  }
+
+  function renderWorld() {
+    var pets = worldData.pets || [];
+    var chosen = pets.find(function (p) { return p.instanceKey === worldChoice; });
+    if (worldChoice && !chosen) worldChoice = null;
+    if (!chosen && worldData.selectedActorId) chosen = pets.find(function (p) { return p.actorId === worldData.selectedActorId; });
+    var options = '<option value="">选择场景精灵实例</option>' + pets.map(function (p) {
+      var physical = p.physical || {};
+      var label = p.name + ' #' + p.actorId.slice(-6) + (physical.height ? ' · ' + physical.height.text : '');
+      return '<option value="' + esc(p.instanceKey) + '"' + (chosen && p.instanceKey === chosen.instanceKey ? ' selected' : '') + '>' + esc(label) + '</option>';
+    }).join('');
+    panel.innerHTML = worldToolbar() + '<b>大世界精灵 · ' + pets.length + '只</b>' +
+      (diag && !diag.relay_ok ? '<div class="dmg-note">抓包中继离线，以下为历史场景数据。</div>' : '') +
+      '<select class="world-select" data-world-select aria-label="选择场景精灵实例">' + options + '</select>' +
+      '<div class="dmg-note">' + esc(chosen ? (worldChoice ? '手动选择实例' : worldData.selectionSource) : '尚未确认当前目标，请选择实例。') + '</div>' +
+      (chosen ? worldCard(chosen) + '<button type="button" class="pool-select" data-world-follow>跟随交互目标</button>' : pets.map(worldCard).join('')) +
+      '<div class="dmg-note">列表含场景已同步精灵，可能位于视野外。奖牌预测不代表已经获得。</div>';
+    var select = panel.querySelectorAll('[data-world-select]')[0];
+    if (select) select.addEventListener('change', function () { worldChoice = select.value || null; renderWorld(); });
+  }
+
+  panel.addEventListener('click', function (event) {
+    var button = event.target.closest('[data-world-mode], [data-world-follow]');
+    if (!button || !panel.contains(button)) return;
+    if (button.hasAttribute('data-world-follow')) { worldChoice = null; renderWorld(); return; }
+    worldView = button.dataset.worldMode === 'world';
+    render(cachedSnapshot);
+  });
+
   function render(snapshot) {
+    if (side === 'enemy' && worldData && (worldView === true || worldView === null &&
+        (!snapshot || (snapshot.runtime || {}).finished) && (worldData.pets || []).length)) {
+      renderWorld(); return;
+    }
     if (!snapshot) {
       historyKey = '';
-      panel.innerHTML = '<div class="offline">' + offlineText() + "</div>";
+      panel.innerHTML = worldToolbar() + '<div class="offline">' + offlineText() + "</div>";
       return;
     }
     cachedSnapshot = snapshot;
@@ -960,7 +1021,7 @@
     battleMode = (snapshot.runtime && snapshot.runtime.mode) || "pvp";
     var team = pickTeam(snapshot);
     if (!team.length) {
-      panel.innerHTML = '<div class="offline">没有' + (side === "my" ? "我方" : "敌方") +
+      panel.innerHTML = worldToolbar() + '<div class="offline">没有' + (side === "my" ? "我方" : "敌方") +
                         "数据<br>" + offlineText() + "</div>";
       return;
     }
@@ -1057,7 +1118,7 @@
       if (text) physicalBits.push('<span>' + text + '</span>');
     });
 
-    panel.innerHTML =
+    panel.innerHTML = worldToolbar() +
       (snapshot.source === "rkpp-live" && diag && !diag.relay_ok ? '<div class="dmg-note">抓包中继离线 · 历史快照（' + snapshotAge + ' 秒前）</div>' : '') +
       (snapshot.runtime && snapshot.runtime.finished ? '<div class="dmg-note">本局已结束</div>' : '') +
       '<div class="head">' +
@@ -1159,16 +1220,20 @@
     pollPending = true;
     var controller = new AbortController();
     var timer = setTimeout(function () { controller.abort(); }, 1500);
-    return fetch("/api/hud/snapshot" + (lastAt ? '?after=' + encodeURIComponent(lastAt) : ''), { cache: "no-store", signal: controller.signal }).then(function (response) {
+    var query = [];
+    if (lastAt) query.push('after=' + encodeURIComponent(lastAt));
+    if (worldData) query.push('worldAfter=' + encodeURIComponent(worldData.revision));
+    return fetch("/api/hud/snapshot" + (query.length ? '?' + query.join('&') : ''), { cache: "no-store", signal: controller.signal }).then(function (response) {
       if (!response || !response.ok) throw Error('工作台状态请求失败');
       return response.json();
     }).then(function (data) {
       if (!data) return;
       diag = data.state || diag;
+      if (data.world) worldData = data.world;
       var payload = data.unchanged ? cachedSnapshot : data.payload || null;
       cachedSnapshot = payload;
       snapshotAge = Math.max(0, Math.floor(data.age_seconds || 0));
-      var key = String(data.at || 0) + "|" + side + "|" + (diag ? (diag.key_missing + ":" + diag.relay_ok) : "") + (diag && !diag.relay_ok ? ":" + snapshotAge : "") + (!payload && diag ? ':' + diag.events_seen : '');
+      var key = String(data.at || 0) + "|" + side + "|" + (worldData ? worldData.revision : '') + "|" + (diag ? (diag.key_missing + ":" + diag.relay_ok) : "") + (diag && !diag.relay_ok ? ":" + snapshotAge : "") + (!payload && diag ? ':' + diag.events_seen : '');
       var at = data.at || 0;
       if (key === lastKey && at === lastAt) return;
       lastKey = key;
