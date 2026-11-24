@@ -1,9 +1,9 @@
 {
-  "version": "1.1.19",
+  "version": "1.1.20",
   "root": ".",
   "snapshot_id": "20261121T162937+0800",
-  "file_count": 5444,
-  "bytes": 457294257,
+  "file_count": 5514,
+  "bytes": 459019530,
   "files": [
     {
       "path": ".gitattributes",
@@ -27,8 +27,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 3803,
-      "sha256": "0a34f24b78331e3020d70d4f3a62ddf22d4462ba0d813951201eac4f1ea4a67f"
+      "bytes": 4104,
+      "sha256": "88f5109909b4aa89f869f1dc8f0b561b9e0974aa744ee226c732e3209d35715b"
     },
     {
       "path": "artifacts/action_mechanics_20261025/random_skill_pools.json",
@@ -214,6 +214,21 @@
       "path": "artifacts/pet_talent_probe_20261106/PET_TALENT_CONF.json",
       "bytes": 64132,
       "sha256": "40875307c7d78e140a8d634c7001f8800aef55c91bd9e5b0a3c20d438a207f3e"
+    },
+    {
+      "path": "artifacts/skill-icons-20261124/decode-verification.json",
+      "bytes": 137,
+      "sha256": "79e700d1d8198da7f7bdd04d25ed6ac66729dbe7ccbe617e58e461e584500b8b"
+    },
+    {
+      "path": "artifacts/skill-icons-20261124/desktop-verification.json",
+      "bytes": 475,
+      "sha256": "ec45477a96a1bc9d2acba7d5a97d09d122299d46dfb58bf6197225dfcaea5f92"
+    },
+    {
+      "path": "artifacts/skill-icons-20261124/install-verification.json",
+      "bytes": 386,
+      "sha256": "6cb048b8108637c8a8ef04a76c33793ee7736df1ec0a3a66c560fef42ab999b2"
     },
     {
       "path": "artifacts/strength_buff_probe_20261025/energy/GetMaxEnergy.disassembled.txt",
@@ -2212,8 +2227,8 @@
     },
     {
       "path": "docs/BWIKI_UPDATE.md",
-      "bytes": 3682,
-      "sha256": "1c87b8a4427c24ca4272cecd5500ddc8d34bd4d21bcae7d7d5ca02ebfc46f526"
+      "bytes": 3969,
+      "sha256": "4a9842e1a650b139fd465c52af19e9fe011ca1d21d8438980c6bb65e0b9b73b7"
     },
     {
       "path": "docs/CNB_UPDATES.md",
@@ -2946,6 +2961,11 @@
       "sha256": "a0e1a93a3f8759bca352081439e302dd06344a69ae281a56bc3a370339ccb377"
     },
     {
+      "path": "docs/verification/skill-icons-20261124.md",
+      "bytes": 2592,
+      "sha256": "a98b67f0c379f93cb3e0de5fee2fce0a2e3cd50e33f085b5f662ff1b28984f25"
+    },
+    {
       "path": "docs/verification/slot-components-20261026.md",
       "bytes": 2835,
       "sha256": "0ec47593fe3eae56fc25ab650c789a4dbbd530f668c8f3857ba53cfe58132401"
@@ -3507,8 +3527,8 @@
     },
     {
       "path": "lab/server.py",
-      "bytes": 40084,
-      "sha256": "c215738e48f8baac652e37d862e8e17eb5dee40fff062f79ece259f36a520cfe"
+      "bytes": 40042,
+      "sha256": "4fc25c287d615ede3181cdc221ca583ebabefc6c23a44ddaf3a440613566b5f2"
     },
     {
       "path": "lab/simulation.py",
@@ -4008,12 +4028,12 @@
     {
       "path": "overlay/package-lock.json",
       "bytes": 150988,
-      "sha256": "6783fd533ba56f9df8ab2d3fca5e1c41bc072d4d10909bc5556bae7fda8c2893"
+      "sha256": "1c7eba29b546e1356312926af3b14d34c58151e89e7537409c4bb6193c939f75"
     },
     {
       "path": "overlay/package.json",
       "bytes": 431,
-      "sha256": "abc12e128b292d8388c33058cfe594141affa63dab5d74d1c04e60c3dff49497"
+      "sha256": "63bd2206df8f76f87d67863136211c974a1142743c0946d56dce318a878a2523"
     },
     {
       "path": "overlay/preload.js",
@@ -4023,7 +4043,7 @@
     {
       "path": "overlay/update_config.json",
       "bytes": 109,
-      "sha256": "6f5ed303401a06d9d19c29b80bb37e0b778baa9839059be5200e6e4276392100"
+      "sha256": "c71f527bc1d742e1ec2370b07ee691f1f81841c77bf55a174a646b40817f765e"
     },
     {
       "path": "requirements-release.txt",
@@ -4249,6 +4269,11 @@
       "path": "scripts/start_rkpp_live.ps1",
       "bytes": 5708,
       "sha256": "9c159e07d812c955d5a30698f9a10bbd4d1a3f89a0a2428871a7bb655ca29a2a"
+    },
+    {
+      "path": "scripts/sync_bwiki_skill_icons.py",
+      "bytes": 4366,
+      "sha256": "eb90970203aa3c526a3a47aa7093026eee78097578f916d43087c6b162896179"
     },
     {
       "path": "scripts/sync_external_assets.py",
@@ -4904,6 +4929,11 @@
       "path": "tests/test_skill_history_runtime.py",
       "bytes": 8151,
       "sha256": "2d62895e7221a8faaa66f6ef34f9a204fd94f1c68d5e67eab4f25b9c8adfc50f"
+    },
+    {
+      "path": "tests/test_skill_icons.py",
+      "bytes": 2257,
+      "sha256": "bf1ee5768e91f1392a12cb43f8ab6f88e7ddfdeafed0e5ee770abfbbb0c0c16e"
     },
     {
       "path": "tests/test_skill_programs.py",
@@ -19217,8 +19247,8 @@
     },
     {
       "path": "web/assets/roco/manifest.json",
-      "bytes": 41084,
-      "sha256": "09bba0d4a04f7dd13f22db1037e61347f798132e7e8b01173c6d12866ffed956"
+      "bytes": 238847,
+      "sha256": "7fa54356b3e16de6c8a34bda09fcceb2e6975ea1e1d38b1c8d4d086ff8f32971"
     },
     {
       "path": "web/assets/roco/pet-avatars/3001.png",
@@ -24501,6 +24531,11 @@
       "sha256": "f4e34fbbad2541314800d3fb8bce0efcb062a96bb0ec894a31ad21e59039d9db"
     },
     {
+      "path": "web/assets/roco/skill-icons/101117.png",
+      "bytes": 23301,
+      "sha256": "13dd87e27f1169d6e8ddedbb0edbe585cb777101da93c39a5aedc9e8c2813129"
+    },
+    {
       "path": "web/assets/roco/skill-icons/102004.png",
       "bytes": 22324,
       "sha256": "9b3f19f912dd263505953ea24464d60d5005cb3f18fbb0e440b5493252b5959f"
@@ -24584,6 +24619,26 @@
       "path": "web/assets/roco/skill-icons/102045.png",
       "bytes": 20955,
       "sha256": "183b98883165260af16c7277cd2f9cef56c51ff03a6d51dfe32e1212343e9ff8"
+    },
+    {
+      "path": "web/assets/roco/skill-icons/102046.png",
+      "bytes": 23883,
+      "sha256": "28f307fd4a5517989299acc4a6933df39805def6252b46f2c21034133bb048b9"
+    },
+    {
+      "path": "web/assets/roco/skill-icons/102048.png",
+      "bytes": 25880,
+      "sha256": "972169668d4e3bed309f5323cdf47b213c9ba4c0ffe60b2f983c932a72f34da9"
+    },
+    {
+      "path": "web/assets/roco/skill-icons/102050.png",
+      "bytes": 24406,
+      "sha256": "4f4f07725ca292ca7a26b8dbf0c4a710c116c351be77d20a27bee9e66830216e"
+    },
+    {
+      "path": "web/assets/roco/skill-icons/102054.png",
+      "bytes": 20502,
+      "sha256": "8cc171b230f98b801655d08d9cd4eabc76534536a79434746425f8fb9386af79"
     },
     {
       "path": "web/assets/roco/skill-icons/103023.png",
@@ -24671,6 +24726,16 @@
       "sha256": "e93b3521a299de8624d5909567713beceac19a7a8e108c53fe36e98f008a6c08"
     },
     {
+      "path": "web/assets/roco/skill-icons/103050.png",
+      "bytes": 20609,
+      "sha256": "c02da3b1ac233577b433781e5ba6c53fcff7a98942317f030c446bb171331d8e"
+    },
+    {
+      "path": "web/assets/roco/skill-icons/103051.png",
+      "bytes": 22072,
+      "sha256": "3a894e0bace10da20f1cd81e858b591597192638555f839bc6bf5f197b6f0f86"
+    },
+    {
       "path": "web/assets/roco/skill-icons/104001.png",
       "bytes": 30020,
       "sha256": "7a0673e64a147df111bfeb26ab47ded16317a1cea7895292070fccc799e4ea98"
@@ -24746,6 +24811,26 @@
       "sha256": "2f9e92e142deadf9cf61fb2d48e95e38ac83be257197340ba33e53f5143a0b79"
     },
     {
+      "path": "web/assets/roco/skill-icons/104038.png",
+      "bytes": 22550,
+      "sha256": "9327be6866007da1c1eef4e38246ae6eb125f689aeb02d1160a5294a0cfe7efa"
+    },
+    {
+      "path": "web/assets/roco/skill-icons/104041.png",
+      "bytes": 22533,
+      "sha256": "d946b6c8fd17baab66340ec03a00ec51dcf440465ca88a086b5a5b864f5d0c3b"
+    },
+    {
+      "path": "web/assets/roco/skill-icons/104042.png",
+      "bytes": 24884,
+      "sha256": "28957c0cd60f4b3eb393ea330009f15550a439ff48af64698d0ca849c111725e"
+    },
+    {
+      "path": "web/assets/roco/skill-icons/104043.png",
+      "bytes": 25396,
+      "sha256": "198059a3c0ffeee0b902afeca079f757bae7d02f5e201b875fae2c16d42eef8c"
+    },
+    {
       "path": "web/assets/roco/skill-icons/105008.png",
       "bytes": 27136,
       "sha256": "58392ad729c49fa3d7901efbbcf385c7131339f3d7731aa8be507b0af9e99840"
@@ -24779,6 +24864,11 @@
       "path": "web/assets/roco/skill-icons/105015.png",
       "bytes": 22114,
       "sha256": "8cdbaadac9a842b5831971517f2aee5e4fbf773be508cb182c2ae689d4979a0c"
+    },
+    {
+      "path": "web/assets/roco/skill-icons/105021.png",
+      "bytes": 19592,
+      "sha256": "e03c93037738be3b7132ee3f550ce6763b66f3a909d1e228319ca6c70b415034"
     },
     {
       "path": "web/assets/roco/skill-icons/106007.png",
@@ -24861,6 +24951,16 @@
       "sha256": "1ec21c7d7fb20d63dad322c2350e762b87d5faeaed8d6740a8cfc03f94541564"
     },
     {
+      "path": "web/assets/roco/skill-icons/106032.png",
+      "bytes": 24145,
+      "sha256": "dd1c276edd8af3f01e36bc8eb4f33aae10889d5ad63ac73a6966698d7c5abc61"
+    },
+    {
+      "path": "web/assets/roco/skill-icons/106033.png",
+      "bytes": 26327,
+      "sha256": "7737c2343b91340defa6ba098756e3976037dd9df245021849ed816bc56f6522"
+    },
+    {
       "path": "web/assets/roco/skill-icons/107023.png",
       "bytes": 26116,
       "sha256": "5d47ad31ffccb70518fd0459be938bf19af2312fe3f830c34a646539a0ab0cb2"
@@ -24934,6 +25034,11 @@
       "path": "web/assets/roco/skill-icons/107045.png",
       "bytes": 28055,
       "sha256": "73d0f1b23139236827d26e9f50cc8d9191864beb67ac310dad442352ddfa6634"
+    },
+    {
+      "path": "web/assets/roco/skill-icons/107048.png",
+      "bytes": 24629,
+      "sha256": "0985887d6e05a3d0a523b52d7482c6cb153af8af297b3edc511d4e8b4d1fecf7"
     },
     {
       "path": "web/assets/roco/skill-icons/108014.png",
@@ -25026,6 +25131,21 @@
       "sha256": "d3c64bad135a8861c3c93d27449f2a60747b8460d0f06cb1a85306e08543b486"
     },
     {
+      "path": "web/assets/roco/skill-icons/108047.png",
+      "bytes": 22868,
+      "sha256": "c588b2041a9c4f0e6876af689dccf1b54b720a52293add13f30b66e712f762bf"
+    },
+    {
+      "path": "web/assets/roco/skill-icons/108048.png",
+      "bytes": 20307,
+      "sha256": "a771004f469a504870e7cc9eca241b9d29617b74ece3b89ba0ad7970e91ebb72"
+    },
+    {
+      "path": "web/assets/roco/skill-icons/108058.png",
+      "bytes": 23449,
+      "sha256": "3bdd06d89aa9a72891298ff30cdc36f6a4b6bbf4c2df4811125a9081719388c4"
+    },
+    {
       "path": "web/assets/roco/skill-icons/109004.png",
       "bytes": 31175,
       "sha256": "a5f73710630c305c2cc939fa730ab4f1165ec1ff733e81dfc86163be74412493"
@@ -25059,6 +25179,16 @@
       "path": "web/assets/roco/skill-icons/109018.png",
       "bytes": 14055,
       "sha256": "e441ac103ee3d1673068bf45576f8dcd7cb6816ae55e7e3dd43fa5b761fa2631"
+    },
+    {
+      "path": "web/assets/roco/skill-icons/109023.png",
+      "bytes": 23868,
+      "sha256": "05526076bb0bd0dd628de3ff129ead687a362bad8d1195f6627380680456975e"
+    },
+    {
+      "path": "web/assets/roco/skill-icons/109025.png",
+      "bytes": 24888,
+      "sha256": "016b261e1c450b907017a7193155f6a4631464c864973bb970c636376be71606"
     },
     {
       "path": "web/assets/roco/skill-icons/110002.png",
@@ -25136,9 +25266,19 @@
       "sha256": "fa3d23a62ca7504a936ca83ada8cefaa564151ce4d06b8321d6ce6e41e149885"
     },
     {
+      "path": "web/assets/roco/skill-icons/110033.png",
+      "bytes": 25652,
+      "sha256": "4c7dc279104fd4372e038c9ebb3a0e31d8e65e72540d842497bbf24ec9eecc3a"
+    },
+    {
       "path": "web/assets/roco/skill-icons/110034.png",
       "bytes": 30718,
       "sha256": "73be4e354a5f541c2f6da2a67ca3237e3c176866e33b787f60aa6e6daac1c9c7"
+    },
+    {
+      "path": "web/assets/roco/skill-icons/110035.png",
+      "bytes": 23082,
+      "sha256": "e0e691c4d6ecd4082ab3b7cce172272dc7cd99da6e6b68b0d17ff9e178b7b3d2"
     },
     {
       "path": "web/assets/roco/skill-icons/111015.png",
@@ -25196,6 +25336,11 @@
       "sha256": "9f7334e2b02dd2531f56026c011dcdf7f96cc574ae82d04fdd13b00a664fadaa"
     },
     {
+      "path": "web/assets/roco/skill-icons/111032.png",
+      "bytes": 25776,
+      "sha256": "162bca55dc665e6c4b586a96a356779ddb7fe287c3438366975a6ac3ffaa3263"
+    },
+    {
       "path": "web/assets/roco/skill-icons/112009.png",
       "bytes": 31012,
       "sha256": "be80dee9991aa8324d50b6e0bbbe2c70849b2a32adf89dcd814fbc9386824d5b"
@@ -25244,6 +25389,16 @@
       "path": "web/assets/roco/skill-icons/112025.png",
       "bytes": 25634,
       "sha256": "2c79ed8a600e59994388eac371ec005070228b87cc3b67a4d2cc9fd93b90199f"
+    },
+    {
+      "path": "web/assets/roco/skill-icons/112039.png",
+      "bytes": 20771,
+      "sha256": "32b6c066c3d54f4318eeaf8045d32f63599a3dfefc5fd4f75e34a5464dd7720d"
+    },
+    {
+      "path": "web/assets/roco/skill-icons/112040.png",
+      "bytes": 25124,
+      "sha256": "79499956a9d74f47b4464518ce7942792ba98f4308e1dd7bce8c39fae76bbf98"
     },
     {
       "path": "web/assets/roco/skill-icons/113005.png",
@@ -25366,6 +25521,16 @@
       "sha256": "3de7390a82c07b986438f387f802eff892d156cb26610b8bc882097e1dbc2109"
     },
     {
+      "path": "web/assets/roco/skill-icons/114038.png",
+      "bytes": 20042,
+      "sha256": "7b19e76b7e4191062d787157190afd3e063e068e9ebbff57ad02dadf89a89840"
+    },
+    {
+      "path": "web/assets/roco/skill-icons/114039.png",
+      "bytes": 23255,
+      "sha256": "fa1d775b7a0e1d82c7f8fbf5188413b0e0b6a99c115daa280cc83953f66511ef"
+    },
+    {
       "path": "web/assets/roco/skill-icons/115010.png",
       "bytes": 25024,
       "sha256": "9a0f28254eb541e194d2237ded924803b3b4e516cbcc8f23d25ea32cb5df192a"
@@ -25426,6 +25591,11 @@
       "sha256": "1e9eb389c27e8a2fe344ff1432b4374898e88e392da380b090f722af7f8e0859"
     },
     {
+      "path": "web/assets/roco/skill-icons/115032.png",
+      "bytes": 20666,
+      "sha256": "5aec9333dbfeb84e1188c0729f40d0c9734e3c1fbc67fd01c4c1ed214b68050c"
+    },
+    {
       "path": "web/assets/roco/skill-icons/116013.png",
       "bytes": 26147,
       "sha256": "b4d8babaa2c0b49ea2c1f148919da943ed98d3eb52b8c2b40d77e924aff19f91"
@@ -25474,6 +25644,31 @@
       "path": "web/assets/roco/skill-icons/116028.png",
       "bytes": 26307,
       "sha256": "022a5cc63e0cb74196ebabdf815ee66e9bc489bc018a96a90af070d86e40b04a"
+    },
+    {
+      "path": "web/assets/roco/skill-icons/116031.png",
+      "bytes": 23115,
+      "sha256": "977944c712adc18c3a80ddf467dca0d7f851a5dbfc0ff686ede890e2986432d1"
+    },
+    {
+      "path": "web/assets/roco/skill-icons/116032.png",
+      "bytes": 23728,
+      "sha256": "4c27abffd984d936af8052919db07155392ab8c79c56d073d9d57366dee20f8b"
+    },
+    {
+      "path": "web/assets/roco/skill-icons/116034.png",
+      "bytes": 24636,
+      "sha256": "2add103c64d2269cafb77979d0b4fa40d1bde58a6408880d4d381ac37347db7b"
+    },
+    {
+      "path": "web/assets/roco/skill-icons/116038.png",
+      "bytes": 23871,
+      "sha256": "535e5a3fb3d73fd950e3b9d72b3a2a176ee2f13707c9439beccf4033340b9259"
+    },
+    {
+      "path": "web/assets/roco/skill-icons/116039.png",
+      "bytes": 23156,
+      "sha256": "bee0b0253819a0a5a749d410962f9b2ee7e9321bd807f8b6549e6b12bd2aed3e"
     },
     {
       "path": "web/assets/roco/skill-icons/117022.png",
@@ -25561,6 +25756,16 @@
       "sha256": "88b3b44da224ef5a5670cdc6df9f6213db8778a3604d0f7407066fc09112907e"
     },
     {
+      "path": "web/assets/roco/skill-icons/117045.png",
+      "bytes": 21877,
+      "sha256": "3696b6ecfcab768098cfb3e220eaea60e20cfdcf3997eb617db821ca83443ff9"
+    },
+    {
+      "path": "web/assets/roco/skill-icons/117046.png",
+      "bytes": 20503,
+      "sha256": "ec3b4380edead2bd2f56d888ae91a3ebf01ce51a35dd227d49ed246e00456aef"
+    },
+    {
       "path": "web/assets/roco/skill-icons/118004.png",
       "bytes": 24966,
       "sha256": "d33c009c59a6fb58170d2f79325d0727e426b58ecb3e25625e57741660a873d4"
@@ -25629,6 +25834,41 @@
       "path": "web/assets/roco/skill-icons/118036.png",
       "bytes": 28083,
       "sha256": "223068ed3095a8a459e097ffc2fb9ed0d41d578af86bbdfc8f21d272921c3576"
+    },
+    {
+      "path": "web/assets/roco/skill-icons/118040.png",
+      "bytes": 25411,
+      "sha256": "d775f5cf395eb5dd88c5c8443292beb62cdd9e0fefe07ff284fc28c2a1373086"
+    },
+    {
+      "path": "web/assets/roco/skill-icons/118042.png",
+      "bytes": 22558,
+      "sha256": "00319347215c3a498d4b8ddb04b8e15e22c94cff6f1a3e11471731b81f254d55"
+    },
+    {
+      "path": "web/assets/roco/skill-icons/118043.png",
+      "bytes": 23555,
+      "sha256": "649b095ada56537830ba0b8fb2f91147243b2db3bd289b6804146880d496032a"
+    },
+    {
+      "path": "web/assets/roco/skill-icons/118044.png",
+      "bytes": 22935,
+      "sha256": "928045ba77aa1fe2c1e0da48444acdef3d1bbdab34e6cd6b8b72702e0dff2cec"
+    },
+    {
+      "path": "web/assets/roco/skill-icons/118046.png",
+      "bytes": 23823,
+      "sha256": "5bc3798006aca1d6efe61fc6f544f35e6ef4719a8765e0e9b62524781c0b3e32"
+    },
+    {
+      "path": "web/assets/roco/skill-icons/118047.png",
+      "bytes": 23291,
+      "sha256": "6f19265240faf20b2eb10e1c0055d4785a2e7769dd932578600d678d8faaef41"
+    },
+    {
+      "path": "web/assets/roco/skill-icons/118051.png",
+      "bytes": 21579,
+      "sha256": "d980d12b277e1c8938f2daa81540c07f45270368c4e9a1afec0db8dc43b7f371"
     },
     {
       "path": "web/assets/roco/skill-icons/201008.png",
@@ -25746,6 +25986,11 @@
       "sha256": "13ff6fda9d61220e59f43a2c74575e3f9cb0a3b0bdb6f697d3cea30d7c0659d2"
     },
     {
+      "path": "web/assets/roco/skill-icons/205020.png",
+      "bytes": 20402,
+      "sha256": "8d57ad3ac720067408309c003504ea9af28807c2b1ceb7f1f83c8c24573c2128"
+    },
+    {
       "path": "web/assets/roco/skill-icons/206005.png",
       "bytes": 29453,
       "sha256": "23a5fac4aae881e30d285f3a4ce6780ae259546598fea8348f3aeba35f583b36"
@@ -25766,6 +26011,11 @@
       "sha256": "7a8e211466f2dc749e1d6b7111d6945c0bd79d6d1d1ec05086c67ffd2db40285"
     },
     {
+      "path": "web/assets/roco/skill-icons/207046.png",
+      "bytes": 22755,
+      "sha256": "0966d2b542ee720a3cd0ca1b05664da5919506a886520b3968606fdaa45ae617"
+    },
+    {
       "path": "web/assets/roco/skill-icons/208034.png",
       "bytes": 26295,
       "sha256": "d3b26a49b1d0a2a3f962b777081f7ab6252293e205fddf90e61d6ed874a1daa2"
@@ -25774,6 +26024,11 @@
       "path": "web/assets/roco/skill-icons/208041.png",
       "bytes": 29544,
       "sha256": "558e1ac1720d84f9d2f9d761c20d0d314ca028215b0942b04aa9aa50b9b2b791"
+    },
+    {
+      "path": "web/assets/roco/skill-icons/208042.png",
+      "bytes": 24219,
+      "sha256": "0247ff67c8e9bd119ff599825973e19c797ca4c9ab049da09dfe8a9b79efd202"
     },
     {
       "path": "web/assets/roco/skill-icons/209002.png",
@@ -25846,6 +26101,11 @@
       "sha256": "4dd8bd495ff7a8fa3027d34c2bc6124c16267c3fdbc70fb4c0854e3e1f7489b6"
     },
     {
+      "path": "web/assets/roco/skill-icons/212036.png",
+      "bytes": 24360,
+      "sha256": "67e309714765dcf159af184364f0092de80dde9130ec9433a5d96fc2552da40b"
+    },
+    {
       "path": "web/assets/roco/skill-icons/213009.png",
       "bytes": 35404,
       "sha256": "4a2d16dcc67cf4b7ec36c3e44cb62704d265e60f29e18df3c4b08ad691ae3141"
@@ -25854,6 +26114,11 @@
       "path": "web/assets/roco/skill-icons/213014.png",
       "bytes": 28889,
       "sha256": "b3ea7eee69828470c7d3b8478b976ae038b2a08f2f6f8504e1d6ade376fbb430"
+    },
+    {
+      "path": "web/assets/roco/skill-icons/213019.png",
+      "bytes": 23425,
+      "sha256": "ddd1b18fd5c4598bbc172aa3dbefff3aa0c44827ace4a703c073afd4a0ca35a8"
     },
     {
       "path": "web/assets/roco/skill-icons/213020.png",
@@ -25906,6 +26171,11 @@
       "sha256": "abbc4eba37a41bc38d1ffdd3e9b596a65570ae3af3f226911d115c438a676e2a"
     },
     {
+      "path": "web/assets/roco/skill-icons/216035.png",
+      "bytes": 26343,
+      "sha256": "99119ec798c94286280686463a5d7636d0247e79b3836a085fc568c193ace0d9"
+    },
+    {
       "path": "web/assets/roco/skill-icons/217011.png",
       "bytes": 31320,
       "sha256": "eb4fe2fd4059c75732512d2a91e187ff3c22d5c619ea7029c9e8753caef0106f"
@@ -25934,6 +26204,11 @@
       "path": "web/assets/roco/skill-icons/218007.png",
       "bytes": 29902,
       "sha256": "ff0870a0a96d191df590c85c873f8f92075e366b6f5fa5c8ca7745a6f96d3e84"
+    },
+    {
+      "path": "web/assets/roco/skill-icons/218037.png",
+      "bytes": 26822,
+      "sha256": "e64b260bfee87ba6bf97c21fac02a545e11e32442e17067bd09fba9fa89218d4"
     },
     {
       "path": "web/assets/roco/skill-icons/301026.png",
@@ -26036,6 +26311,16 @@
       "sha256": "061e93b65f96165ee4754f7ed9d11b2d8483be34fb0a326c08c74cb871be7fbd"
     },
     {
+      "path": "web/assets/roco/skill-icons/309022.png",
+      "bytes": 22772,
+      "sha256": "32eaa6fb9ff080ba85643f78f7284cbfb17e29d38965b532fef2fda548b98d37"
+    },
+    {
+      "path": "web/assets/roco/skill-icons/309024.png",
+      "bytes": 24200,
+      "sha256": "a2e0ea4557fef670e1feea3967414faf0c8a8ec60da18a3ea79ce9508a7fef44"
+    },
+    {
       "path": "web/assets/roco/skill-icons/310012.png",
       "bytes": 31889,
       "sha256": "3bd16827ee0d07a2f38e117c0b01243d81bd4e04a34ded531d47d922a17c1dcf"
@@ -26066,9 +26351,24 @@
       "sha256": "257e0cb9fc5f513366cd38bb92922273f03d0bfca5aaacc75989d6d8d17d12b8"
     },
     {
+      "path": "web/assets/roco/skill-icons/314035.png",
+      "bytes": 21847,
+      "sha256": "63b53fa5f24db026cb6b2a18e5d09bda1c7cfb4b8e9dce43da0234b0b20feeb7"
+    },
+    {
       "path": "web/assets/roco/skill-icons/315024.png",
       "bytes": 24434,
       "sha256": "cc4366326075c2fd0447b64466e7c4d27e84569b8656de97dc57eb9c4c197f74"
+    },
+    {
+      "path": "web/assets/roco/skill-icons/315035.png",
+      "bytes": 23598,
+      "sha256": "8400b01b0e6b4177414bb844434cb7d46439774eee6edbaa6ca407b20fa4e146"
+    },
+    {
+      "path": "web/assets/roco/skill-icons/316033.png",
+      "bytes": 24290,
+      "sha256": "fbaeaabffce0fc8d4e3c1e592c61b95bc230c4c730e8d24954d5cd33cc49507e"
     },
     {
       "path": "web/assets/roco/skill-icons/317016.png",
@@ -26094,6 +26394,21 @@
       "path": "web/assets/roco/skill-icons/401047.png",
       "bytes": 32727,
       "sha256": "893ece13c67c73d7f073ead4bf7dc03635eb4152f3469f7419f88df8f1b71a94"
+    },
+    {
+      "path": "web/assets/roco/skill-icons/409024.png",
+      "bytes": 26786,
+      "sha256": "af7301251fb487ad1fb7553403761d3a7bb3237381279a24642be8b5d805a4e7"
+    },
+    {
+      "path": "web/assets/roco/skill-icons/409026.png",
+      "bytes": 28210,
+      "sha256": "43d99c83ab0818f599b5d068ad6a04ef79218cad4086b6bff15a460fd67b183e"
+    },
+    {
+      "path": "web/assets/roco/skill-icons/418039.png",
+      "bytes": 27251,
+      "sha256": "5ebebfde57c8b4d76c6aba1ecc9bb2580adbe5d91b3b6067de0ec12487c9f83c"
     },
     {
       "path": "web/assets/roco/skill-icons/700001.png",
@@ -26174,6 +26489,11 @@
       "path": "web/assets/roco/skill-icons/701005.png",
       "bytes": 22834,
       "sha256": "402d3788eb5cd514ffbe3ab89780ee623b2a1094b137b0ae3a7af03dbeefa0fd"
+    },
+    {
+      "path": "web/assets/roco/skill-icons/701013.png",
+      "bytes": 27739,
+      "sha256": "0779a52cb6653275f51ed8432c4445a3181246d14c1def059347560c7eba67fc"
     },
     {
       "path": "web/assets/roco/skill-icons/702001.png",
@@ -26299,6 +26619,11 @@
       "path": "web/assets/roco/skill-icons/702073.png",
       "bytes": 32047,
       "sha256": "886807b363b402ea66f590d9d96bc4fed87a9bdbac8fb8f13b373f238d41813f"
+    },
+    {
+      "path": "web/assets/roco/skill-icons/702082.png",
+      "bytes": 29945,
+      "sha256": "72e192043d04f591ece354c91413efd916183468774831df2a3fbea534692690"
     },
     {
       "path": "web/assets/roco/skill-icons/702085.png",
@@ -26589,6 +26914,11 @@
       "path": "web/assets/roco/skill-icons/708007.png",
       "bytes": 28103,
       "sha256": "49832d18a5d5aaad542384e6ca1e31c61fa300b1a84bc8209312ad92af86bf83"
+    },
+    {
+      "path": "web/assets/roco/skill-icons/708008.png",
+      "bytes": 27803,
+      "sha256": "ea7b2a3cfd87c9552045c1d601bc3b02c54758da49740e71811250c4e438843f"
     },
     {
       "path": "web/assets/roco/skill-icons/708012.png",
@@ -26886,6 +27216,11 @@
       "sha256": "14e43323a66bb516e90e65ca0f53afa31d56f16a14c3c0074e98fec533688caf"
     },
     {
+      "path": "web/assets/roco/skill-icons/714015.png",
+      "bytes": 23608,
+      "sha256": "e43753893e052608e1b11f1172ccfbe7c01675d9d1c6e3de6922e507381ce8be"
+    },
+    {
       "path": "web/assets/roco/skill-icons/715001.png",
       "bytes": 28828,
       "sha256": "1886acedc84e6e9b58b5739a8cd27aaecd29164117c821da71f37a8376d0a988"
@@ -26939,6 +27274,16 @@
       "path": "web/assets/roco/skill-icons/716001.png",
       "bytes": 20728,
       "sha256": "213d3783541fdd93ba01a7ce9633585c5294216e9c37a97c5bae1dd2895b6f02"
+    },
+    {
+      "path": "web/assets/roco/skill-icons/716002.png",
+      "bytes": 20090,
+      "sha256": "fb1018f4d10374144c8427ebe8adb220b70080d0a6da99cd52a43edf1ee6e27d"
+    },
+    {
+      "path": "web/assets/roco/skill-icons/716003.png",
+      "bytes": 21152,
+      "sha256": "30ac863f0ef409117e0c38cdeaa5cc8e28d114023d4cdbc5c407de1320b4a16c"
     },
     {
       "path": "web/assets/roco/skill-icons/716004.png",
@@ -27049,6 +27394,11 @@
       "path": "web/assets/roco/skill-icons/719012.png",
       "bytes": 26682,
       "sha256": "ebff247fb571819b0eeb3fb77c8de1529e6dabc791d18aae5e711a0b0a3e4b90"
+    },
+    {
+      "path": "web/assets/roco/skill-icons/719021.png",
+      "bytes": 24639,
+      "sha256": "bb8a87e97a95ba7ad0f443b250f8c33ad5d0872a721e7d82969c56abd8b87721"
     },
     {
       "path": "web/assets/roco/skill-icons/720001.png",
@@ -27233,5 +27583,5 @@
     }
   ],
   "privacy": "No credentials, personal captures, replay DB, teams, signing material, environments or build outputs. Regression fixtures are anonymized.",
-  "release_build_id": "20261124-order-damage"
+  "release_build_id": "20261124-skill-icons"
 }

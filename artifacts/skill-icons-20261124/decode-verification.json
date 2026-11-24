@@ -1,0 +1,8 @@
+{
+  "electron": "45.2.1",
+  "total": 608,
+  "decoded": 608,
+  "failed": [],
+  "wireAndCatalogIds": true,
+  "source": "compiled-backend"
+}

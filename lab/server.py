@@ -144,14 +144,14 @@ def skill_icon_alias(skill_id):
         except (OSError, ValueError, AttributeError):
             _SKILL_ICON_ALIAS = {}
     key = str(skill_id)
+    if key.isdigit() and int(key) > 9_999_999:
+        key = str(int(key) // 100)
     alias = _SKILL_ICON_ALIAS.get(key)
     if alias:
         return alias
-    # Runtime/unpublished moves also carry an icon resource; wire IDs add two digits.
+    # Runtime/unpublished moves also carry an icon resource in the retained raw table.
     from lab import battle_data
     raw = battle_data._skills().get(key)
-    if raw is None and key.isdigit() and int(key) > 9_999_999:
-        raw = battle_data._skills().get(str(int(key) // 100))
     icon = str((raw or {}).get("icon") or "").rsplit("/", 1)[-1].split(".")[0]
     return icon + ".png" if icon.isdigit() else None
 

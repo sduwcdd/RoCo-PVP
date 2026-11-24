@@ -1,0 +1,19 @@
+{
+  "installerExitCode": 0,
+  "installedVersion": "1.1.20.0",
+  "files": [
+    {
+      "file": "resources/app.asar",
+      "matchesBuild": true
+    },
+    {
+      "file": "resources/backend/roco_backend.exe",
+      "matchesBuild": true
+    },
+    {
+      "file": "resources/backend/_internal/resources.zip",
+      "matchesBuild": true
+    }
+  ],
+  "verified": true
+}
