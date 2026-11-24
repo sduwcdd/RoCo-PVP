@@ -1,9 +1,9 @@
 {
-  "version": "1.1.18",
+  "version": "1.1.19",
   "root": ".",
   "snapshot_id": "20261121T162937+0800",
-  "file_count": 5435,
-  "bytes": 456494917,
+  "file_count": 5442,
+  "bytes": 456520063,
   "files": [
     {
       "path": ".gitattributes",
@@ -27,8 +27,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 4099,
-      "sha256": "bc1b25276150ebec4aaea306cb72a4fa091a1d198b6f6d13368e8b5e5bced339"
+      "bytes": 4320,
+      "sha256": "4fcd4689d1acc448a56b7a87b8d4ef0b0558f74ccfb207a7206987b7fa998e0b"
     },
     {
       "path": "artifacts/action_mechanics_20261025/random_skill_pools.json",
@@ -179,6 +179,31 @@
       "path": "artifacts/layer_reference_probe_20261025/raw/pakchunk4-WindowsNoEditor_3_P/NRC/Content/ScriptC/Data/Bin/BinDataCompressed/EFFECT_CONF.bytes",
       "bytes": 135251,
       "sha256": "ed4f1eb7f32714e0302240233d9e0d33ac04f8fde862c4637c685bf47c9c3456"
+    },
+    {
+      "path": "artifacts/order-damage-20261124/desktop-verification.json",
+      "bytes": 476,
+      "sha256": "b58f07fcfb18f2936a9db50b77f20f6006eb52e31f3ff16c108761232f9758d6"
+    },
+    {
+      "path": "artifacts/order-damage-20261124/install-verification.json",
+      "bytes": 431,
+      "sha256": "97ddfebc9a042bf252897dfdbe79eecaf35cbcb9a7ed2aef6a63ab3d7c4dea22"
+    },
+    {
+      "path": "artifacts/order-damage-20261124/packaged-verification.json",
+      "bytes": 1571,
+      "sha256": "10139d7a1d6b5dfa2b2333245d2f084a96ce7c368756290ffa6ce73a230ebba4"
+    },
+    {
+      "path": "artifacts/order-damage-20261124/reproduction.json",
+      "bytes": 4833,
+      "sha256": "d94002f6d05c3fabc3164934dc1da1f13ac94bb76e2c6cf5833aef21fba4591d"
+    },
+    {
+      "path": "artifacts/order-damage-20261124/ui-verification.json",
+      "bytes": 1318,
+      "sha256": "9a7d949c59e64a334d28838af4e4ee078683d3ee770884af06ea073ac533bda0"
     },
     {
       "path": "artifacts/pet_physical_probe_20261106/findings.json",
@@ -2786,6 +2811,11 @@
       "sha256": "b04319a693914f036135ab824b8250907a1173d7f1faf792a39316a36cb508b6"
     },
     {
+      "path": "docs/verification/order-damage-20261124.md",
+      "bytes": 3471,
+      "sha256": "9f1580bc5b7bc04127307a3fb083ac1c472e6aacee71ddaaa8140509b0ead3cf"
+    },
+    {
       "path": "docs/verification/ordered-departures-20261026.md",
       "bytes": 2625,
       "sha256": "8ad2c817fa49a68b89737ad45b25ce5a27414b3fc346ee6354aefbc46b460b64"
@@ -3267,8 +3297,8 @@
     },
     {
       "path": "lab/live_battle.py",
-      "bytes": 143604,
-      "sha256": "e2d8dc87755498b84006808b8cddd0dd37fc82bf19a0cbe066092f8e50121ff2"
+      "bytes": 143963,
+      "sha256": "d5ca8a85b0ce8e62a6e8af8e2f81e3da0f698c5af84626ae775070a448ecf2f0"
     },
     {
       "path": "lab/live_bridge.py",
@@ -3277,8 +3307,8 @@
     },
     {
       "path": "lab/live_damage.py",
-      "bytes": 57803,
-      "sha256": "36d450d94e91477ec2aace1ced8cebd8711b12f01d994c528ce2bffae932e919"
+      "bytes": 60713,
+      "sha256": "cf4e006a0a4d5ce485acd4c979eccc86b7189c0e6a1ca13964a4770f7cac005a"
     },
     {
       "path": "lab/live_growth.py",
@@ -3297,8 +3327,8 @@
     },
     {
       "path": "lab/live_power.py",
-      "bytes": 29439,
-      "sha256": "53cd1e9034ad5e2b921a065995e12f90f3e0e4d65f0f6034ad976f355c47cf48"
+      "bytes": 32838,
+      "sha256": "a1133720f19bed33b2722f112a7c5499d02a47daa1d642c37879aaa52f1a58a6"
     },
     {
       "path": "lab/live_speed.py",
@@ -3968,12 +3998,12 @@
     {
       "path": "overlay/package-lock.json",
       "bytes": 150988,
-      "sha256": "f0df4005222faa7e0af1d0f3d5fadb64d9bfbc595b634c57192914ac8dae2134"
+      "sha256": "6783fd533ba56f9df8ab2d3fca5e1c41bc072d4d10909bc5556bae7fda8c2893"
     },
     {
       "path": "overlay/package.json",
       "bytes": 431,
-      "sha256": "ded84e596a0f943ea0c219ae4a5e20bf3ae7097433a2217042910a07a1257df8"
+      "sha256": "abc12e128b292d8388c33058cfe594141affa63dab5d74d1c04e60c3dff49497"
     },
     {
       "path": "overlay/preload.js",
@@ -3983,7 +4013,7 @@
     {
       "path": "overlay/update_config.json",
       "bytes": 109,
-      "sha256": "8dfef8c5e44bbfd1274037684edec480eeee270ffa8250e7f4abf491618d0e34"
+      "sha256": "6f5ed303401a06d9d19c29b80bb37e0b778baa9839059be5200e6e4276392100"
     },
     {
       "path": "requirements-release.txt",
@@ -4527,8 +4557,8 @@
     },
     {
       "path": "tests/test_hud_duel.js",
-      "bytes": 45938,
-      "sha256": "e919aef3bc82ae60d0b392c93e3bffc436d79f3c14a2a62faa54856b64972c58"
+      "bytes": 47397,
+      "sha256": "5e38bfc194e55861611720320202b142c9f8783dc848b61d189b4c688a489e57"
     },
     {
       "path": "tests/test_hud_render.js",
@@ -4704,6 +4734,11 @@
       "path": "tests/test_numeric_comparison.py",
       "bytes": 3905,
       "sha256": "3b9fc435e9d1954345b6d8fa2fea9f0aa4d017feee2186258d467b1c6c1388cb"
+    },
+    {
+      "path": "tests/test_order_damage.py",
+      "bytes": 4528,
+      "sha256": "ae2a8efc6aed3803194b37f40d1cf729a2fcd0b0e1489704db06df024e766d09"
     },
     {
       "path": "tests/test_ordered_departures.py",
@@ -27147,8 +27182,8 @@
     },
     {
       "path": "web/hud_duel.html",
-      "bytes": 90083,
-      "sha256": "b543e7b0066edd000f01bdfcc0253063c36b14558dee5dd3caee6616046a4145"
+      "bytes": 90253,
+      "sha256": "44a3b4dff7112fd45c0772eb6db6a9828fb2f709b16199349e2753b2d283321f"
     },
     {
       "path": "web/lab.html",
@@ -27188,5 +27223,5 @@
     }
   ],
   "privacy": "No credentials, personal captures, replay DB, teams, signing material, environments or build outputs. Regression fixtures are anonymized.",
-  "release_build_id": "20261122-bench-nearby-reference"
+  "release_build_id": "20261124-order-damage"
 }

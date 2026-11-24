@@ -74,6 +74,27 @@ test('PVP defense and status labels use the short no-damage text',()=>{
   assert.doesNotMatch(html,/无直接伤害|待确认/);
 });
 
+test('order conditions show separate damage and hit counts on both sides',()=>{
+  for (const side of ['my','enemy']) {
+    const api=hud(side);
+    const branch=(label,hits,n)=>({label,hits,perHitMin:n,perHitMax:n,normalMin:n*hits,normalMax:n*hits});
+    const html=api.skillRows({moves:[
+      {slot:1,skillId:7150060,skillName:'扇风',damageConditionScenarios:[branch('未先手',1,231),branch('先手',1,347)]},
+      {slot:2,skillId:7150090,skillName:'疾风刺',damageConditionScenarios:[branch('未先手',1,50),branch('先手',3,50)]},
+      {slot:3,skillId:7140100,skillName:'反击拳',damageConditionScenarios:[branch('未后手',2,60),branch('后手',3,60)]},
+      {slot:4,skillId:7150350,skillName:'远行',damageConditionScenarios:[branch('未先手',1,100),branch('先手',1,125)]}
+    ]});
+    for (const label of ['未先手','先手','未后手','后手','未先手','先手']) assert.ok(html.includes(label));
+    for (const text of ['231','347','50×3','60×2','60×3','100','125']) assert.ok(html.includes(text),text);
+    assert.doesNotMatch(html,/undefined|NaN|待确认/);
+    const unknown=api.skillRows({moves:[{slot:1,skillId:7150350,skillName:'远行',damageConditionScenarios:[
+      {label:'未先手',reason:'累计次数尚未确认'},
+      {label:'先手',reason:'累计次数尚未确认'}]}]});
+    assert.equal((unknown.match(/>待核实</g)||[]).length,2);
+    assert.match(unknown,/累计次数尚未确认/);
+  }
+});
+
 test('world species filters remain selected when nearby species disappear',()=>{
   const api=hud('enemy');
   const first={actorId:'100',instanceKey:'1:100',formId:3307,name:'矿晶虫',distanceMeters:12,physical:{}};

@@ -1904,9 +1904,13 @@ class BattleTracker:
         def preview_fields(move):
             return {k: deepcopy(v) for k, v in move.items()
                     if k.startswith('damage') or k in ('oneShot', 'lethal')}
+        def move_key(move):
+            sid = move.get('skillId')
+            canonical = battle_data.canonical_skill(sid)
+            return move.get('slot'), sid if canonical.get('canonical_issue') else canonical.get('skill_id', sid)
         if all(p.get('alive') is not False and p.get('currentHp') != 0 for p in pair):
             self._last_live_damage_preview = (key, [
-                {(m.get('slot'), m.get('skillId')): preview_fields(m) for m in p.get('moves', [])}
+                {move_key(m): preview_fields(m) for m in p.get('moves', [])}
                 for p in pair], [{k: deepcopy(p[k]) for k in
                     ('traitDamagePreview', 'markDamage', 'attackMarkDamage', 'wishPreview', 'wishScenarios') if k in p}
                     for p in pair])
@@ -1918,7 +1922,7 @@ class BattleTracker:
             if matched:
                 pet.update(deepcopy(cached[2][index]))
             for move in pet.get('moves', []):
-                old = quotes.get((move.get('slot'), move.get('skillId')))
+                old = quotes.get(move_key(move))
                 for field in list(preview_fields(move)):
                     move.pop(field, None)
                 if old is None:
@@ -2122,6 +2126,7 @@ class BattleTracker:
                     continue
                 move['damageChoices'] = item.get('choices')
                 move['damageTraitScenarios'] = item.get('traitScenarios')
+                move['damageConditionScenarios'] = item.get('conditionScenarios')
                 move['damageCounterPreview'] = bool(item.get('counterPreview'))
                 move["damageNonDamaging"] = bool(item.get("nonDamaging"))
                 if item.get("reason"):
@@ -2179,6 +2184,7 @@ class BattleTracker:
                     continue
                 move['damageChoices'] = item.get('choices')
                 move['damageTraitScenarios'] = item.get('traitScenarios')
+                move['damageConditionScenarios'] = item.get('conditionScenarios')
                 move['damageCounterPreview'] = bool(item.get('counterPreview'))
                 move["damageNonDamaging"] = bool(item.get("nonDamaging"))
                 if item.get("reason"):

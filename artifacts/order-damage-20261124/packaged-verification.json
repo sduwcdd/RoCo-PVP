@@ -1,0 +1,78 @@
+{
+  "version": "1.1.19",
+  "synthetic_6v6": true,
+  "active_four_condition_pairs": true,
+  "bench_four_condition_pairs": true,
+  "conditional_hits": true,
+  "snapshot_unchanged": true,
+  "active_ranges": [
+    {
+      "skillId": 7150060,
+      "conditions": [
+        {
+          "label": "未先手",
+          "normalMin": 294,
+          "normalMax": 294,
+          "hits": 1
+        },
+        {
+          "label": "先手",
+          "normalMin": 441,
+          "normalMax": 441,
+          "hits": 1
+        }
+      ]
+    },
+    {
+      "skillId": 7150090,
+      "conditions": [
+        {
+          "label": "未先手",
+          "normalMin": 98,
+          "normalMax": 98,
+          "hits": 1
+        },
+        {
+          "label": "先手",
+          "normalMin": 294,
+          "normalMax": 294,
+          "hits": 3
+        }
+      ]
+    },
+    {
+      "skillId": 7140100,
+      "conditions": [
+        {
+          "label": "未后手",
+          "normalMin": 48,
+          "normalMax": 48,
+          "hits": 2
+        },
+        {
+          "label": "后手",
+          "normalMin": 72,
+          "normalMax": 72,
+          "hits": 3
+        }
+      ]
+    },
+    {
+      "skillId": 7150350,
+      "conditions": [
+        {
+          "label": "未先手",
+          "normalMin": 77,
+          "normalMax": 77,
+          "hits": 1
+        },
+        {
+          "label": "先手",
+          "normalMin": 115,
+          "normalMax": 115,
+          "hits": 1
+        }
+      ]
+    }
+  ]
+}

@@ -653,6 +653,44 @@ def _higher_attack_values(pet, opponent):
 def _estimate_profile(attacker, defender, profile, higher_values=None):
     if profile.get("reason"):
         raise ValueError(profile["reason"])
+    from .live_power import order_condition_spec
+    order_spec = order_condition_spec(profile['skillId']) if '_simulation_actor' not in attacker else None
+    if order_spec and type(attacker.get(order_spec['flag'])) is not bool:
+        branches = []
+        for flag in (False, True):
+            branch = {'conditionMet': flag, 'label': order_spec['labels'][int(flag)],
+                      'condition': ('满足：' if flag else '不满足：') + order_spec['condition'] + '；不只按速度判断'}
+            try:
+                branch.update(_estimate_profile({**attacker, order_spec['flag']: flag}, defender, profile, higher_values))
+            except (ValueError, KeyError, TypeError) as error:
+                branch['reason'] = str(error)
+            branches.append(branch)
+        if any(q.get('reason') for q in branches):
+            return {'conditionScenarios': branches, 'reason': '出手顺序分支存在未确认条件'}
+        entry = dict(branches[0])
+        for low, high in (('normalMin', 'normalMax'), ('perHitMin', 'perHitMax'),
+                          ('criticalMin', 'criticalMax'), ('criticalPerHitMin', 'criticalPerHitMax')):
+            entry[low], entry[high] = min(q[low] for q in branches), max(q[high] for q in branches)
+        for key in ('normal', 'critical', 'perHit', 'conditionMet', 'label', 'condition',
+                    'referenceMin', 'referenceMax', 'referencePerHitMin', 'referencePerHitMax'):
+            entry.pop(key, None)
+        if all('referenceMin' in q for q in branches):
+            for low, high in (('referenceMin', 'referenceMax'), ('referencePerHitMin', 'referencePerHitMax')):
+                entry[low], entry[high] = min(q[low] for q in branches), max(q[high] for q in branches)
+        elif any(q.get('referenceUnavailable') for q in branches):
+            entry['referenceUnavailable'] = '；'.join(dict.fromkeys(q['referenceUnavailable'] for q in branches if q.get('referenceUnavailable')))
+        hits = {q['hits'] for q in branches}
+        entry.update(hits=next(iter(hits)) if len(hits) == 1 else None, hitCountRange=[min(hits), max(hits)],
+                     exact=False, lethal=all(q.get('lethal') for q in branches),
+                     oneShot=all(q.get('oneShot') for q in branches), possibleLethal=any(q.get('possibleLethal') for q in branches),
+                     branches=[case for q in branches for case in q['branches']],
+                     effects=[effect for q in branches for effect in q['effects']], conditionScenarios=branches)
+        hp = defender.get('maxHp')
+        if isinstance(hp, (int, float)) and hp > 0:
+            entry.update(normalPct=round(entry['normalMin'] * 100 / hp, 1),
+                         criticalPct=round(entry['criticalMin'] * 100 / hp, 1),
+                         maxPct=round(entry['normalMax'] * 100 / hp, 1))
+        return entry
     if profile["kind"] == "higher":
         cases = [_damage_case(attacker, defender, profile, kind, allowed)
                  for kind, allowed in (higher_values if higher_values is not None else _higher_attack_values(attacker, defender)).items() if allowed]

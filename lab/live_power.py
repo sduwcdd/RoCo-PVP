@@ -220,6 +220,47 @@ def entry_burst_powers(attacker, sid, profile):
                    for flag in options})
 
 
+@lru_cache(maxsize=128)
+def _order_condition_spec(sid, stamp):
+    from . import mechanism_runtime as mechanisms
+    from .live_damage import _rules
+    config = mechanisms._configuration(stamp)
+    row = next((r for r in config['skills'] if r['skill_id'] == sid), None)
+    components = (row or {}).get('components', [])
+    if (len(components) != 1 or components[0].get('op') not in ('damage.power', 'damage.hits')
+            or components[0].get('when') not in ('action.first_attack', 'action.later_attack')):
+        return None
+    record = _rules()[1].skill(sid)
+    if canonical_hash(record) != row['record_hash'] or row.get('raw') != record:
+        raise ValueError('先手威力来源已变化，需重新核对')
+    term = components[0]
+    if term['op'] == 'damage.power' and (term.get('target') != 'self' or type(term.get('factor')) is not int
+            or type(term.get('denominator')) is not int or term['denominator'] <= 0):
+        raise ValueError('先手威力倍率来源无效')
+    if term['op'] == 'damage.hits' and (type(term.get('amount')) is not int or term['amount'] < 1):
+        raise ValueError('条件连击次数来源无效')
+    later = term['when'] == 'action.later_attack'
+    return {**term, 'base_power': record['power'],
+            'flag': '_resolved_later_attack' if later else '_resolved_first_attack',
+            'labels': ('未后手', '后手') if later else ('未先手', '先手'),
+            'condition': '本次攻击晚于敌方攻击' if later else '本次攻击先于敌方攻击'}
+
+
+def order_condition_spec(sid):
+    from . import mechanism_runtime as mechanisms
+    sid = battle_data.canonical_skill(sid).get('skill_id', sid)
+    row = _order_condition_spec(sid, mechanisms.CONFIG.stat().st_mtime_ns)
+    if row is not None:
+        return row
+    from .live_growth import descriptor
+    growth = descriptor(sid)
+    if growth and growth['when'] == 'carried.action.first':
+        return {'op': 'history.first_action', 'amount': growth['amount'],
+                'flag': '_preview_round_first_action', 'labels': ('未先手', '先手'),
+                'condition': '本次行动先于敌方行动，累计威力增加一次'}
+    return None
+
+
 def source_power(attacker, defender, sid, profile):
     """Return possible intrinsic powers and final damage factors without mutation."""
     spec = specification(sid)
@@ -230,6 +271,15 @@ def source_power(attacker, defender, sid, profile):
     if rule not in (None, 0, 15, 38) and not components:
         raise ValueError(f"动态伤害规则 {rule} 缺少可核对的当前参数，不能按首项威力代算")
     powers, factors = entry_burst_powers(attacker, sid, profile) or [profile["power"]], [1]
+    order = order_condition_spec(sid) if '_simulation_actor' not in attacker else None
+    if order and order['op'] == 'damage.power':
+        if profile['power'] != order['base_power']:
+            raise ValueError('先手威力必须从已核对的基础威力开始')
+        first = attacker.get(order['flag'])
+        options = (first,) if type(first) is bool else (False, True)
+        # Preserve fractional power, as the existing HUD percentage-power path does.
+        powers = sorted({float(Fraction(str(p)) * (Fraction(order['factor'], order['denominator']) if flag else 1))
+                         for p in powers for flag in options})
     from .live_growth import additions as recovered_additions, descriptor as growth_descriptor
     recovered = recovered_additions(attacker, sid)
     if recovered is not None:
@@ -237,7 +287,8 @@ def source_power(attacker, defender, sid, profile):
         if any(c['op'] not in {'entry_history', 'carried_type_history', 'response_history',
                               'previous_no_attack_history', 'per_use'} for c in components):
             raise ValueError('复合累计技能尚不能独立替换历史项')
-        return sorted({power + add for power in powers for add in recovered}), factors
+        extra = order['amount'] if order and order['op'] == 'history.first_action' and attacker.get(order['flag']) is True else 0
+        return sorted({power + add + extra for power in powers for add in recovered}), factors
     growth = growth_descriptor(sid)
     issue = attacker.get('powerHistoryIssues', {}).get(str((growth or {}).get('skill_id')))
     if growth and issue and attacker.get('skillUseHistoryComplete') is not True:
@@ -476,6 +527,12 @@ def source_power(attacker, defender, sid, profile):
 def resolved_hits(attacker, profile):
     """Shared Moonlight count: living active and reserve members on both sides."""
     sid = battle_data.canonical_skill(profile.get("skillId")).get("skill_id", profile.get("skillId"))
+    order = order_condition_spec(sid) if '_simulation_actor' not in attacker else None
+    if order and order['op'] == 'damage.hits':
+        flag = attacker.get(order['flag'])
+        if type(flag) is not bool:
+            raise ValueError('连击数依赖出手顺序，请分别试算')
+        return order['amount'] if flag else profile['hits']
     if sid != 7160280:
         return profile["hits"]
     from lab.cute_runtime import _data, alive_party_layers

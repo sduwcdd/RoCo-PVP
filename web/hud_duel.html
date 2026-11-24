@@ -529,8 +529,8 @@
 
   function quoteText(quote) {
     if (quote && quote.nonDamaging) return '<span title="' + esc(quote.reason || '') + '">无伤害</span>';
-    if (!quote || quote.reason) return '<span title="' + esc(quote && quote.reason || '缺少计算条件') + '">待核实</span>';
-    if (Array.isArray(quote.traitScenarios)) return quote.traitScenarios.map(function(branch) {
+    if (!quote || quote.reason && !Array.isArray(quote.conditionScenarios)) return '<span title="' + esc(quote && quote.reason || '缺少计算条件') + '">待核实</span>';
+    if (Array.isArray(quote.conditionScenarios || quote.traitScenarios)) return (quote.conditionScenarios || quote.traitScenarios).map(function(branch) {
       return '<div title="' + esc(branch.condition || '') + '"><small>' + esc(branch.label) + ' </small>' + quoteText(branch) + '</div>';
     }).join('');
     var low = quote.perHitMin != null ? quote.perHitMin : quote.normalMin != null ? quote.normalMin : quote.normal;
@@ -734,8 +734,8 @@
           return html;
         }).join('');
       }
-      if (Array.isArray(move.damageTraitScenarios)) {
-        dmg = move.damageTraitScenarios.map(function(branch) {
+      if (Array.isArray(move.damageConditionScenarios || move.damageTraitScenarios)) {
+        dmg = (move.damageConditionScenarios || move.damageTraitScenarios).map(function(branch) {
           var text = '<div title="' + esc(branch.condition || '') + '"><small>' + esc(branch.label) + ' </small>' + quoteText(branch) + '</div>';
           var matched = response && (response.traitScenarios || []).find(function(r) { return r.triggered === branch.triggered; });
           if (matched) text += '<div><small>' + esc(branch.label) + '·应对 </small>' + quoteText(matched) + '</div>';
