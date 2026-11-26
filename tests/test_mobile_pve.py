@@ -23,7 +23,7 @@ class MobilePveTests(unittest.TestCase):
             "player_team": [{"pets": [pet_record(1, 3463)]}], "enemy_team": [{"pets": [enemy]}]}})
 
     def test_metadata_matches_existing_nature_and_physical_mappings(self):
-        self.enter(common={"nature": 2, "weight": 123456, "voice": 99, "height": 200, "wear_medal_conf_id": 1026})
+        self.enter(common={"nature": 2, "weight": 123456, "voice": 99, "height": 200, "wear_medal_conf_id": 1026, "speciality_id": 402})
         result = self.pve.snapshot()
         self.assertTrue(result["ready"])
         enemy = result["enemy"]
@@ -31,6 +31,8 @@ class MobilePveTests(unittest.TestCase):
         physical = battle_data.physical_info(3602, weight=123456, voice=99, height=200, worn_medal_id=1026)
         self.assertEqual(enemy["weightText"], physical["weight"]["text"])
         self.assertEqual(enemy["voiceText"], physical["voice"]["text"])
+        self.assertEqual(enemy['heightText'], physical['height']['text'])
+        self.assertEqual(enemy['specialityName'], '同乘')
         self.assertIn("婉转声", enemy["medals"])
         self.assertFalse({"hp", "stats", "skills", "energy"} & set(enemy))
 
@@ -73,12 +75,14 @@ class MobilePveTests(unittest.TestCase):
         value = {"init_info": {"battle_id": 1, "enemy_team": [{"pets": [{
             "battle_inside_pet_info": {"pet_id": 401, "base_conf_id": 3602, "pos": 1,
                 "skill_round_data": [{"pos": 1, "skill_id": 7040370}]},
-            "battle_common_pet_info": {"nature": 2, "weight": 123456, "voice": 99}}]}]}}
+            "battle_common_pet_info": {"nature": 2, "weight": 123456, "voice": 99, "height": 200, "speciality_id": 402}}]}]}}
         payload = codec.encode_payload(resolve("ZoneBattleEnterNotify"), value, resolve_message=resolve)
         decoded = self.pve.decode({"opcode": 0x1316, "payload_hex": payload.hex()})
         pet = decoded["init_info"]["enemy_team"][0]["pets"][0]
         self.assertNotIn("skill_round_data", pet["battle_inside_pet_info"])
         self.assertEqual(pet["battle_common_pet_info"]["weight"], 123456)
+        self.assertEqual(pet['battle_common_pet_info']['speciality_id'],402)
+        self.assertEqual(pet['battle_common_pet_info']['height'],200)
         self.pve.handle(0x1316, decoded)
         self.assertTrue(self.pve.snapshot()["ready"])
 

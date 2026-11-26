@@ -16,6 +16,23 @@ function hud(side = "my", overrides = {}) {
   return context.hudTest;
 }
 
+test('mobile title descriptions open on tap and preserve interactive controls',()=>{
+  const clicks=[],dialogs=[];
+  function node(tag){return {tag,style:{},events:{},children:[],setAttribute(){},
+    addEventListener(name,fn){this.events[name]=fn},append(...children){this.children.push(...children)},
+    showModal(){this.open=true},close(){this.events.close()},remove(){this.removed=true}}}
+  const panel={dataset:{},addEventListener(name,fn){if(name==='click')clicks.push(fn)},querySelectorAll:()=>[],contains:()=>true};
+  hud('my',{location:{search:'?side=my&touch=1'},document:{getElementById:()=>panel,createElement:node,body:{appendChild:d=>dialogs.push(d)}}});
+  const hint={getAttribute:()=> '保留已知加成的参考伤害',closest:()=>null};
+  const target={closest:selector=>selector==='[title]'?hint:null};
+  clicks.forEach(fn=>fn({target}));
+  assert.equal(dialogs.length,1);assert.equal(dialogs[0].open,true);
+  assert.equal(dialogs[0].children[0].textContent,'保留已知加成的参考伤害');
+  dialogs[0].children[1].events.click();assert.equal(dialogs[0].removed,true);
+  hint.closest=()=>({tag:'button'});clicks.forEach(fn=>fn({target}));
+  assert.equal(dialogs.length,1);
+});
+
 test('own PVP reserves request four skills on click and refresh for the current active target',async()=>{
   const calls=[];
   const api=hud('my',{fetch:async(url,options)=>{

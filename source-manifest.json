@@ -2,8 +2,8 @@
   "version": "1.1.20",
   "root": ".",
   "snapshot_id": "20261121T162937+0800",
-  "file_count": 5514,
-  "bytes": 459019530,
+  "file_count": 5518,
+  "bytes": 459033450,
   "files": [
     {
       "path": ".gitattributes",
@@ -34,6 +34,21 @@
       "path": "artifacts/action_mechanics_20261025/random_skill_pools.json",
       "bytes": 88811,
       "sha256": "8ae0633941a90ece239de814811327ac8b03e563dbf87c11948215dde5282e01"
+    },
+    {
+      "path": "artifacts/android-windows-parity-20261126/build-verification.json",
+      "bytes": 670,
+      "sha256": "15e71f0a83752f720a9793847571abd1824ddcf393cb0f2c125ba3dca83c115d"
+    },
+    {
+      "path": "artifacts/android-windows-parity-20261126/full-pve-verification.json",
+      "bytes": 104,
+      "sha256": "414692d012b4f8fbe3a7603ed0862c3eb5e6f91fc5a220a8da377c2deff5a1e0"
+    },
+    {
+      "path": "artifacts/android-windows-parity-20261126/packaged-verification.json",
+      "bytes": 689,
+      "sha256": "bb8ec66bed823db1b772d588b154fbe3d83f6273326bd27ae7ad0562a107c1ad"
     },
     {
       "path": "artifacts/core_magic_20261025/BAG_ITEM_CONF.json",
@@ -2416,6 +2431,11 @@
       "sha256": "7471ec0ec6e8f60f57f3050558ddffc99f6e0d99c0b40ce22b506e429f74d56f"
     },
     {
+      "path": "docs/verification/android-windows-parity-20261126.md",
+      "bytes": 4129,
+      "sha256": "b59cfcf914cc0090295f0dec233a030246a5e36ef373c0b75f650227b2965a34"
+    },
+    {
       "path": "docs/verification/app-updates-20261102.md",
       "bytes": 2500,
       "sha256": "9d361d4c0a9ee824082f0aeb1fea249b9d3fce3d678ae21eb9f0ac216f25419b"
@@ -3397,8 +3417,8 @@
     },
     {
       "path": "lab/mobile_pve.py",
-      "bytes": 11672,
-      "sha256": "86871a604c1c5c6090228884b53b4e3301bc1db463c202ece1577ebe27ca1bc6"
+      "bytes": 11901,
+      "sha256": "df8bbaaa6601b6a5084ecaf8702d87eb042f303e3085b9cb67d518b1f7be1c0f"
     },
     {
       "path": "lab/modifier_ledger.py",
@@ -3687,8 +3707,8 @@
     },
     {
       "path": "mobile/README.md",
-      "bytes": 21130,
-      "sha256": "21c123f090840db106a33a60e22d9dbec90e72f93aa502cea20b27b508193f97"
+      "bytes": 21716,
+      "sha256": "3c5e62847fa88c247800d5c0f804d3b6ebf52f2f2894cc49c60ce3b1ffe8921e"
     },
     {
       "path": "mobile/android/.gitignore",
@@ -3702,8 +3722,8 @@
     },
     {
       "path": "mobile/android/app/build.gradle",
-      "bytes": 2577,
-      "sha256": "ca43a7e474c5927fc8562d92296f6a104e02d287ab554c02b6e32fa9f8c8df30"
+      "bytes": 2575,
+      "sha256": "c74ef81cb4b0f44751baed80a9d57d3837a30e412d0fcb89ffff887ec77524a3"
     },
     {
       "path": "mobile/android/app/libs/hev-socks5-tunnel-2.19.3.aar",
@@ -3797,8 +3817,8 @@
     },
     {
       "path": "mobile/android/app/src/main/java/cn/roco/mobile/PvpOverlay.java",
-      "bytes": 10884,
-      "sha256": "24cfedc2db241869b77cb22299bca8c5ea438cc55c0412e369f0593a6ef1bdf1"
+      "bytes": 10896,
+      "sha256": "8c956ef41d0447c39f46b4a922ebe486af3d04017ac4dca4f0bb44e8d0a7ed29"
     },
     {
       "path": "mobile/android/app/src/main/java/cn/roco/mobile/RuntimeBridge.java",
@@ -3957,18 +3977,18 @@
     },
     {
       "path": "mobile/python/roco_mobile.py",
-      "bytes": 34943,
-      "sha256": "253de45b86e98306b4b68035e348e069815fbd968fe9c82cf62e6fa133ef29ae"
+      "bytes": 36270,
+      "sha256": "13920959df09e4b7efc434c79024b2bed270f6cd77f62b9741406cc90ad52d74"
     },
     {
       "path": "mobile/shared/index.html",
-      "bytes": 48026,
-      "sha256": "b3e4a4a10457ca68f7c175ee1b184d49d585629f3622cc920c3507f3e0d1dfce"
+      "bytes": 48964,
+      "sha256": "d12976eda1741e15d52038f0e1d68b6f51feca804de41ace7fce50e2f64de881"
     },
     {
       "path": "mobile/shared/pvp-panel.html",
-      "bytes": 4979,
-      "sha256": "5e58b89c570a4349f1ba281158bdfde9b11845cb7835d93046edff3259f7896c"
+      "bytes": 5019,
+      "sha256": "eaa8727593d8e1f7aefd03caae90c50da30a7108a4b7f34c63ce1ef752452ba8"
     },
     {
       "path": "overlay/Launcher.cs",
@@ -4592,8 +4612,8 @@
     },
     {
       "path": "tests/test_hud_duel.js",
-      "bytes": 47397,
-      "sha256": "5e38bfc194e55861611720320202b142c9f8783dc848b61d189b4c688a489e57"
+      "bytes": 48602,
+      "sha256": "36e7f9ba882d9f41b61979458afe07e6043e2323dd141427049a037e5836e929"
     },
     {
       "path": "tests/test_hud_render.js",
@@ -4717,8 +4737,8 @@
     },
     {
       "path": "tests/test_mobile_backend.py",
-      "bytes": 12944,
-      "sha256": "4b42d267dc7f60979834d19ac043a99daa1e23119d2e853bd2356f1313b3076c"
+      "bytes": 14696,
+      "sha256": "86b4b18aeb982d98d7ae4ee10112260bb305b491469130aa33b7a183b482f710"
     },
     {
       "path": "tests/test_mobile_envelopes.py",
@@ -4732,18 +4752,18 @@
     },
     {
       "path": "tests/test_mobile_pve.py",
-      "bytes": 7656,
-      "sha256": "94056cf457d7165be158095277d368350db5a79fc65619d91b2e76a0b646b604"
+      "bytes": 7996,
+      "sha256": "d5d19a2cface4771ea5a479dcd74d115ef20254896e78faac6105bbeb91ee4b6"
     },
     {
       "path": "tests/test_mobile_pvp_panel.js",
-      "bytes": 6327,
-      "sha256": "dd426eb3cfec7238907ca580315cd97eea6157849fe5f59ba430a4d4e88495e5"
+      "bytes": 6348,
+      "sha256": "4f84e0d81c4833b55ee39db5dd7df81342b78c6eb49c6ef1e07099370ed22105"
     },
     {
       "path": "tests/test_mobile_ui.js",
-      "bytes": 15442,
-      "sha256": "3cdeb6dc57eb8a74eb5951f170ef3ee5d25d3a199986828c3792c2f8ee3a45c1"
+      "bytes": 16189,
+      "sha256": "21f28145e77796f343253d000c176639392cf3c6ccc21194c2d0f0b11f2cd773"
     },
     {
       "path": "tests/test_modifier_ledger.py",
@@ -27542,8 +27562,8 @@
     },
     {
       "path": "web/hud_duel.html",
-      "bytes": 90253,
-      "sha256": "44a3b4dff7112fd45c0772eb6db6a9828fb2f709b16199349e2753b2d283321f"
+      "bytes": 91386,
+      "sha256": "1a993fa0c6a3b7f3bbd8954a2f3473b4fe6e71badac8de8c6c575b6633d98134"
     },
     {
       "path": "web/lab.html",
@@ -27583,5 +27603,8 @@
     }
   ],
   "privacy": "No credentials, personal captures, replay DB, teams, signing material, environments or build outputs. Regression fixtures are anonymized.",
-  "release_build_id": "20261124-skill-icons"
+  "release_build_id": "20261124-skill-icons",
+  "android_build_id": "mobile-20261126-017-windows-parity",
+  "android_version_name": "0.17-internal",
+  "android_version_code": 24
 }

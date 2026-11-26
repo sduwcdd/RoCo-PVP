@@ -220,7 +220,21 @@
   var diag = null;   // /api/live/battle 的 state：抓包健康度，用来解释"为什么没数据"
   var snapshotAge = 0;
   var cachedSnapshot = null;
-  var worldData = null, worldView = null, worldChoice = null, worldFilter = '', worldFilterName = '';
+  var worldData = null, worldView = new URLSearchParams(location.search).get('view') === 'world' ? true : null, worldChoice = null, worldFilter = '', worldFilterName = '';
+  if (new URLSearchParams(location.search).get('touch') === '1') panel.addEventListener('click', function (event) {
+    var hint = event.target.closest('[title]');
+    if (!hint || hint.closest('button, input, select, summary, a')) return;
+    var text = hint.getAttribute('title');
+    if (!text) return;
+    var dialog = document.createElement('dialog'), content = document.createElement('p'), close = document.createElement('button');
+    dialog.setAttribute('aria-label', '说明');
+    dialog.style.cssText = 'max-width:90vw;padding:16px;border:1px solid #cbd4be;border-radius:12px;color:#203e35;background:#fffdf4;font-size:14px;line-height:1.7;overflow-wrap:anywhere';
+    content.textContent = text; close.textContent = '关闭';
+    close.style.cssText = 'min-height:44px;min-width:64px;font:inherit';
+    close.addEventListener('click', function () { dialog.close(); });
+    dialog.addEventListener('close', function () { dialog.remove(); });
+    dialog.append(content, close); document.body.appendChild(dialog); dialog.showModal();
+  });
   var worldRefreshing = false, worldRefreshRequested = false, worldRefreshError = '';
   var skillPoolCache = {}, skillPoolRequests = {}, skillPoolQueries = {};
   var poolPreview = null;

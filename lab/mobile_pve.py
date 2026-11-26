@@ -15,7 +15,7 @@ _EDGES = {"init_info", "enemy_team", "player_team", "pets", "base", "state_info"
           "dead_info", "settle_info"}
 _VALUES = {"battle_id", "pet_id", "owner_uin", "role_uin", "is_player_enemy", "pos",
            "base_conf_id", "conf_id", "conf_name", "name", "nature", "height", "weight", "voice",
-           "wear_medal_conf_id", "changed_nature_pos_attr_type", "changed_nature_neg_attr_type",
+           "wear_medal_conf_id", "speciality_id", "changed_nature_pos_attr_type", "changed_nature_neg_attr_type",
            "exec_index", "pet_pos", "battle_pet_id", "rest_pet_id", "target_id", "dead_type", "hp_result"}
 _STAT_NAMES = {"hp": "生命", "patk": "物攻", "matk": "魔攻", "pdef": "物防", "mdef": "魔防", "spd": "速度"}
 _OVERRIDES = {1: "hp", 2: "patk", 3: "matk", 4: "pdef", 5: "mdef", 6: "spd"}
@@ -193,6 +193,8 @@ class PveMetadata:
                       "icon": f"/roco-pet-avatars-id/{base}.png" if base else "",
                       "natureName": (nature.get("name") or {}).get("zh") or "性格未下发",
                       "natureUp": _STAT_NAMES.get(up, ""), "natureDown": _STAT_NAMES.get(down, ""),
+                      "specialityName": battle_data.speciality_info(common.get('speciality_id')).get('name', '未下发'),
+                      "heightText": physical.get('height', {}).get('text', '未下发'),
                       "weightText": physical.get("weight", {}).get("text", "未下发"),
                       "voiceText": physical.get("voice", {}).get("text", "未下发"), "medals": medals}
         self.notice = ""

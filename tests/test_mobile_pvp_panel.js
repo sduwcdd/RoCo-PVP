@@ -60,7 +60,7 @@ function panelPage(search = "?side=my") {
 test("panel URL accepts only the three HUD sides and adds no backend polling", () => {
   for (const side of ["my", "enemy", "history"]) {
     const page = panelPage("?side=" + side);
-    assert.equal(page.frame.src, "/hud-duel?side=" + side);
+    assert.equal(page.frame.src, "/hud-duel?side=" + side + "&touch=1");
     page.frame.emit("load");
     page.flush();
     assert.equal(page.childWindow.fetch, page.fetch);
@@ -68,7 +68,7 @@ test("panel URL accepts only the three HUD sides and adds no backend polling", (
     assert.equal(page.panel.scrollTop, 20);
   }
   for (const query of ["", "?side=MY", "?side=both", "?side=https://example.com", "?side=enemy%26other=1"]) {
-    assert.equal(panelPage(query).frame.src, "/hud-duel?side=my");
+    assert.equal(panelPage(query).frame.src, "/hud-duel?side=my&touch=1");
   }
 });
 

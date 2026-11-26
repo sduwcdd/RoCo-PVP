@@ -88,7 +88,7 @@ final class PvpOverlay {
         Panel(String side) {
             this.side = side;
             contentHeight = dp(48);
-            title = "my".equals(side) ? "我方" : "enemy".equals(side) ? "敌方" : "回合记录";
+            title = "my".equals(side) ? "我方" : "enemy".equals(side) ? "敌方 / 大世界" : "回合记录";
             expanded = preferences.getBoolean(side + ".expanded", true);
             int color = "my".equals(side) ? 0xb32c6e9b : "enemy".equals(side) ? 0xb396493c : 0xb3274c47;
             root = new LinearLayout(context);

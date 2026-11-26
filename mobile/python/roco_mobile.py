@@ -26,8 +26,9 @@ MAX_PENDING_BYTES = 8 * 1024 * 1024
 
 def should_decode_mobile_payload(opcode):
     from lab.live_battle import _is_battle_code
+    from lab.world_pets import SCENE_CODES
     from rkpp_analysis import lookup_opcode
-    return _is_battle_code(f"0x{opcode:04X}") or not lookup_opcode(opcode)
+    return _is_battle_code(f"0x{opcode:04X}") or opcode in SCENE_CODES or not lookup_opcode(opcode)
 
 
 class ProtocolProbe:
@@ -262,6 +263,7 @@ class _Backend:
         self.samples = None
         self.decode_issues = deque(maxlen=12)
         self.battle_flow = None
+        self.scene_flow = None
         self.wire_commands = Counter()
         self.ack_extra_sizes = Counter()
         self.unknown_opcodes = Counter()
@@ -269,11 +271,18 @@ class _Backend:
         self.rules = BwikiRuleset(catalog)
         from lab.mobile_pve import PveMetadata
         self.pve = PveMetadata(catalog)
+        from lab.replay_store import ReplayStore
+        try:
+            archive = ReplayStore(files_root / 'replays/human-battles.sqlite3')
+            archive_error = ''
+        except Exception as error:
+            archive, archive_error = None, f'{type(error).__name__}: {error}'
         backend = self
 
         class Feed(live_battle.LiveBattleFeed):
             def __init__(self):
-                super().__init__(base="ordered-stream://same-device", archive=None)
+                super().__init__(base="ordered-stream://same-device", archive=archive)
+                self.archive_error = archive_error
                 self.rows = []
 
             def start(self):
@@ -311,12 +320,17 @@ class _Backend:
                 self.flow_id = flow_id
 
             def handle(self, index, row, info):
-                if not live_battle._is_battle_code(row.get("opcode_hex") or row.get("opcode")):
+                from lab.world_pets import SCENE_CODES
+                record = info.get('record') or {}
+                scene = record.get('opcode') in SCENE_CODES
+                if not scene and not live_battle._is_battle_code(row.get("opcode_hex") or row.get("opcode")):
                     return
                 backend.apply_mode()
                 if info.get("discard_mode_event"):
                     return
-                if backend.mode == "pve":
+                if scene:
+                    backend.scene_flow = self.flow_id
+                if backend.mode == "pve" and not scene:
                     backend.battle_flow = self.flow_id
                     record = info.get("record") or {}
                     backend.pve.handle(record["opcode"], record.get("_decoded") or {})
@@ -336,11 +350,13 @@ class _Backend:
 
             def _should_decode_payload(self, opcode):
                 if backend.mode == "pve":
-                    return live_battle._is_battle_code(f"0x{opcode:04X}")
+                    from lab.world_pets import SCENE_CODES
+                    return live_battle._is_battle_code(f"0x{opcode:04X}") or opcode in SCENE_CODES
                 return should_decode_mobile_payload(opcode)
 
             def _should_build_payload_tree(self, opcode):
-                return backend.mode != "pve" and self._should_decode_payload(opcode)
+                from lab.world_pets import SCENE_CODES
+                return (backend.mode != "pve" or opcode in SCENE_CODES) and self._should_decode_payload(opcode)
 
             def _decode_schema_payload(self, record, seq):
                 if backend.mode != "pve" or not live_battle._is_battle_code(record.get("opcode_hex")):
@@ -490,13 +506,19 @@ class _Backend:
         self.http_thread.start()
 
     def clear(self, flow_id=None):
-        if flow_id is not None and flow_id != self.battle_flow:
+        if flow_id is not None and flow_id == getattr(self, 'scene_flow', None) and flow_id != self.battle_flow:
+            self.feed.world._reset()
+            self.scene_flow = None
+            return
+        if flow_id is not None and flow_id not in (self.battle_flow, getattr(self, 'scene_flow', None)):
             return
         self.battle_flow = None
+        self.scene_flow = None
         if getattr(self, "pve", None):
             self.pve.reset()
         self.feed.tracker.reset()
         self.feed.rows.clear()
+        self.feed.world._reset()
         self.feed._published_snapshot = None
         with self.server_module.HUD_LOCK:
             self.server_module.HUD_SNAPSHOT.update(at=time.time(), payload=None, source="ordered-stream")
@@ -527,9 +549,8 @@ class _Backend:
 
     def publish(self):
         self.apply_mode()
-        if self.mode != "pvp":
-            return
-        if self.feed.rows and not self.pvp_ready:
+        if self.mode == 'pvp' and not self.pvp_ready and any(
+                self.live_battle._is_battle_code(row.get('opencode')) for row in self.feed.rows):
             self.rules.programs()
             self.pvp_ready = True
         generation = self.mode_generation
@@ -629,6 +650,8 @@ class _Backend:
         self.mirror.stop()
         if self.samples:
             self.samples.finish()
+        if self.feed.archive is not None:
+            self.feed.archive.close()
         self.live_battle._SHARED_FEED = self.previous_feed
         self.mount.uninstall()
 

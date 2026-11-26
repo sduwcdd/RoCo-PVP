@@ -1,0 +1,21 @@
+{
+  "versionName": "0.17-internal",
+  "versionCode": 24,
+  "package": "cn.roco.mobile",
+  "apk": "mobile/build/roco-mobile-android-internal-0.17.apk",
+  "bytes": 186930074,
+  "sha256": "5d49f8a7fdf9fd973359aa3b08b4f119a001f4b3518ab8baa4cd3c7354926195",
+  "certificate_sha256": "b6a6896a62a5d84a377b064e745f4d492d551e89272db10b26894aa2289b19f2",
+  "original_certificate_matches": true,
+  "build_id": "mobile-20261126-017-windows-parity",
+  "source_matches_current_checkout": true,
+  "resources": 4658,
+  "source_modules": 134,
+  "tests": {
+    "backend": 27,
+    "envelopes": 16,
+    "ui": 65
+  },
+  "real_device_tested": false,
+  "published": false
+}

@@ -14,6 +14,7 @@ from mobile.python.roco_mobile import OrderedMirror, ProtocolProbe, _Backend
 from mobile.python import roco_mobile
 from rkpp_network import DirectionState
 from lab import release_paths
+from lab.world_pets import WorldPets
 
 
 def frame(cmd, extra=b"", body=b"", seq=1):
@@ -155,7 +156,10 @@ class MobileStreamTests(unittest.TestCase):
 
     def test_mobile_payload_policy_keeps_battle_and_unknown_messages(self):
         self.assertTrue(roco_mobile.should_decode_mobile_payload(0x1316))
-        self.assertFalse(roco_mobile.should_decode_mobile_payload(0x0102))
+        from lab.world_pets import SCENE_CODES
+        for opcode in SCENE_CODES:
+            self.assertTrue(roco_mobile.should_decode_mobile_payload(opcode))
+        self.assertFalse(roco_mobile.should_decode_mobile_payload(0x0103))
         with patch("rkpp_analysis.lookup_opcode", return_value={}):
             self.assertTrue(roco_mobile.should_decode_mobile_payload(0xFFFF))
 
@@ -169,7 +173,8 @@ class MobileStreamTests(unittest.TestCase):
         resets = []
         backend.battle_flow = "game"
         backend.feed = SimpleNamespace(tracker=SimpleNamespace(reset=lambda: resets.append(True)),
-                                       rows=[{"fixture": True}], _published_snapshot={"fixture": True})
+                                       rows=[{"fixture": True}], _published_snapshot={"fixture": True},
+                                       world=WorldPets())
         backend.server_module = SimpleNamespace(HUD_LOCK=threading.Lock(), HUD_SNAPSHOT={"payload": {"fixture": True}})
         backend.clear("auth-http")
         self.assertEqual(backend.feed._published_snapshot, {"fixture": True})
@@ -218,6 +223,36 @@ class MobileStreamTests(unittest.TestCase):
 
 
 class MobileStorageTests(unittest.TestCase):
+    def test_closing_scene_flow_keeps_another_active_battle(self):
+        backend=object.__new__(_Backend)
+        backend.scene_flow,backend.battle_flow='scene','battle'
+        backend.feed=SimpleNamespace(world=WorldPets(),_published_snapshot={'retained':True})
+        backend.feed.world.scene=700
+        _Backend.clear(backend,'scene')
+        self.assertEqual(backend.battle_flow,'battle')
+        self.assertEqual(backend.feed._published_snapshot,{'retained':True})
+        self.assertIsNone(backend.feed.world.scene)
+
+    def test_world_updates_in_light_mode_without_initializing_battle_programs(self):
+        from lab import live_battle
+        from tests.test_world_pets import enter_scene, actor
+        backend = object.__new__(_Backend)
+        backend.mode = 'pve'
+        backend.mode_generation = backend.applied_mode_generation = 0
+        backend.pvp_ready = False
+        backend.live_battle = live_battle
+        backend.feed = live_battle.LiveBattleFeed()
+        backend.feed.rows = [{'opencode':'0x0152','content':enter_scene()},
+                             {'opencode':'0x014B','content':{'other_actors':[actor()]}}]
+        def read(_):
+            result, backend.feed.rows = backend.feed.rows, []
+            return result
+        backend.feed._get = read
+        _Backend.publish(backend)
+        self.assertEqual(len(backend.feed.world.snapshot()['pets']),1)
+        self.assertIsNone(backend.feed._published_snapshot)
+        self.assertFalse(backend.pvp_ready)
+
     def test_rejects_invalid_identity_and_relative_storage(self):
         identity = {"release_id": "mobile-test", "source_hash": "a" * 64}
         with patch.object(release_paths, "_MOBILE_CONTEXT", None), tempfile.TemporaryDirectory() as temp:

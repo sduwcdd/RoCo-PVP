@@ -24,12 +24,12 @@ function element(dataset = {}) {
 
 function mobile(overlay = false) {
   const nodes = new Map([...html.matchAll(/\bid="([^"]+)"/g)].map(match => [match[1], element()]));
-  const names = ["setup", "my", "enemy", "both", "history", "dex"];
+  const names = ["setup", "my", "enemy", "both", "history", "world", "dex"];
   const pages = names.map(name => {
     const page = nodes.get(name + "-page");
     page.id = name + "-page";
     page.frames = name === "setup" ? [] : (name === "both" ? ["my", "enemy"] : [name])
-      .map(side => element({ url: side === "dex" ? "/dex" : "/hud-duel?side=" + side }));
+      .map(side => element({ url: side === "dex" ? "/dex" : side === "world" ? "/hud-duel?side=enemy&view=world&touch=1" : "/hud-duel?side=" + side + "&touch=1" }));
     page.empty = element();
     page.querySelectorAll = () => page.frames;
     page.querySelector = () => page.empty;
@@ -116,10 +116,10 @@ test("overlay uses the shared HUD and unloads inactive panels", async () => {
   const app = mobile(true);
   await app.run("refresh()");
   assert.equal(app.run("selected"), "my");
-  assert.equal(app.pages[1].frames[0].src, "/hud-duel?side=my");
+  assert.equal(app.pages[1].frames[0].src, "/hud-duel?side=my&touch=1");
   app.run("showView('enemy')");
   assert.equal(app.pages[1].frames[0].src, undefined);
-  assert.equal(app.pages[2].frames[0].src, "/hud-duel?side=enemy");
+  assert.equal(app.pages[2].frames[0].src, "/hud-duel?side=enemy&touch=1");
   app.run("showView('setup')");
   assert.equal(app.run("selected"), "enemy");
   app.nodes.get("overlay").events.click();
@@ -141,7 +141,7 @@ test("analysis pause stays distinct from VPN forwarding and clears stale battle 
   app.resume();
   await app.run("refresh()");
   assert.equal(app.nodes.get("status-label").textContent, "已连接");
-  assert.equal(app.pages[1].frames[0].src, "/hud-duel?side=my");
+  assert.equal(app.pages[1].frames[0].src, "/hud-duel?side=my&touch=1");
 });
 
 test("native pause remains visible when the parser endpoint fails", async () => {
@@ -165,15 +165,15 @@ test("a lost parser response hides previous battle data and reports connection f
   assert.equal(app.rounds[0].textContent, "连接中断");
 });
 
-test("PVE mode exposes connection and enemy tabs and unloads all PVP frames", async () => {
+test("PVE mode keeps lightweight facts, world and dex without loading battle frames", async () => {
   const app = mobile(true);
   await app.run("refresh()");
   await app.run("setMode('pve')");
   assert.equal(app.run("selected"), "enemy");
   assert.equal(app.nodes.get("pve-panel").hidden, false);
   assert.equal(app.nodes.get("enemy-frames").hidden, true);
-  for (const name of ["setup", "enemy"]) assert.equal(app.nodes.get(name + "-tab").hidden, false);
-  for (const name of ["my", "both", "history", "dex"]) assert.equal(app.nodes.get(name + "-tab").hidden, true);
+  for (const name of ["setup", "enemy", "world", "dex"]) assert.equal(app.nodes.get(name + "-tab").hidden, false);
+  for (const name of ["my", "both", "history"]) assert.equal(app.nodes.get(name + "-tab").hidden, true);
   for (const page of app.pages) for (const frame of page.frames) assert.equal(frame.src, undefined);
   app.run("showView('setup')");
   assert.equal(app.run("selected"), "setup");
@@ -182,8 +182,22 @@ test("PVE mode exposes connection and enemy tabs and unloads all PVP frames", as
   assert.equal(app.run("selected"), "setup");
   await app.run("setMode('pvp')");
   assert.equal(app.nodes.get("pve-panel").hidden, true);
-  assert.equal(app.pages[1].frames[0].src, "/hud-duel?side=my");
+  assert.equal(app.pages[1].frames[0].src, "/hud-duel?side=my&touch=1");
   assert.deepEqual(app.calls, ["pve", "pvp"]);
+});
+
+test('world and dex stay available outside battles in either analysis mode',async()=>{
+  const app=mobile();app.status.battle_detected=false;
+  await app.run('refresh()');
+  for (const mode of ['pvp','pve']) {
+    await app.run("setMode('"+mode+"')");
+    app.run("showView('world')");
+    const world=app.pages.find(p=>p.id==='world-page').frames[0];
+    assert.equal(world.hidden,false);
+    assert.equal(world.src,'/hud-duel?side=enemy&view=world&touch=1');
+    app.run("showView('dex')");assert.equal(world.src,undefined);
+    assert.equal(app.pages.find(p=>p.id==='dex-page').frames[0].src,'/dex');
+  }
 });
 
 test("PVE renders the current creature facts and polls without loading the HUD", async () => {
