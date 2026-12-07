@@ -22,7 +22,7 @@ from lab.phase_config import fingerprint
 from lab.prepared_rules import prepare_rules
 
 CONFIG = ROOT / "data/rules/reviewed-adjacent-cost-1.json"
-CONFIG_SHA256 = '7816d1d641d71a55feb86667091e76a684c9eec32011e5415a648c44214a1007'
+CONFIG_SHA256 = 'b465d46fc1b86c469e0eb2438baa20561178b8e757209d0daae1395b4c0dbd66'
 POLICY = "source_bound_adjacent_cost_aura_v1"
 POLICIES = {
     "adjacency": "immediate_neighbours_by_slot_index_without_wrap_edge_slots_use_existing_neighbours",

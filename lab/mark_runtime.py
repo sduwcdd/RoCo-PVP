@@ -18,7 +18,7 @@ from lab.trait_runtime import cached_source_query
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "data/rules/reviewed-mark-components-1.json"
-CONFIG_HASH = 'f9378240a5e0f9cbcb546a237c3c57c4ab6e1bd28fe588454f6c59011835b9e1'
+CONFIG_HASH = 'f5c255833902650e8d8748a0b12751ffd376560f2b3ce0ffbb376d27b823c0c3'
 POLICY = "source_bound_marks_devotion_transmission_experiment_v1"
 TRANSMISSION_POLICY = "original_slot_order_cyclic_remove_insert_experiment_v1"
 POLICIES = {"marks": POLICY, "replacement": "different_kind_replaces_same_polarity_experiment",
@@ -29,7 +29,7 @@ POLICIES = {"marks": POLICY, "replacement": "different_kind_replaces_same_polari
 EMPTY = {"positive": None, "negative": None}
 DEVOTIONS = {"power", "hits", "poison", "cost", "lifesteal"}
 IDENTITIES = ROOT / 'data/rules/reviewed-mark-identities-1.json'
-IDENTITIES_HASH = '1c1e0990e151c369a0e9fb94c6c37e813a38d830cf35cd673768500cef4c6e1e'
+IDENTITIES_HASH = 'ce6692f8341043794c7cca4758643c47883cc277021c3513749549a590cbce65'
 COMPONENTS = {"attack", "mark.add", "mark.clear", "mark.increment_existing", "mark.double",
               "devotion.add", "status", "energy", "heal"}
 

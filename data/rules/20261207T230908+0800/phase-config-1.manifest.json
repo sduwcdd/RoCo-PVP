@@ -1,0 +1,10 @@
+{
+  "method": "offline_source_bound_update",
+  "previous_phase_sha256": "3a2a6c84190c0fed3acd601395714688e7d4a5daa7e08bf15811e47a4785da11",
+  "previous_rule_sha256": "baceef1b386b6e8e54f8a62e73ddfc707a3f1c80c8b2baf6f39ea075f1448630",
+  "previous_snapshot_id": "20261121T162937+0800",
+  "real_game_calibrated": false,
+  "schema_version": "roco-phase-config-1",
+  "sha256": "b4bd806f3ead32f1903e8fa9619db455bd63a17208b18e221f6fc16a48a49522",
+  "snapshot_id": "20261207T230908+0800"
+}

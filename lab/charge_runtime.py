@@ -9,7 +9,7 @@ from lab.phase_config import fingerprint
 from lab.skill_execution import execute_skill, preflight_skill
 
 CONFIG = ROOT / 'data/rules/reviewed-charge-components-1.json'
-CONFIG_SHA256 = 'a6c223fc2e57df1c80b5ab6bb821583b3bbb89266016a20c4b725a4d04041cac'
+CONFIG_SHA256 = '73ffa754653cae65209ef8c3105ab1cb285a5b94788e3ff5ebee694d789af489'
 POLICY = 'charge-observed-attack-and-file-layers-v1'
 
 

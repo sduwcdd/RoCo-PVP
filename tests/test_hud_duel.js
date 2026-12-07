@@ -583,11 +583,37 @@ test("enemy skill query searches the learnset separately from observed four slot
   assert.doesNotMatch(api.skillRows({moves:[],petBaseId:3003}),/吹火/);
 });
 
+test('ranked learnset filter preserves search, nonranked viewing and PVE skills',()=>{
+  const events={},search={value:'',addEventListener:(n,fn)=>{events['search-'+n]=fn}},
+    ranked={checked:true,addEventListener:(n,fn)=>{events['ranked-'+n]=fn}},list={};
+  const details={dataset:{skillQuery:'3033'},addEventListener(){},
+    querySelector:s=>s==='[data-pool-search]'?search:s==='[data-pool-ranked]'?ranked:s==='.skill-query-list'?list:{addEventListener(){}}};
+  const panel={dataset:{},scrollTop:0,addEventListener(){},
+    querySelectorAll:s=>s==='details[data-skill-query]'?[details]:[]};
+  const api=hud('enemy',{document:{getElementById:()=>panel}});
+  const data={skills:[{skillId:7050220,name:'润泽',rankedBanned:true},{skillId:1,name:'水球',rankedBanned:false}]};
+  api.skillPoolCache[3033]=data;
+  const snapshot={runtime:{mode:'pvp',myTeam:[{petId:1}],enemyTeam:[{petId:401,petBaseId:3033,moves:[]}]}};
+  api.render(snapshot);
+  assert.doesNotMatch(api.panel.innerHTML,/data-pool-skill="7050220"/);
+  assert.match(api.panel.innerHTML,/data-pool-skill="1"/);
+  assert.match(api.poolResults(data,'润泽'),/取消排位筛选/);
+  search.value='水球';events['search-input']();assert.match(list.innerHTML,/水球/);
+  assert.equal(events['ranked-input'],undefined);
+  ranked.checked=false;events['ranked-change']();
+  assert.match(api.poolResults(data,''),/润泽/);
+  assert.match(api.poolResults(data,''),/排位禁配/);
+  ranked.checked=true;events['ranked-change']();
+  snapshot.runtime.mode='world';api.render(snapshot);
+  assert.match(api.poolResults(data,''),/润泽/);
+  assert.doesNotMatch(api.skillPoolRows({petBaseId:3033},data),/data-pool-ranked/);
+});
+
 test("enemy learnset click previews current opposing active without adding an observed slot",async()=>{
   const handlers={},calls=[],button={dataset:{poolSkill:'7040200',skillName:'吹火'}};
   const input={addEventListener(){},value:''};
   const details={dataset:{skillQuery:'3003'},addEventListener:(name,fn)=>{handlers[name]=fn},contains:b=>b===button,
-    querySelector:selector=>selector==='input'?input:{addEventListener(){}}};
+    querySelector:selector=>selector==='[data-pool-search]'?input:{addEventListener(){}}};
   const panel={dataset:{},scrollTop:0,addEventListener(){},querySelectorAll:selector=>selector==='details[data-skill-query]'?[details]:[]};
   const api=hud('enemy',{document:{getElementById:()=>panel},fetch:async(url,init)=>{
     assert.equal(url,'/api/hud/preview-target');calls.push(JSON.parse(init.body));
@@ -601,7 +627,7 @@ test("enemy learnset click previews current opposing active without adding an ob
   api.render(snapshot);assert.equal(calls.length,0);assert.match(api.panel.innerHTML,/data-pool-skill="7040200"/);
   await handlers.click({target:{closest:()=>button}});
   assert.deepEqual(calls,[{sessionId:'pool',snapshotToken:7,side:'enemy',actorPetId:401,targetPetId:2,
-    skillId:7040200,slot:null,previewMode:'skill-pool'}]);
+    skillId:7040200,slot:null,previewMode:'skill-pool',rankedOnly:true}]);
   assert.match(api.panel.innerHTML,/假设试算 · 吹火/);assert.match(api.panel.innerHTML,/123–145 \/ 应对 246–290/);
   assert.match(api.panel.innerHTML,/aria-pressed="true"/);assert.equal(enemy.moves.length,0);
   assert.equal((api.skillRows(enemy).match(/未观测/g)||[]).length,4);

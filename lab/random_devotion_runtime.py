@@ -10,7 +10,7 @@ from lab.phase_config import fingerprint
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "data/rules/reviewed-random-devotion-1.json"
-CONFIG_HASH = '744ac0581cdecd317779e2d04e998ec170773f79cc7b452186f72a8fce5ff7cf'
+CONFIG_HASH = 'b5a33261ece8d8ceabd01ed513d18c62b0da0474deede9b5bc3a90af1a1c8139'
 POLICIES = {"sampling": "uniform_independent_with_replacement_experiment_v1",
             "pool": "complete_extracted_effect_1016003_five_candidates",
             "stacking": "team_persistent_uncapped_fixed_enhancements_experiment",

@@ -10,7 +10,7 @@ from lab.phase_config import fingerprint
 from lab.prepared_rules import prepare_rules
 
 CONFIG = ROOT / 'data/rules/reviewed-action-outcomes-1.json'
-CONFIG_SHA256 = '08797c60e4199111a24a1a3593240ec6fa079d666d9a0197e4435e31cc1925cd'
+CONFIG_SHA256 = 'c896a84fb92a8a72949b1f7a72c31c17122b31c2952e2bd99891f4777248c40e'
 POLICY = 'committed_direct_attack_defeat_and_matching_pending_interrupt_v1'
 POLICIES = {'proof': 'committed_direct_damage_living_to_zero_with_actor_target_and_occurrence',
     'interrupt': 'cancel_only_matching_uncommitted_declared_skill_this_turn',

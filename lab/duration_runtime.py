@@ -11,7 +11,7 @@ from lab.prepared_rules import prepare_rules
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "data/rules/reviewed-duration-components-1.json"
-CONFIG_HASH = 'a80422bf712c4a247daa6a8c8ff01d3d484f1cc10c97f7cbd809dfe7b36ee312'
+CONFIG_HASH = '183695c8d1dfcfc9e9af057e5d6be07b3cb67ee392c2619462b0bf404509d385'
 POLICY = "source_bound_absolute_turn_duration_experiment_v1"
 POLICIES = {"duration": "application_turn_counts_in_declared_duration_experiment",
     "refresh": "same_buff_kind_replaces_previous_max_one_experiment",

@@ -6,7 +6,7 @@ from lab.prepared_rules import prepare_rules
 from lab.ruleset import canonical_hash
 
 CONFIG = Path(__file__).resolve().parents[1] / 'data/rules/reviewed-derived-power-1.json'
-CONFIG_HASH = '09cd58bedd3f546b8edb16f442300659e48e167863f8428fbe6d130d63550e77'
+CONFIG_HASH = '150c3909264a3af914bed0d4d15cf414c49fae32d2585b7449125f9e491e967e'
 
 
 def rules():

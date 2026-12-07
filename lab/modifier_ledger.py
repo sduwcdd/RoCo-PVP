@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE_CONFIG = ROOT / 'data/rules/reviewed-modifier-source-units-1.json'
-SOURCE_HASH = '3bd26e0847e1e0d86c1f6fc5401d9f7fe88dea4320c827ac7b78dea05b79e3bb'
+SOURCE_HASH = '77aad601c6d79c41fd4c1007475828c259c9ceea433b2742619b8ba78c019e99'
 
 @lru_cache(maxsize=2)
 def _sources(stamp):

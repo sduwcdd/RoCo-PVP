@@ -8,7 +8,7 @@ from lab.prepared_rules import prepare_rules
 from lab.ruleset import canonical_hash
 
 CONFIG = Path(__file__).resolve().parents[1] / "data/rules/reviewed-forced-switch-traits-1.json"
-CONFIG_HASH = '4205884c4e061949497e445c02565b506f3aa9544e38f8937c15305dbc36cb56'
+CONFIG_HASH = 'e8b43a2a2a4ddd5b3756432995eef688803f3b3fa7096d98a36e5d66cb694c58'
 
 
 def _config():

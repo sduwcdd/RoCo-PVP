@@ -22,7 +22,7 @@ from lab.phase_config import fingerprint
 from lab.prepared_rules import prepare_rules
 
 CONFIG = ROOT / "data/rules/reviewed-pressure-1.json"
-CONFIG_SHA256 = 'f9ba430793e7bf063200c1f9c683fc4aefd2ad9b5d79a830b8e985c5ee38727a'
+CONFIG_SHA256 = 'de6bb8d119be329a417cfbdbb651c2a5b75aa97d4d0a82018a70f8118a60290c'
 POLICY = "source_bound_outgoing_power_suppression_v1"
 POLICIES = {
     "install": "use_replaces_prior_entries_with_the_source_stack_pair_before_arming_one_listener",

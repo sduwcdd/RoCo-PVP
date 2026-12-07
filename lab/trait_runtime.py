@@ -14,10 +14,10 @@ from lab.ruleset import canonical_hash
 
 POLICY = 'source_bound_trait_events_research_v1'
 CONFIG = Path(__file__).resolve().parents[1] / 'data/rules/reviewed-trait-events-1.json'
-CONFIG_HASH = 'd1671fac491452a0c69502c782ce613c352a2ee65d33c0022ffba5eacabb4814'
+CONFIG_HASH = 'bd675072288e53aa050df3421c8cb4f264b28ebc5d2020dd0cc99079bc27fb52'
 ROOT = CONFIG.parents[2]
 CONFIRMED_CONFIG = ROOT / 'data/rules/reviewed-user-traits-20261030.json'
-CONFIRMED_CONFIG_HASH = 'beccca2a7f83023f89b713454d0a5c15b117b6881e96058d35040f7a3e9f55dc'
+CONFIRMED_CONFIG_HASH = 'ac03b9200afffab191bb991aa4610d4aa92a6f8508e81ac8f16e898ae904041f'
 EVENTS = {'damage.super_effective', 'member.enter', 'member.leave', 'opponent.leave', 'skill.after', 'action.after', 'charge.start', 'turn.end', 'attack.received', 'attack.skill_received', 'member.faint', 'opponent.defeated'}
 CONDITIONS = {'energy_eq', 'skill_type', 'skill_kind', 'base_cost_eq', 'response_success',
               'skill_type_not', 'base_cost_gt', 'base_cost_lte', 'skill_id', 'not_same_type', 'attack_type_carried', 'attacker_stab', 'attacker_energy_eq', 'skill_kind_in', 'entry_first_action','first_attack','first_action','energy_spent_eq'}

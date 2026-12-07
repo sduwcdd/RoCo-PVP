@@ -42,6 +42,7 @@ ADAPTER_HASHES = {
     "SeasonAdapter": "8d58673f8b3b8df2f677c975cc87a3855ab1553ced9b3649b1b405425cc06114",
 }
 TZ = timezone(timedelta(hours=8))
+NORMALIZER_VERSION = 2
 
 
 def now():
@@ -239,6 +240,21 @@ def activate(base, out, catalog, previous, *, root=ROOT):
     return pointer
 
 
+def ranked_skill_bans(modules):
+    bans = modules.get('RankedSkillBans', {'by_pet': {}, 'by_skill': {}})
+    by_pet, by_skill = bans.get('by_pet'), bans.get('by_skill')
+    if not isinstance(by_pet, dict) or not isinstance(by_skill, dict):
+        raise WikiDataError('BWIKI排位禁配表结构不受支持')
+    pets, skills = modules['Catalog'], modules['Skills']
+    forward = {(pid, sid) for pid, values in by_pet.items() for sid in values}
+    reverse = {(pid, sid) for sid, values in by_skill.items() for pid in values}
+    if forward != reverse or any(pid not in pets or sid not in skills for pid, sid in forward):
+        raise WikiDataError('BWIKI排位禁配表的双向索引或引用不一致')
+    return {'scope': 'ranked', 'source_module': 'RankedSkillBans',
+            'by_form': {str(pets[pid]['game_id']): sorted(skills[sid]['game_id'] for sid in values)
+                        for pid, values in by_pet.items()}}
+
+
 def normalize(modules, snapshot_id, provenance, portraits=None):
     pets, skills, pools = modules["Catalog"], modules["Skills"], modules["Learnsets"]
     moves, traits, details, forms = {}, {}, {}, []
@@ -330,7 +346,8 @@ def normalize(modules, snapshot_id, provenance, portraits=None):
                   "consistency_errors": sorted(set(errors)), "mechanics_verified": False,
                   "missing_mechanics_data": ["nature multipliers and talent stat formula", "executable skill and trait effects", "action and event resolution order"],
                   "note": "Complete means selected public BWIKI modules parsed with resolved core references, not full gameplay coverage."}
-    return {"schema_version": 1, "source": BASE + urllib.parse.quote("精灵图鉴"),
+    return {"schema_version": 1, "normalizer_version": NORMALIZER_VERSION,
+            "ranked_skill_bans": ranked_skill_bans(modules), "source": BASE + urllib.parse.quote("精灵图鉴"),
             "source_name": "BWIKI 洛克王国世界", "snapshot_id": snapshot_id,
             "source_version": modules["Config"].get("current_version"), "provenance": provenance,
             "forms": forms, "details": details, "moves": moves, "traits": traits,
@@ -365,7 +382,7 @@ def update(args):
     if previous:
         source_titles.update(previous["manifest"].get("module_titles", {}))
     heads = revision_heads(source_titles)
-    if previous and not args.resume and all(
+    if previous and previous['catalog'].get('normalizer_version') == NORMALIZER_VERSION and not args.resume and all(
             previous["manifest"].get("pages", {}).get(short, {}).get("revision_id") == heads[short]["revision_id"]
             for short in source_titles):
         print("BWIKI 所需数据模块均无新修订，当前版本保持有效。", flush=True)

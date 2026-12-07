@@ -180,7 +180,7 @@
   .offline .hint { display: inline-block; margin-top: 4px; font-size: 12px; opacity: 0.85; }
   .skill-query { border-top: 1px solid var(--line); padding-top: 4px; }
   .skill-query summary { cursor: pointer; color: var(--warm); }
-  .skill-query input { width: 100%; margin: 4px 0; padding: 5px; border: 1px solid var(--line);
+  .skill-query input[data-pool-search] { width: 100%; margin: 4px 0; padding: 5px; border: 1px solid var(--line);
     border-radius: 5px; color: var(--text); background: rgba(0,0,0,.2); font: inherit; }
   .skill-query-list { max-height: 240px; overflow-y: auto; }
   .pool-skill { padding: 4px 0; border-bottom: 1px solid var(--line); }
@@ -236,7 +236,7 @@
     dialog.append(content, close); document.body.appendChild(dialog); dialog.showModal();
   });
   var worldRefreshing = false, worldRefreshRequested = false, worldRefreshError = '';
-  var skillPoolCache = {}, skillPoolRequests = {}, skillPoolQueries = {};
+  var skillPoolCache = {}, skillPoolRequests = {}, skillPoolQueries = {}, poolRankedOnly = true;
   var poolPreview = null;
   var targetQueries = {}, targetSession = '';
   var benchQuery = null;
@@ -919,6 +919,7 @@
     var query = skillPoolQueries[form] || '';
     return '<details class="skill-query" data-skill-query="' + esc(form) + '" data-inference-key="skill-pool">' +
       '<summary>技能查询 · 图鉴可携带</summary><div class="dmg-note">可学习范围，非对方已携带技能；请留意学习条件。左键选择技能，假设携带并试算对我方在场精灵的伤害。</div>' +
+      (battleMode === 'pvp' ? '<label class="pool-source"><input type="checkbox" data-pool-ranked' + (poolRankedOnly ? ' checked' : '') + '>仅看排位可携带</label>' : '') +
       '<input data-pool-search="' + esc(form) + '" aria-label="搜索可学习技能" placeholder="搜索名称、系别或效果" value="' + esc(query) + '">' +
       poolPreviewRows(entry) + '<div class="skill-query-list">' + poolResults(data, query) + '</div></details>';
   }
@@ -958,7 +959,7 @@
     try {
       var response = await fetch('/api/hud/preview-target', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
         sessionId:runtime.sessionId,snapshotToken:query.token,side:'enemy',actorPetId:actor.petId,targetPetId:target.petId,
-        skillId:skillId,slot:null,previewMode:'skill-pool'})});
+        skillId:skillId,slot:null,previewMode:'skill-pool',rankedOnly:battleMode === 'pvp' && poolRankedOnly})});
       var result = await response.json();
       if (poolPreview !== query) return;
       if (!response.ok) throw Error(result.error || '计算失败');
@@ -972,20 +973,22 @@
   function poolResults(data, query) {
     if (!data) return '<div class="dmg-note">展开后读取技能图鉴…</div>';
     if (data.error) return '<div class="dmg-note">' + esc(data.error) + '；重新展开可重试。</div>';
-    var term = (query || '').trim().toLowerCase();
+    var term = (query || '').trim().toLowerCase(), ranked = battleMode === 'pvp' && poolRankedOnly;
     var skills = (data.skills || []).filter(function (s) {
-      return !term || [s.name, s.type, s.description, s.skillId].join(' ').toLowerCase().indexOf(term) >= 0;
+      return (!ranked || !s.rankedBanned) && (!term || [s.name, s.type, s.description, s.skillId].join(' ').toLowerCase().indexOf(term) >= 0);
     });
-    if (!skills.length) return '<div class="dmg-note">没有匹配的技能</div>';
+    if (!skills.length) return '<div class="dmg-note">没有匹配的技能' + (ranked ? '；取消排位筛选可查看全部' : '') + '</div>';
     var labels = {pool:'技能池',native:'升级',stones:'技能石',legacy:'血脉',legendary:'传说'};
-    return skills.map(function (s) {
+    var hidden = ranked ? (data.skills || []).filter(function (s) { return s.rankedBanned; }).length : 0;
+    return (hidden ? '<div class="dmg-note">已隐藏' + hidden + '项排位禁配；取消勾选可查看全部。</div>' : '') + skills.map(function (s) {
       var sources = (s.sources || []).map(function (r) {
         return [labels[r.category] || r.category, r.bloodline,
           r.level != null ? '等级≥' + r.level : '', r.stage != null ? '阶段≥' + r.stage : ''].filter(Boolean).join(' · ');
       }).join(' / ');
       var selected = poolPreview && poolPreview.key === targetKey({slot:'pool',skillId:s.skillId});
       return '<div class="pool-skill"><button type="button" class="pool-select" data-pool-skill="' + esc(s.skillId) +
-        '" data-skill-name="' + esc(s.name) + '" aria-pressed="' + Boolean(selected) + '" title="假设携带此技能，试算对我方在场精灵的伤害"><b>' + esc(s.name) + '</b></button> <span class="pool-source">' +
+        '" data-skill-name="' + esc(s.name) + '" aria-pressed="' + Boolean(selected) + '" title="假设携带此技能，试算对我方在场精灵的伤害"><b>' + esc(s.name) + '</b></button>' +
+        (s.rankedBanned ? ' <span class="skill-tag">排位禁配</span>' : '') + ' <span class="pool-source">' +
         esc([s.type, s.energy != null ? '能量' + s.energy : '', s.power != null ? '基础威力' + s.power : ''].filter(Boolean).join(' · ')) +
         '</span><p>' + esc(s.description || '描述待核实') + '</p><div class="pool-source">' + esc(sources) + '</div></div>';
     }).join('');
@@ -1310,7 +1313,7 @@
     });
     panel.querySelectorAll('details[data-inference-key]').forEach(function (d) { d.open = openKeys.indexOf(d.dataset.inferenceKey) >= 0; });
     panel.querySelectorAll('details[data-skill-query]').forEach(function (d) {
-      var form = d.dataset.skillQuery, input = d.querySelector('input');
+      var form = d.dataset.skillQuery, input = d.querySelector('[data-pool-search]');
       d.addEventListener('click', function (event) {
         var button = event.target.closest('[data-pool-skill]');
         if (button && d.contains(button)) return previewPoolSkill(Number(button.dataset.poolSkill), button.dataset.skillName, form);
@@ -1322,6 +1325,12 @@
       input.addEventListener('input', function () {
         skillPoolQueries[form] = input.value;
         d.querySelector('.skill-query-list').innerHTML = poolResults(skillPoolCache[form], input.value);
+      });
+      var ranked = d.querySelector('[data-pool-ranked]');
+      if (ranked) ranked.addEventListener('change', function () {
+        poolRankedOnly = ranked.checked;
+        poolPreview = null;
+        render(cachedSnapshot);
       });
       if (d.open && !skillPoolCache[form]) loadSkillPool(form);
       if (searchFocused === form) { input.focus(); if (searchPosition != null) input.setSelectionRange(searchPosition, searchPosition); }

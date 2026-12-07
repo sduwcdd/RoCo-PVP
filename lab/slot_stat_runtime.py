@@ -17,7 +17,7 @@ from lab.phase_config import fingerprint
 from lab.prepared_rules import prepare_rules
 
 CONFIG = ROOT / "data/rules/reviewed-slot-stat-1.json"
-CONFIG_SHA256 = '34eb90342c330fe7fc967557af977e0594425e62e470eb39cf0e5d9f641a1fd9'
+CONFIG_SHA256 = '974b164076d3ef14ed3bd166b10d4794cde61deeced9553f8bec67ca018e4112'
 POLICY = "source_bound_positional_stat_skill_v1"
 POLICIES = {
     "position": "slot_index_0_and_2_are_the_source_one_and_three_positions",

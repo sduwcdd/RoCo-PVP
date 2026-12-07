@@ -18,7 +18,7 @@ from lab.skill_execution import execute_skill, preflight_skill
 
 
 CONFIG = Path(__file__).resolve().parents[1] / 'data/rules/reviewed-transformation-components-1.json'
-CONFIG_HASH = '12e063f5dfb8bca6783f9e5afd30ac45a24dfce413087d9be7f58b5ed47e0861'
+CONFIG_HASH = 'b03e7a0474fef491d71a70ce971646a396efab34dfda3426c8baa46ef07e74de'
 POLICY = 'source_bound_transformations_experiment_v1'
 
 

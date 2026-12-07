@@ -1,7 +1,9 @@
 # 手机版开发入口
 
-当前内部版为 0.17，版本号为 24。
-本轮接入Windows现有辅助功能。
+当前内部版为 0.17.1，版本号为 25。
+本轮同步12月7日BWIKI数据。
+更新阿布数值与排位禁配标注。
+排位禁配不影响非排位与PVE。
 完整分析支持PVP和PVE。
 附近页无需进入战斗。
 新增场景采集、50米筛选与手动刷新。
@@ -11,7 +13,7 @@
 同步最新备战试算和出手条件分支。
 同步当前608个技能的图标资源。
 使用原有安卓签名。
-APK为`build/roco-mobile-android-internal-0.17.apk`。
+APK为`build/roco-mobile-android-internal-0.17.1.apk`。
 范围见[移植记录](../docs/verification/android-windows-parity-20261126.md)。
 
 此前0.16.5的内部版本号为23。

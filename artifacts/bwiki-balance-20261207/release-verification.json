@@ -1,0 +1,28 @@
+{
+  "windows_version": "1.1.21",
+  "installed_path": "C:\\Users\\86195\\AppData\\Local\\Programs\\roco-pvp-hud-overlay",
+  "installed_hashes": {
+    "resources/app.asar": "a105571ffcde48c9d79d55a1389f58cccb9d717847b9680bd946fbe22090d2d2",
+    "resources/backend/roco_backend.exe": "12049ec7538c00239f0a9edf6d862a543594c32136d299558e07bd58075361b9",
+    "resources/backend/_internal/resources.zip": "23ad3d7a54a39fda813c6b1c24d5cd04ac20ff4172815d40a5c61efa4e2d04b5"
+  },
+  "packages": [
+    {
+      "path": "dist/RocoPVP-20261207-bwiki-balance-installer/RocoPVP-Setup-1.1.21.exe",
+      "bytes": 277919384,
+      "sha256": "b99c545f7595b9cbc20f2c6effa89cb8f3199ff6907a4eb307ea16830ac47f5f"
+    },
+    {
+      "path": "mobile/build/roco-mobile-android-internal-0.17.1.apk",
+      "bytes": 191507858,
+      "sha256": "0cf57cecb1fa7ba5e502eaa91dab9084879f99a9f13b23fb8a0634f04c07c3cd"
+    }
+  ],
+  "android_version": "0.17.1-internal",
+  "android_version_code": 25,
+  "android_signature_sha256": "b6a6896a62a5d84a377b064e745f4d492d551e89272db10b26894aa2289b19f2",
+  "backend_tests": 40,
+  "hud_tests": 49,
+  "real_game_tested": false,
+  "published": false
+}

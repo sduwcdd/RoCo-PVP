@@ -1,0 +1,703 @@
+{
+  "schema": "reviewed-trainer-magic-loss-1",
+  "policy": "source_bound_self_knockout_magic_loss_components_v1",
+  "snapshot_id": "20261121T162937+0800",
+  "sources": {
+    "data/bwiki/20261121T162937+0800/catalog.json": "c82eedd6b318671fd26ac44e30da5944b1d2641dd54c33ba7ddc0756596f9578",
+    "artifacts/unpack_probe_20261025/battle_analysis/tables/parsed/SKILL_CONF.json": "bc725ef6f611c12c5b62966cbbc6b4dd84aa95499906ef4394155289af063f1e",
+    "artifacts/unpack_probe_20261025/battle_analysis/tables/parsed/BUFF_CONF.json": "d80f8e2355ffd3d54f9caa27fc7d8034a8ae03720c4760af76664effc5b3e4b0",
+    "artifacts/unpack_probe_20261025/battle_analysis/tables/parsed/BUFFBASE_CONF.json": "44d6db038c7e4e830a0d518f502d828294d8f2eab5c6f66bf7b0c261369dedab",
+    "artifacts/game_logic_followup_20261025/scripts/pakchunk4-WindowsNoEditor_27_P/Enum.luac.decompiled.lua": "292b8bedc43a930cb40e5f8f8e7bd8995c2ac7b433e5059fdd21c140627900a5"
+  },
+  "traits": {
+    "200081": {
+      "trait_id": 200081,
+      "record_hash": "a1544eb68e1ccadaa0b2119e7806a072d6c651e3f5ad9b60829a714fb0c561cb",
+      "scope": "self_knockout_magic_loss_component_only",
+      "components": [
+        {
+          "op": "loss.add",
+          "amount": -1
+        }
+      ],
+      "evidence": {
+        "catalog_raw": {
+          "id": 200081,
+          "wiki_id": "skill_000007",
+          "name": {
+            "zh": "诈死"
+          },
+          "type": "无系别",
+          "kind": "trait",
+          "energy": 0,
+          "desc": {
+            "zh": "自己力竭时，少损失1点魔力。"
+          },
+          "source_url": "https://wiki.biligame.com/nrc/%E8%AF%88%E6%AD%BB",
+          "source_module": "Skills"
+        },
+        "game_skill_raw": {
+          "id": 200081,
+          "name": {
+            "localization_id": 164,
+            "text": "诈死"
+          },
+          "desc": {
+            "localization_id": 165,
+            "text": "自己力竭时，少损失1点魔力。"
+          },
+          "energy_cost": [
+            0
+          ],
+          "dam_para": [
+            0
+          ],
+          "type": 2,
+          "skill_dam_type": 1,
+          "skill_feature": 1,
+          "damage_type": 1,
+          "skill_priority": 1,
+          "target_type": 9,
+          "cd_round": [
+            0,
+            0
+          ],
+          "skill_result": [
+            {
+              "effect_id": 21040020,
+              "cast_moment": 11
+            },
+            {
+              "effect_id": 21040020,
+              "cast_moment": 26
+            },
+            {},
+            {},
+            {},
+            {
+              "effect_id": 1004117,
+              "cast_moment": 11
+            }
+          ],
+          "res_id": "/Game/ArtRes/Effects/G6Skill/Jineng/200001",
+          "icon": "Texture2D'/Game/NewRoco/Modules/System/BattleUI/Raw/Atlas/FeatureIcon/200081.200081'",
+          "describe_type": [
+            0
+          ],
+          "target_blood_limit": [
+            0
+          ]
+        },
+        "buff_raw": {
+          "id": 21040020,
+          "buff_base_ids": [
+            2104002
+          ],
+          "buff_list_priority": 3,
+          "buff_groupsigns": [
+            0
+          ],
+          "type": 3,
+          "add_max": 1,
+          "icon": "PaperSprite'/Game/NewRoco/Modules/System/Common/Icon/BuffIcon/Frames/800019_png.800019_png'",
+          "buff_group_reduce": [
+            {
+              "reduce_type": 13,
+              "reduce_param": [
+                999,
+                0
+              ]
+            }
+          ],
+          "is_clean_when_rest": 2
+        },
+        "bases_raw": [
+          {
+            "id": 2104002,
+            "buffbase_order": 104,
+            "show_letters": [
+              1
+            ],
+            "buffbase_param": [
+              {
+                "params": [
+                  1
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "unresolved": [
+        "Other trait effects, including royal racial stat adjustments, are not admitted by this loss component.",
+        "Generic HP observations do not establish a killer or a direct defeat cause."
+      ]
+    },
+    "280019": {
+      "trait_id": 280019,
+      "record_hash": "0db6fca8eb6c2f31cb51f4e440edd41cb27adeee60ead08aaf9b55b6776c6e47",
+      "scope": "self_knockout_magic_loss_component_only",
+      "components": [
+        {
+          "op": "loss.set",
+          "amount": 4
+        }
+      ],
+      "evidence": {
+        "catalog_raw": {
+          "id": 280019,
+          "wiki_id": "skill_000227",
+          "name": {
+            "zh": "御驾亲征"
+          },
+          "type": "无系别",
+          "kind": "trait",
+          "energy": 0,
+          "desc": {
+            "zh": "棋契陛下大幅提升种族资质，力竭时扣除4魔力。"
+          },
+          "source_url": "https://wiki.biligame.com/nrc/%E5%BE%A1%E9%A9%BE%E4%BA%B2%E5%BE%81",
+          "source_module": "Skills"
+        },
+        "game_skill_raw": {
+          "id": 280019,
+          "name": {
+            "localization_id": 691,
+            "text": "御驾亲征"
+          },
+          "desc": {
+            "localization_id": 692,
+            "text": "棋契陛下大幅提升种族资质，力竭时扣除4魔力。"
+          },
+          "energy_cost": [
+            0
+          ],
+          "dam_para": [
+            0
+          ],
+          "type": 2,
+          "skill_dam_type": 1,
+          "damage_type": 1,
+          "skill_priority": 1,
+          "target_type": 9,
+          "cd_round": [
+            0,
+            0
+          ],
+          "skill_result": [
+            {
+              "effect_id": 21040012,
+              "cast_moment": 11
+            },
+            {
+              "effect_id": 1004060,
+              "cast_moment": 6
+            },
+            {
+              "effect_id": 1042013,
+              "cast_moment": 7
+            },
+            {
+              "effect_id": 1004115,
+              "cast_moment": 7
+            },
+            {},
+            {
+              "effect_id": 1004117,
+              "cast_moment": 11
+            }
+          ],
+          "res_id": "/Game/ArtRes/Effects/G6Skill/Jineng/200001",
+          "icon": "Texture2D'/Game/NewRoco/Modules/System/BattleUI/Raw/Atlas/FeatureIcon/200212.200212'",
+          "describe_type": [
+            0
+          ],
+          "target_blood_limit": [
+            0
+          ]
+        },
+        "buff_raw": {
+          "id": 21040012,
+          "buff_base_ids": [
+            2104001,
+            2104001,
+            2104001
+          ],
+          "buff_list_priority": 3,
+          "buff_groupsigns": [
+            0
+          ],
+          "type": 3,
+          "add_max": 4,
+          "icon": "PaperSprite'/Game/NewRoco/Modules/System/Common/Icon/BuffIcon/Frames/800019_png.800019_png'",
+          "buff_group_reduce": [
+            {
+              "reduce_type": 13,
+              "reduce_param": [
+                999,
+                0
+              ]
+            }
+          ],
+          "is_clean_when_rest": 2
+        },
+        "bases_raw": [
+          {
+            "id": 2104001,
+            "buffbase_order": 104,
+            "show_letters": [
+              1
+            ],
+            "buffbase_param": [
+              {
+                "params": [
+                  -1
+                ]
+              }
+            ]
+          },
+          {
+            "id": 2104001,
+            "buffbase_order": 104,
+            "show_letters": [
+              1
+            ],
+            "buffbase_param": [
+              {
+                "params": [
+                  -1
+                ]
+              }
+            ]
+          },
+          {
+            "id": 2104001,
+            "buffbase_order": 104,
+            "show_letters": [
+              1
+            ],
+            "buffbase_param": [
+              {
+                "params": [
+                  -1
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "unresolved": [
+        "Other trait effects, including royal racial stat adjustments, are not admitted by this loss component.",
+        "Generic HP observations do not establish a killer or a direct defeat cause."
+      ]
+    }
+  },
+  "forms": {
+    "3040": {
+      "trait_id": 200081,
+      "record_hash": "70c5fff524d8cfb14012f26e31fe88211121954fb744942f1a621f74ea844e72"
+    },
+    "3041": {
+      "trait_id": 200081,
+      "record_hash": "aaa190c11c64d403697a7bc5d849e64e82db4a42b0cce702403d5855f86ee4ca"
+    },
+    "3042": {
+      "trait_id": 200081,
+      "record_hash": "55b9891d37daa9e2478a59c65b250d82d0639b2ce2d85bdb74bd6dc33c86c152"
+    },
+    "3180": {
+      "trait_id": 200141,
+      "record_hash": "115b0393032ca35405b48bbc6f4f8b4b150841ff4a67f0e88da4411777524231"
+    },
+    "3181": {
+      "trait_id": 200141,
+      "record_hash": "a03e2aca00c7a64e12dea4c1d494250a0a496a201bf14801f26691d5b0a351bc"
+    },
+    "3182": {
+      "trait_id": 200141,
+      "record_hash": "ac8aadb14e0ddba9c62acff9cead8d96346278d84bfd21e08c050d311b2ea401"
+    },
+    "3288": {
+      "trait_id": 200081,
+      "record_hash": "9f569ce3082130bfaa135b5837772a67e59da01687b8b6324f1c2e12ed9c8403"
+    },
+    "3289": {
+      "trait_id": 200081,
+      "record_hash": "c2338acec36a7d7791573ad34f97c08f05cfcf6c7ea37ee7d978cd726d0c4a9b"
+    },
+    "3290": {
+      "trait_id": 200081,
+      "record_hash": "1cfa8ddc69cd7998c4d5326fa996a99984623ca7f2bf0ceb6021039f8d2f329b"
+    },
+    "3291": {
+      "trait_id": 200081,
+      "record_hash": "61f91b34fd8cefe84a94453de172ce10d8ceb0aadcf2d7f1c933bc23cbe9e1b6"
+    },
+    "3292": {
+      "trait_id": 200081,
+      "record_hash": "342c5a9c7a2d0964a6cc167a2ebdfafd9f84d3bd9deeb6a846d3d4186f084de7"
+    },
+    "3293": {
+      "trait_id": 200081,
+      "record_hash": "bab20e950732d070da06e64a1725e00ff09ca4f44c8e033e4e8d52605b599033"
+    },
+    "3294": {
+      "trait_id": 200081,
+      "record_hash": "23763ac99d040e9f9c1c7a2e9c9f23153950d90bf0d2da1a73b954b1bfbde2cf"
+    },
+    "3295": {
+      "trait_id": 200081,
+      "record_hash": "86e7f7209ec14ba085301b14db8b5c618ab386abd735fcf2fecbcaa51234c2cc"
+    },
+    "3296": {
+      "trait_id": 200081,
+      "record_hash": "7b5e1c0a2dc981696c141d9414256e8051ca698c16d5059d0d34094de9c4fe58"
+    },
+    "5023": {
+      "trait_id": 280019,
+      "record_hash": "c3bca0dd3755be8972fd05b863d9bd825d1e7fab4dfebe0157eebd5fb13c1965"
+    },
+    "5040": {
+      "trait_id": 280019,
+      "record_hash": "20a67cfa6135908710f06f4a8f5d35d5ebe47b3947b0d29e57bedf6d2078eed4"
+    },
+    "5041": {
+      "trait_id": 280019,
+      "record_hash": "ae3e1a1edd50af2c1aad2927173bf60e601cff8586955fbbfab9ec699a1ce6f4"
+    },
+    "5042": {
+      "trait_id": 280019,
+      "record_hash": "731eb84bb3b3a98573ed023a6fb2869a6f208c055547fe9cf6f2e5804a48fe31"
+    },
+    "5043": {
+      "trait_id": 280019,
+      "record_hash": "41fbf14c097137d6c9a65c49c058cd24086abcbe8231e3d2aaff3983af8a4f5f"
+    },
+    "5044": {
+      "trait_id": 280019,
+      "record_hash": "da76e21f5479706aa9b6e63062d17376ce39629dc1f47f387275339c0839b904"
+    },
+    "5045": {
+      "trait_id": 280019,
+      "record_hash": "4a1304df5ba21a6584deadd422edd9de2055311a8d9aeb1091856aa4ca84a662"
+    },
+    "5046": {
+      "trait_id": 280019,
+      "record_hash": "7ef5a1fdac6fff0c182615e49f58efd20ff045f80d9be5b3b79f6a4ccab01c1b"
+    }
+  },
+  "unadapted_traits": {
+    "200141": {
+      "record_hash": "3668efa6f8d2141118e56fe28fff96e8c0c3c9c7455e2de6a3d87fefa69c7f6b",
+      "reason": "Extra magic loss requires a proved direct defeat attribution; generic living-to-zero HP edges do not supply it."
+    }
+  },
+  "direct_defeat_extras": {
+    "200141": {
+      "trait_id": 200141,
+      "record_hash": "3668efa6f8d2141118e56fe28fff96e8c0c3c9c7455e2de6a3d87fefa69c7f6b",
+      "amount": 1,
+      "roles": [
+        "attacker",
+        "target"
+      ],
+      "scope": "proved_opposing_direct_defeat_extra_loss",
+      "evidence": {
+        "catalog_raw": {
+          "id": 200141,
+          "wiki_id": "skill_000060",
+          "name": {
+            "zh": "付给恶魔的赎价"
+          },
+          "type": "无系别",
+          "kind": "trait",
+          "energy": 0,
+          "desc": {
+            "zh": "击败敌方精灵时，敌方额外损失1点魔力。被敌方精灵击败时，自己额外损失1点魔力。"
+          },
+          "source_url": "https://wiki.biligame.com/nrc/%E4%BB%98%E7%BB%99%E6%81%B6%E9%AD%94%E7%9A%84%E8%B5%8E%E4%BB%B7",
+          "source_module": "Skills"
+        },
+        "game_skill_raw": {
+          "id": 200141,
+          "name": {
+            "localization_id": 284,
+            "text": "付给恶魔的赎价"
+          },
+          "desc": {
+            "localization_id": 285,
+            "text": "击败敌方精灵时，敌方额外损失1点魔力。被敌方精灵击败时，自己额外损失1点魔力。"
+          },
+          "energy_cost": [
+            0
+          ],
+          "dam_para": [
+            0
+          ],
+          "type": 2,
+          "skill_dam_type": 1,
+          "damage_type": 1,
+          "skill_priority": 1,
+          "target_type": 9,
+          "cd_round": [
+            0,
+            0
+          ],
+          "skill_result": [
+            {
+              "effect_id": 20460140,
+              "cast_moment": 11
+            },
+            {
+              "effect_id": 21040011,
+              "cast_moment": 26
+            },
+            {
+              "effect_id": 21040011,
+              "cast_moment": 11
+            },
+            {},
+            {},
+            {
+              "effect_id": 1004117,
+              "cast_moment": 11
+            }
+          ],
+          "res_id": "/Game/ArtRes/Effects/G6Skill/Jineng/200001",
+          "icon": "Texture2D'/Game/NewRoco/Modules/System/BattleUI/Raw/Atlas/FeatureIcon/200141.200141'",
+          "describe_type": [
+            0
+          ],
+          "target_blood_limit": [
+            0
+          ]
+        },
+        "buffs_raw": {
+          "20460140": {
+            "id": 20460140,
+            "buff_base_ids": [
+              2046014
+            ],
+            "buff_list_priority": 1,
+            "buff_groupsigns": [
+              3
+            ],
+            "name": "付给恶魔的赎价",
+            "type": 3,
+            "add_max": 1,
+            "icon": "PaperSprite'/Game/NewRoco/Modules/System/Common/Icon/BuffIcon/Frames/800019_png.800019_png'",
+            "buff_group_reduce": [
+              {
+                "reduce_type": 13,
+                "reduce_param": [
+                  999,
+                  0
+                ]
+              }
+            ],
+            "is_clean_when_rest": 1
+          },
+          "21040011": {
+            "id": 21040011,
+            "buff_base_ids": [
+              2104001
+            ],
+            "buff_list_priority": 3,
+            "buff_groupsigns": [
+              0
+            ],
+            "type": 3,
+            "add_max": 1,
+            "icon": "PaperSprite'/Game/NewRoco/Modules/System/Common/Icon/BuffIcon/Frames/800019_png.800019_png'",
+            "buff_group_reduce": [
+              {
+                "reduce_type": 13,
+                "reduce_param": [
+                  999,
+                  0
+                ]
+              }
+            ],
+            "is_clean_when_rest": 2
+          }
+        },
+        "bases_raw": {
+          "2046014": {
+            "id": 2046014,
+            "buffbase_order": 46,
+            "show_letters": [
+              1
+            ],
+            "buffbase_param": [
+              {
+                "params": [
+                  0
+                ]
+              },
+              {
+                "params": [
+                  0
+                ]
+              },
+              {
+                "params": [
+                  0
+                ]
+              },
+              {
+                "params": [
+                  21040010
+                ]
+              },
+              {
+                "params": [
+                  3
+                ]
+              },
+              {
+                "params": [
+                  0
+                ]
+              }
+            ]
+          },
+          "2104001": {
+            "id": 2104001,
+            "buffbase_order": 104,
+            "show_letters": [
+              1
+            ],
+            "buffbase_param": [
+              {
+                "params": [
+                  -1
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    "200211": {
+      "trait_id": 200211,
+      "record_hash": "bdd8ea4e8ce6a42b40145a436cf0afce7d7cdead70a27152c0b44de74ccb82c1",
+      "amount": 1,
+      "roles": [
+        "target"
+      ],
+      "scope": "proved_opposing_direct_defeat_extra_loss",
+      "evidence": {
+        "catalog_raw": {
+          "id": 200211,
+          "wiki_id": "skill_000113",
+          "name": {
+            "zh": "飓风"
+          },
+          "type": "无系别",
+          "kind": "trait",
+          "energy": 0,
+          "desc": {
+            "zh": "对本精灵的技能，若其他翼系精灵携带相同技能，则获得迅捷。被敌方精灵击败时，自己额外损失1点魔力。"
+          },
+          "source_url": "https://wiki.biligame.com/nrc/%E9%A3%93%E9%A3%8E",
+          "source_module": "Skills",
+          "desc_notes": [
+            1005
+          ]
+        },
+        "game_skill_raw": {
+          "id": 200211,
+          "name": {
+            "localization_id": 423,
+            "text": "飓风"
+          },
+          "desc": {
+            "localization_id": 424,
+            "text": "对本精灵的技能，若其他翼系精灵携带相同技能，则获得<desc_id=1005>迅捷</>。被敌方精灵击败时，自己额外损失1点魔力。"
+          },
+          "energy_cost": [
+            0
+          ],
+          "dam_para": [
+            0
+          ],
+          "type": 2,
+          "skill_dam_type": 1,
+          "skill_feature": 1,
+          "damage_type": 1,
+          "skill_priority": 1,
+          "target_type": 9,
+          "cd_round": [
+            0,
+            0
+          ],
+          "skill_result": [
+            {
+              "effect_id": 20830010,
+              "cast_moment": 26
+            },
+            {
+              "effect_id": 21040011,
+              "cast_moment": 26
+            },
+            {
+              "effect_id": 21040011,
+              "cast_moment": 11
+            },
+            {
+              "effect_id": 20830010,
+              "cast_moment": 11
+            },
+            {},
+            {
+              "effect_id": 1004117,
+              "cast_moment": 11
+            }
+          ],
+          "res_id": "/Game/ArtRes/Effects/G6Skill/Jineng/200001",
+          "icon": "Texture2D'/Game/NewRoco/Modules/System/BattleUI/Raw/Atlas/FeatureIcon/200211.200211'",
+          "describe_type": [
+            0
+          ],
+          "target_blood_limit": [
+            0
+          ]
+        },
+        "basis": "whole source text: when defeated by opposing pet, owner loses one extra trainer magic; Swift is a separate complete switch trait delegate"
+      }
+    }
+  },
+  "retaliation_defeat_sources": {
+    "200103": {
+      "trait_id": 200103,
+      "record_hash": "d413998d360c1ea3ac32381b6ea300493f4f24a3475fc09112ee0bd523bb6774",
+      "power": 50,
+      "damage_kind": "physical",
+      "damage_type": "无系别",
+      "stab": 1,
+      "type_multiplier": 1,
+      "can_trigger_retaliation": false,
+      "scope": "proved_source_pet_direct_retaliation_defeat",
+      "evidence": {
+        "catalog_raw": {
+          "id": 200103,
+          "wiki_id": "skill_000026",
+          "name": {
+            "zh": "刺肤"
+          },
+          "type": "无系别",
+          "kind": "trait",
+          "energy": 0,
+          "desc": {
+            "zh": "每受到1次攻击伤害，对攻击自己的精灵造成50威力物理伤害。"
+          },
+          "source_url": "https://wiki.biligame.com/nrc/%E5%88%BA%E8%82%A4",
+          "source_module": "Skills"
+        }
+      },
+      "attribution_policy": "enemy_pet_defeat_text_includes_this_audited_direct_retaliation_version_policy",
+      "source_may_be_exhausted": "user_confirmed_final_hit_retaliation_even_if_owner_reaches_zero_hp",
+      "calibrated": false
+    }
+  }
+}

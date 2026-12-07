@@ -869,6 +869,11 @@ def preview_target(snapshot, request):
         pool = form_skill_pool(catalog, attacker.get('stageBaseConfId') or attacker.get('petBaseId'))
         if type(request.get('skillId')) is not int or not any(s['skillId'] == request['skillId'] for s in pool['skills']):
             raise ValueError('该技能不在当前具体形态的图鉴学习范围')
+        if 'rankedOnly' in request and type(request['rankedOnly']) is not bool:
+            raise ValueError('排位筛选参数必须是布尔值')
+        ranked_banned = next(s for s in pool['skills'] if s['skillId'] == request['skillId'])['rankedBanned']
+        if request.get('rankedOnly') and ranked_banned:
+            raise ValueError('排位模式禁止该精灵携带此技能；非排位可取消筛选后试算')
         moves = [{'skillId': request['skillId'], 'slot': None, 'observedOnly': True}]
     else:
         moves = [m for m in attacker.get('moves', []) if m.get('skillId') == request.get('skillId') and m.get('slot') == request.get('slot')]
@@ -886,7 +891,8 @@ def preview_target(snapshot, request):
             'targetName': targets[0].get('petName') or targets[0].get('name'),
             'estimate': result[0] if result else {'reason': '缺少计算条件'},
             'hypothetical': hypothetical,
-            'note': ('假设携带该技能，学习条件及实际携带未确认；不计入已观测四槽。' if hypothetical else
+            'note': (('排位禁止该携带组合；此处仅作非排位假设。' if hypothetical and ranked_banned else '') +
+                     '假设携带该技能，学习条件及实际携带未确认；不计入已观测四槽。' if hypothetical else
                      '目标按当前已知面板与状态试算；未执行换人及入场触发。')}
 
 

@@ -15,9 +15,9 @@ ROOT = Path(__file__).resolve().parents[1]
 STAT_DIM = {"hp": "hp", "phyAtk": "patk", "magAtk": "matk", "phyDef": "pdef", "magDef": "mdef", "spd": "spd"}
 STAT_FIELD = {"phyAtk": "phyAtkPercent", "magAtk": "magAtkPercent", "phyDef": "phyDefPercent", "magDef": "magDefPercent", "spd": "speedPercent"}
 ENTRY_BUFF_CONFIG = ROOT / "data/rules/reviewed-live-entry-buffs-1.json"
-ENTRY_BUFF_CONFIG_HASH = '391482f833c7901726bef67a03261b363936d47f1d6b46f6da9ecf31ed5be26c'
+ENTRY_BUFF_CONFIG_HASH = '38f83c43dd5553f6532f3459ae4f62dce1ec48c9c70cd2d4ca05c088ce3aacd9'
 S5_HUD_GATES = ROOT / "data/rules/reviewed-s5-hud-gates-1.json"
-S5_HUD_GATES_HASH = '31b0fede2f5b0c8b29a37536343a2476b702d94ecddbc31249756fbd623b1a75'
+S5_HUD_GATES_HASH = 'd69a2b707fa88ed9949ad05bc53c57220bc1c14a4414c0271e727402b14415ca'
 
 
 @lru_cache(maxsize=2)

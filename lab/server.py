@@ -319,6 +319,7 @@ def form_skill_pool(catalog, form_id):
     if not detail or not detail.get("learnset"):
         raise ValueError("该具体形态没有可核对的技能学习资料")
     rows = {}
+    ranked_banned = set(catalog.get('ranked_skill_bans', {}).get('by_form', {}).get(str(form_id), []))
     for category in ("pool", "native", "stones", "legacy", "legendary"):
         for entry in detail["learnset"].get(category, []):
             source = {"category": category, **(entry if isinstance(entry, dict) else {"move": entry})}
@@ -328,7 +329,8 @@ def form_skill_pool(catalog, form_id):
             record = catalog["moves"].get(str(mid), {})
             row = rows.setdefault(mid, {"skillId": mid, "name": record.get("name", {}).get("zh") or f"技能 {mid}",
                 "type": record.get("type"), "kind": record.get("kind"), "energy": record.get("energy"),
-                "power": record.get("power"), "description": record.get("desc", {}).get("zh", ""), "sources": []})
+                "power": record.get("power"), "description": record.get("desc", {}).get("zh", ""),
+                "rankedBanned": mid in ranked_banned, "sources": []})
             row["sources"].append({key: value for key, value in source.items() if key in ("category", "level", "stage", "bloodline")})
     return {"form_id": form_id, "snapshot_id": catalog["snapshot_id"],
             "source_learnset_id": detail.get("source_learnset_id"),

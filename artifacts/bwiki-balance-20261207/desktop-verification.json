@@ -1,0 +1,14 @@
+{
+  "title": "洛克PVP · 连接控制台",
+  "server": {
+    "available": true,
+    "owned": true,
+    "port": 12581,
+    "revision": "composable-battle-20261104-bwiki-authority-1"
+  },
+  "rendererIpc": true,
+  "icon": true,
+  "workbenchReady": true,
+  "publicUpdateSettings": true,
+  "timestamp": "2026-12-07T15:27:13.037Z"
+}

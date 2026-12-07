@@ -14,7 +14,7 @@ from lab.prepared_rules import prepare_rules
 from lab.trait_runtime import cached_source_query
 
 CONFIG = ROOT / 'data/rules/reviewed-skill-history-1.json'
-CONFIG_SHA256 = 'a7e2fd88599eba507360027a92970be0ee19f40ddcaeb50de7cb2449b6867167'
+CONFIG_SHA256 = '82e95e15fff884e6acef17f902c5e22ff3c1b588640f7c4d3dae9386262f8997'
 POLICY = 'source_bound_original_slot_skill_history_after_committed_events_v1'
 POLICIES = {'identity': 'original_bundle_owner_and_original_slot_with_per_skill_history',
     'after_use': 'committed_successful_skill_once_before_future_uses',

@@ -7,7 +7,7 @@ from lab.rule_config import execution_program
 from lab.ruleset import canonical_hash
 
 CONFIG = Path(__file__).resolve().parents[1] / 'data/rules/reviewed-expression-components-1.json'
-CONFIG_HASH = '91eb05434e970d7409637a489b3c3535d5d0c391c3dbe0c5b9bfeefeadefd9ee'
+CONFIG_HASH = 'c52f944454b66228bcfc1a6a8c792fde1aa53bcd1d1ef77cb9f6d371e96d9198'
 
 
 def programs(catalog):

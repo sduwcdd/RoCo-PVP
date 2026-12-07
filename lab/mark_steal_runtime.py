@@ -11,7 +11,7 @@ from lab.prepared_rules import prepare_rules
 from lab import mark_runtime as marks, trait_runtime as traits
 
 CONFIG = ROOT / 'data/rules/reviewed-mark-steal-1.json'
-CONFIG_SHA256 = '73274d37694147273aa8a1cc4f6b3f86a1bf3559541d8c8bf7710c04a248c6ba'
+CONFIG_SHA256 = '004befac0c024dfc5c557e41e70ce61348d677cd531bcaa2f1a04fca25f151b9'
 POLICY = 'unique_enemy_mark_same_kind_or_empty_recipient_one_layer_transfer_v1'
 
 

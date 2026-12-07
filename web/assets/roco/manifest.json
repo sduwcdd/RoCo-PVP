@@ -1276,7 +1276,16 @@
     "5068": "5068.png",
     "3822": "3822.png",
     "3823": "3823.png",
-    "3824": "3824.png"
+    "3824": "3824.png",
+    "3891": "3891.png",
+    "3892": "3892.png",
+    "3893": "3893.png",
+    "3894": "3894.png",
+    "3895": "3895.png",
+    "3896": "3896.png",
+    "3897": "3897.png",
+    "3898": "3898.png",
+    "3899": "3899.png"
   },
   "type_icons": {
     "光系": "光.png",
@@ -1531,80 +1540,60 @@
       "url": "https://patchwiki.biligame.com/images/nrc/a/a2/he7y3g2xfazw684toaylew2edehmm4b.png",
       "sha256": "6563c345e4031791b29099a5c63bc50b19f3d45d8b489378980d07ee6a56b980",
       "bytes": 347806
+    },
+    "3891": {
+      "url": "https://patchwiki.biligame.com/images/nrc/b/b3/ca2qa2krivab56yc9slldytcusn6tph.png",
+      "sha256": "b9ce523fb93de6c1d41e1290ec0bfcc4fecbdaff13ee6ee9456c0043ce23c337",
+      "bytes": 389350
+    },
+    "3892": {
+      "url": "https://patchwiki.biligame.com/images/nrc/2/21/euexfe52xhvpfd18z1314swuj6wi6vt.png",
+      "sha256": "6ecc91b871d85c17ca364ef88c09fb7328530fd3dca2e0173ae23c84cc721a9f",
+      "bytes": 501766
+    },
+    "3893": {
+      "url": "https://patchwiki.biligame.com/images/nrc/d/d8/hxei1qa355n1cp9qv2gsq9guzmhwyef.png",
+      "sha256": "1d734455ba2e093c528facbe8dbae5370f7e8c705f4feb8b87fbcd1b38e98064",
+      "bytes": 425992
+    },
+    "3894": {
+      "url": "https://patchwiki.biligame.com/images/nrc/6/6e/8ps4en9gesez6zgo9f14zavwgfqfcta.png",
+      "sha256": "448ad9f2b27da0aaebfb62bd340a49c63a818b09c09f93990df66a60a5587797",
+      "bytes": 412938
+    },
+    "3895": {
+      "url": "https://patchwiki.biligame.com/images/nrc/6/67/0mu2jf2lxd5leazs9sou7z48ld1f2ya.png",
+      "sha256": "d576f63c893099010b7456b4219cda587f674296578c75414d6927465c14adb6",
+      "bytes": 476766
+    },
+    "3896": {
+      "url": "https://patchwiki.biligame.com/images/nrc/b/b6/iqk3nn1cu0r6vjgkj2117g59txvkp6m.png",
+      "sha256": "6375c6576ef04c1409abb5a468848affbf225949231ae542946c2ba6b0655b00",
+      "bytes": 552430
+    },
+    "3897": {
+      "url": "https://patchwiki.biligame.com/images/nrc/9/90/hbvi0nhnelegad6ogk8oh95mullteez.png",
+      "sha256": "59a037392fcdb03a7eb11c1bea3d9df0ee56c5b34f139e16bd2ed27af3ff95b7",
+      "bytes": 515808
+    },
+    "3898": {
+      "url": "https://patchwiki.biligame.com/images/nrc/4/4f/6f3xwj8235621pa17r03ktbi6svx9hz.png",
+      "sha256": "565044673cbda7ecbaecfe891c441c8b6376b440fefee391741935ea33921940",
+      "bytes": 520449
+    },
+    "3899": {
+      "url": "https://patchwiki.biligame.com/images/nrc/7/7d/l4t4kg97fk75426upqt8rvfxs8alrju.png",
+      "sha256": "8796d26c2738bbcf9bd90d08f910f18c9722de30d1fa0daa21621af72b6775f4",
+      "bytes": 689559
     }
   },
   "skill_icon_bwiki": {
     "page": "https://wiki.biligame.com/nrc/技能图鉴",
     "revision_id": 7427,
-    "html_sha256": "cc9a550247be400b713ffd61e9310329a513213368094c19dfdf9c7b0852c00c",
-    "snapshot_id": "20261121T162937+0800",
-    "synced_at": "2026-11-24T14:33:22+00:00",
-    "downloaded_files": [
-      "702082.png",
-      "701013.png",
-      "102046.png",
-      "103050.png",
-      "103051.png",
-      "104038.png",
-      "205020.png",
-      "105021.png",
-      "106033.png",
-      "106032.png",
-      "708008.png",
-      "208042.png",
-      "112039.png",
-      "212036.png",
-      "213019.png",
-      "714015.png",
-      "314035.png",
-      "114038.png",
-      "114039.png",
-      "716002.png",
-      "716003.png",
-      "316033.png",
-      "116034.png",
-      "116031.png",
-      "116032.png",
-      "117046.png",
-      "117045.png",
-      "719021.png",
-      "218037.png",
-      "418039.png",
-      "118040.png",
-      "118051.png",
-      "118042.png",
-      "118043.png",
-      "118044.png",
-      "111032.png",
-      "115032.png",
-      "116038.png",
-      "102048.png",
-      "309022.png",
-      "118047.png",
-      "207046.png",
-      "102050.png",
-      "315035.png",
-      "116039.png",
-      "110035.png",
-      "409024.png",
-      "110033.png",
-      "104041.png",
-      "101117.png",
-      "112040.png",
-      "108047.png",
-      "107048.png",
-      "118046.png",
-      "104043.png",
-      "108058.png",
-      "216035.png",
-      "108048.png",
-      "102054.png",
-      "109025.png",
-      "409026.png",
-      "309024.png",
-      "104042.png",
-      "109023.png"
-    ],
+    "html_sha256": "e49bbb606399152c863259e2568f6944cfeecd7165609b7d4190db0c21c59bf1",
+    "snapshot_id": "20261207T231521+0800",
+    "synced_at": "2026-12-07T15:22:15+00:00",
+    "downloaded_files": [],
     "icons": {
       "7020360": {
         "name": "抓挠",

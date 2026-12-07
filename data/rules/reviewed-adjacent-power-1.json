@@ -1,8 +1,8 @@
 {
   "schema": "reviewed-adjacent-power-1",
-  "snapshot_id": "20261121T162937+0800",
-  "catalog_path": "data/bwiki/20261121T162937+0800/catalog.json",
-  "catalog_file_sha256": "c82eedd6b318671fd26ac44e30da5944b1d2641dd54c33ba7ddc0756596f9578",
+  "snapshot_id": "20261207T231521+0800",
+  "catalog_path": "data/bwiki/20261207T231521+0800/catalog.json",
+  "catalog_file_sha256": "6ba94c86a22f9d0c4fa5782d7e92a0289638b1e826e8dc0c575174cd0709cd90",
   "skills": {
     "7070030": {
       "record": {
@@ -232,5 +232,5 @@
       }
     }
   },
-  "catalog_content_hash": "9f75ed1878ab4ecb3fb0701fe1526acee385af0a50a3f5a25db30f6a45bc1980"
+  "catalog_content_hash": "fab7ef27da6117d3aeab75760f83939d0ef718a02c266c7c9ae6e0f656d91d1d"
 }

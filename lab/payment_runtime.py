@@ -15,7 +15,7 @@ from lab.phase_config import fingerprint
 from lab.trait_runtime import cached_source_query
 
 CONFIG = ROOT / 'data/rules/reviewed-health-payment-1.json'
-CONFIG_SHA256 = '661fb93b1200d2e7812fcdca7601ad30bb8f310383e46d0aa2ce90f494f0a899'
+CONFIG_SHA256 = '73c93414cc2d014819ea83b3d2f233f70548b4093fbfe83a8cc12d9df519e345'
 POLICY = 'missing_energy_five_percent_max_hp_floor_total_nonlethal_v1'
 
 

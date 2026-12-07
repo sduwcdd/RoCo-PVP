@@ -1,9 +1,9 @@
 {
-  "version": "1.1.20",
+  "version": "1.1.21",
   "root": ".",
-  "snapshot_id": "20261121T162937+0800",
-  "file_count": 5518,
-  "bytes": 459033450,
+  "snapshot_id": "20261207T231521+0800",
+  "file_count": 5695,
+  "bytes": 570698353,
   "files": [
     {
       "path": ".gitattributes",
@@ -49,6 +49,26 @@
       "path": "artifacts/android-windows-parity-20261126/packaged-verification.json",
       "bytes": 689,
       "sha256": "bb8ec66bed823db1b772d588b154fbe3d83f6273326bd27ae7ad0562a107c1ad"
+    },
+    {
+      "path": "artifacts/bwiki-balance-20261207/android-packaged-verification.json",
+      "bytes": 292,
+      "sha256": "9836e4f3550e9b4a7d8f842475c8b59c42d8cf77814cf2597855017bae8900d8"
+    },
+    {
+      "path": "artifacts/bwiki-balance-20261207/desktop-verification.json",
+      "bytes": 343,
+      "sha256": "c91f09fd29a2667b2c3358c0985581c4d1d9b140ae309daaf6000a1d062eb8b9"
+    },
+    {
+      "path": "artifacts/bwiki-balance-20261207/release-verification.json",
+      "bytes": 1182,
+      "sha256": "b80ff33f633fc5ca1a5fbe88ae08c6fe9c94a14e9ce7c2f342464bc405e3729c"
+    },
+    {
+      "path": "artifacts/bwiki-balance-20261207/windows-packaged-verification.json",
+      "bytes": 292,
+      "sha256": "c83809a8ccd1b523a53a4704fd99bb11a726c011cb433490eae6e7483f33375c"
     },
     {
       "path": "artifacts/core_magic_20261025/BAG_ITEM_CONF.json",
@@ -1566,9 +1586,779 @@
       "sha256": "9cf062409303842806d2643ebb6b751c4d5b30374b9b07c8d4c55634f5d677fd"
     },
     {
+      "path": "data/bwiki/20261207T230908+0800/catalog.json",
+      "bytes": 24633744,
+      "sha256": "4fe6345b6cca407eca9a22d83675a987b75b06ab10cba5d1c6f25258600e76cc"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/manifest.json",
+      "bytes": 14694,
+      "sha256": "d42f1854f183cd35af7556f979e8a1a5fb2a6975eca919e9ef0a93609b5a80b7"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/modules/Catalog.json",
+      "bytes": 1540281,
+      "sha256": "36352770143f519b608418947b6a1c7095c41d5dd62e8d967bc6386c708dd492"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/modules/Config.json",
+      "bytes": 9589,
+      "sha256": "741bccb097fb31eab5cd4ea55a4e058f7eb8a7b6a788bce4feb9600f9997e9c2"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/modules/Index.json",
+      "bytes": 151792,
+      "sha256": "2d41c31fa38130a4f8267998244f6ef117c4166c3ff042e36f0d35e7d7f2aef5"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/modules/Learnsets.json",
+      "bytes": 1167224,
+      "sha256": "552527a301b55b1741658774cf925a9dd3477531f912bdbd1932ae1cd0fc3c8e"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/modules/Natures.json",
+      "bytes": 8101,
+      "sha256": "a97a9edbb7de578581f9a593ad7915acb0e1487e7c3d3433e689a8745dba4768"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/modules/Season0Arts.json",
+      "bytes": 34797,
+      "sha256": "f66618094cccaf6ce9f93999a9587251e70c86985f2d8785a431e795d51826cc"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/modules/Season0Aux.json",
+      "bytes": 1667435,
+      "sha256": "12ac309fa32efe04c7ec91a8e9579249dfb55f8ff6fd0f0268bf886930e9afec"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/modules/Season0Gifts.json",
+      "bytes": 54855,
+      "sha256": "9d02a7de78a4c1ed854cd0be7b760c7c858b84f14f06fdd9568f21fa1de18416"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/modules/Season0Links.json",
+      "bytes": 204408,
+      "sha256": "914dcfdc5d4f1d9b3d613ba21eb6b32ae6a226b2f86f1a6013f4b8bb2d5c727a"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/modules/Season0Roster.json",
+      "bytes": 271962,
+      "sha256": "f643fd4ce247c266deaf8d6d38425264ca0a1be6f8fd8ce018f5024608d2434d"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/modules/SeasonConfig.json",
+      "bytes": 43,
+      "sha256": "d45427400f85952cbbbac36c215b4b1683bffd34977ad585cf9ad5bba7da25d5"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/modules/SeasonManifest.json",
+      "bytes": 785,
+      "sha256": "916882af815d5e353db0bdd762e6669615d5fce1f886df8643c0e08967a41239"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/modules/Skills.json",
+      "bytes": 292657,
+      "sha256": "9157985674bb38a49eb39dc64d5e2dd0c3f398467e833d6be46969b1e16d7c7f"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/modules/Terms.json",
+      "bytes": 8008,
+      "sha256": "5161b3c7271f134db8255f6d96bf2d96c4e751e8f10370d05d0a9dc5b6e08e28"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/modules/Types.json",
+      "bytes": 82842,
+      "sha256": "54f3c17892716236c81f51522e91e702a25574e37b9fbcea11bf0effdb3d928a"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/modules/VisibilityConfig.json",
+      "bytes": 5517,
+      "sha256": "f02d6de8c9132eca5cce2df03905cb8edf4f52b173f4b20cda07634ca0ce2d7d"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/previous-reviewed/reviewed-action-fields-1.json",
+      "bytes": 27818,
+      "sha256": "a0b5c47f6989a01de164bca54a880da634f3d35baf52681a965ecf8e3111be5c"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/previous-reviewed/reviewed-action-outcomes-1.json",
+      "bytes": 173483,
+      "sha256": "08797c60e4199111a24a1a3593240ec6fa079d666d9a0197e4435e31cc1925cd"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/previous-reviewed/reviewed-adjacent-cost-1.json",
+      "bytes": 6893,
+      "sha256": "7816d1d641d71a55feb86667091e76a684c9eec32011e5415a648c44214a1007"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/previous-reviewed/reviewed-adjacent-power-1.json",
+      "bytes": 7336,
+      "sha256": "a21e613df9343d8ee24a302023701dfbd9b7604b109756047cda95cf1769b434"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/previous-reviewed/reviewed-adjacent-power-aura-1.json",
+      "bytes": 11992,
+      "sha256": "12f4c10cbadff4b99a7cdf21df26223e8f0ae2b0acee2d509d34e340e0fe6b9d"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/previous-reviewed/reviewed-attack-grants-1.json",
+      "bytes": 38466,
+      "sha256": "ec58099fb5c0a8e7316085302faab560bba1f2029775930ebb9bcbf0c7b45b99"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/previous-reviewed/reviewed-charge-components-1.json",
+      "bytes": 49312,
+      "sha256": "a6c223fc2e57df1c80b5ab6bb821583b3bbb89266016a20c4b725a4d04041cac"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/previous-reviewed/reviewed-choice-components-1.json",
+      "bytes": 180742,
+      "sha256": "be45893d8770b563aea1f2db147b57d03cdcb4bb5d3dea2ccfed760264a4ad6d"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/previous-reviewed/reviewed-cute-components-1.json",
+      "bytes": 6251,
+      "sha256": "be8a7b64e01dfc7d223a44203aae9bad220942e2fa834d8950efa91c3cdd458b"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/previous-reviewed/reviewed-defense-components-1.json",
+      "bytes": 1027361,
+      "sha256": "2cabe88885904c412a99721bf4c402ea216ae80c0820b668a1c215f0e4146aa8"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/previous-reviewed/reviewed-derived-power-1.json",
+      "bytes": 6045,
+      "sha256": "08d452f3823824898b76ff612f0153fb471661f600e65e7893f22e6aa93466ea"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/previous-reviewed/reviewed-duration-components-1.json",
+      "bytes": 61629,
+      "sha256": "0819229b7a70e62c8f5f409e53f35ff2abfb799becc74f0e0aa403c0d0ab8cce"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/previous-reviewed/reviewed-expression-components-1.json",
+      "bytes": 27702,
+      "sha256": "aa493b6cd1e441f1f20f951be81ef3e61e26b1bae9e637f895ca0bf90393f468"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/previous-reviewed/reviewed-forced-switch-skills-1.json",
+      "bytes": 33818,
+      "sha256": "07cd991a30dba270b5c3551bff4e1c4e7d4418e38f3062546d1696c17234e741"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/previous-reviewed/reviewed-forced-switch-traits-1.json",
+      "bytes": 3744,
+      "sha256": "8fc646589c1fb6d4083110c8b288ff84bdeb0e0187a9efab2c016df0f443020b"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/previous-reviewed/reviewed-health-payment-1.json",
+      "bytes": 17638,
+      "sha256": "661fb93b1200d2e7812fcdca7601ad30bb8f310383e46d0aa2ce90f494f0a899"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/previous-reviewed/reviewed-live-entry-buffs-1.json",
+      "bytes": 16352,
+      "sha256": "391482f833c7901726bef67a03261b363936d47f1d6b46f6da9ecf31ed5be26c"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/previous-reviewed/reviewed-live-power-1.json",
+      "bytes": 76035,
+      "sha256": "fb9e2b356e16c35e7922286ed7bb9ac744b8d38bc1c8cf65a764e739eb7955db"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/previous-reviewed/reviewed-mark-components-1.json",
+      "bytes": 209659,
+      "sha256": "af260be9e4407565662361b7090f4f4715be40d605849b30f0ceef7008cfb743"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/previous-reviewed/reviewed-mark-identities-1.json",
+      "bytes": 21655,
+      "sha256": "14b18040f0aade14a2f302d0345cff92b12b9b2234556a4127e00b6a2535dca6"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/previous-reviewed/reviewed-mark-steal-1.json",
+      "bytes": 7323,
+      "sha256": "73274d37694147273aa8a1cc4f6b3f86a1bf3559541d8c8bf7710c04a248c6ba"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/previous-reviewed/reviewed-mechanism-components-1.json",
+      "bytes": 593353,
+      "sha256": "e35dc84b599d68c79bbccd46cd74297a86e58195e0a7060b95e54b2056c52097"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/previous-reviewed/reviewed-modifier-source-units-1.json",
+      "bytes": 221508,
+      "sha256": "3bd26e0847e1e0d86c1f6fc5401d9f7fe88dea4320c827ac7b78dea05b79e3bb"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/previous-reviewed/reviewed-pressure-1.json",
+      "bytes": 11565,
+      "sha256": "f9ba430793e7bf063200c1f9c683fc4aefd2ad9b5d79a830b8e985c5ee38727a"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/previous-reviewed/reviewed-random-devotion-1.json",
+      "bytes": 50703,
+      "sha256": "13ae13ef071cce959141898f4260d06f89f06efc29cb87d1cb7ae1871b0c03ba"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/previous-reviewed/reviewed-response-cost-1.json",
+      "bytes": 8079,
+      "sha256": "a8c88549d4a45533712fb6204d0aa7bde2e3da2a14d0739cce8f34e14319862a"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/previous-reviewed/reviewed-s5-hud-gates-1.json",
+      "bytes": 7393,
+      "sha256": "31b0fede2f5b0c8b29a37536343a2476b702d94ecddbc31249756fbd623b1a75"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/previous-reviewed/reviewed-skill-history-1.json",
+      "bytes": 109417,
+      "sha256": "a7e2fd88599eba507360027a92970be0ee19f40ddcaeb50de7cb2449b6867167"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/previous-reviewed/reviewed-slot-components-1.json",
+      "bytes": 18070,
+      "sha256": "cf9db8b03f4ad588a7b3a02a45491ff655d87d273b7b61cd3357030f45808a5f"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/previous-reviewed/reviewed-slot-stat-1.json",
+      "bytes": 10838,
+      "sha256": "34eb90342c330fe7fc967557af977e0594425e62e470eb39cf0e5d9f641a1fd9"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/previous-reviewed/reviewed-status-skill-components-1.json",
+      "bytes": 4691,
+      "sha256": "300a4ea1e60f4814bd7f6c7169e73153de7f4beac54e0c6c1ff452054d7bd148"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/previous-reviewed/reviewed-team-targets-1.json",
+      "bytes": 13533,
+      "sha256": "ad9f99f5f14520b357dacb230862c22d9503aa3d0880b9e1352689f7f0a6ac0b"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/previous-reviewed/reviewed-trainer-magic-loss-1.json",
+      "bytes": 20291,
+      "sha256": "cf4a8b06b27a4c82db9d1942cc846d5e4af9647419f02455a9ad4a712f95cb70"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/previous-reviewed/reviewed-trait-attack-hooks-1.json",
+      "bytes": 16172,
+      "sha256": "4c4f52bcdf708d10844d8777c98a693a608abe1fff8638bfb4327e727cb566f1"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/previous-reviewed/reviewed-trait-events-1.json",
+      "bytes": 712684,
+      "sha256": "e7b275f70b7ba93d161faecda146fe8b6d4971a25d5f4976b5085e592ae4bcca"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/previous-reviewed/reviewed-trait-switch-components-20261030.json",
+      "bytes": 10014,
+      "sha256": "b2cc2bbd9e1cd395e4dc95a91fd8c00675d59916376e100b4b682598f04bdf21"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/previous-reviewed/reviewed-transformation-components-1.json",
+      "bytes": 124349,
+      "sha256": "6a47bff3e484ea03b244efa38504ea0726fe0b2e977552423d08ba6fc4cddce6"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/previous-reviewed/reviewed-user-skill-extensions-1.json",
+      "bytes": 34014,
+      "sha256": "2c4d7f965cbf7c9216f39589f34e8d3c9438be2d7d2d3a24401a69cc84aa65aa"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/previous-reviewed/reviewed-user-traits-20261030.json",
+      "bytes": 21904,
+      "sha256": "beccca2a7f83023f89b713454d0a5c15b117b6881e96058d35040f7a3e9f55dc"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/raw/Catalog.gz",
+      "bytes": 195361,
+      "sha256": "5e11590ac83a47fb101a9500df0865b17ad1c8208edfe3aa12fa54ddab39f7ca"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/raw/Config.gz",
+      "bytes": 1646,
+      "sha256": "8e31835dcec3c5d36a0b631e017354a33559f93aaf266f0fa637e779000d7faa"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/raw/Index.gz",
+      "bytes": 27795,
+      "sha256": "ae5cc712c4c1b19bd7c796d5480ca4b55da63f229afcb341267385491f1a4acf"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/raw/Learnsets.gz",
+      "bytes": 39714,
+      "sha256": "0ef9f9ebb87464669c3408a71632c48a3f5734577741e5f5b374b8729c716d30"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/raw/Natures.gz",
+      "bytes": 1973,
+      "sha256": "87065964669b6dd22697a577af63dfc983ba976e15da2100741568d1d639389a"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/raw/Season0Arts.gz",
+      "bytes": 69709,
+      "sha256": "b9e886bb4172ca8adfbb8c4c3dcab7ddf09d1b6bc71ba08c0e4df42e7d2c91ab"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/raw/Season0Aux.gz",
+      "bytes": 37584,
+      "sha256": "b23de707a4ef6e2a34dfc98bd81d57f4a75f95a1db75a3a01666a86194c3e470"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/raw/Season0Gifts.gz",
+      "bytes": 2438,
+      "sha256": "06e9376a09d83355b00ffcb092f0d341abc72370e922c1149f143eccb385a6b8"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/raw/Season0Links.gz",
+      "bytes": 20549,
+      "sha256": "8fd37e9029f80573e0230e190701f39aa261c1a0684dd5f4730108a80596b3fb"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/raw/Season0Roster.gz",
+      "bytes": 13949,
+      "sha256": "82ac954d651efcd2d3635602e8b730888fefa9b85cc8d1fc60319cf5a19150ad"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/raw/SeasonAdapter.gz",
+      "bytes": 8104,
+      "sha256": "50ea0c29449dca691155c507a99a8c7a70f2ce72ca13c7c84d278779faeaa964"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/raw/SeasonConfig.gz",
+      "bytes": 8104,
+      "sha256": "50ea0c29449dca691155c507a99a8c7a70f2ce72ca13c7c84d278779faeaa964"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/raw/SeasonData.gz",
+      "bytes": 8104,
+      "sha256": "50ea0c29449dca691155c507a99a8c7a70f2ce72ca13c7c84d278779faeaa964"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/raw/SeasonManifest.gz",
+      "bytes": 515,
+      "sha256": "81471c5fc26364c096d7eda3a81f3d9e21b526261b3a0117cf38a934d8c04d01"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/raw/Skills.gz",
+      "bytes": 40100,
+      "sha256": "5c0d47787769c375891d021ecbcc8cdf1b1b68559e0f2e468204348faf7779a1"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/raw/Terms.gz",
+      "bytes": 2554,
+      "sha256": "b38032c400b733132df1385c3219386d23a51fac8d72c14fc610433b6aae5969"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/raw/Types.gz",
+      "bytes": 2426,
+      "sha256": "65ef0ce5f90c2f8d0c3d882c01ff812e819da35972292a74f3acaacd49f83a27"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/raw/VisibilityAdapter.gz",
+      "bytes": 8104,
+      "sha256": "50ea0c29449dca691155c507a99a8c7a70f2ce72ca13c7c84d278779faeaa964"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/raw/VisibilityConfig.gz",
+      "bytes": 1869,
+      "sha256": "9cf062409303842806d2643ebb6b751c4d5b30374b9b07c8d4c55634f5d677fd"
+    },
+    {
+      "path": "data/bwiki/20261207T230908+0800/raw/dex-parse.gz",
+      "bytes": 121558,
+      "sha256": "02e2337bf84c24a95e62fb8c00ac4c0d2641373c7ad2b6b4a4d5b022ee4df930"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/catalog.json",
+      "bytes": 24634351,
+      "sha256": "6ba94c86a22f9d0c4fa5782d7e92a0289638b1e826e8dc0c575174cd0709cd90"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/manifest.json",
+      "bytes": 15132,
+      "sha256": "80ac97eee39a83ef8b576ecd0239e671e0173e02e5d9d45f0d0e22257faf7cd4"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/modules/Catalog.json",
+      "bytes": 1540281,
+      "sha256": "36352770143f519b608418947b6a1c7095c41d5dd62e8d967bc6386c708dd492"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/modules/Config.json",
+      "bytes": 9589,
+      "sha256": "741bccb097fb31eab5cd4ea55a4e058f7eb8a7b6a788bce4feb9600f9997e9c2"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/modules/Index.json",
+      "bytes": 151792,
+      "sha256": "2d41c31fa38130a4f8267998244f6ef117c4166c3ff042e36f0d35e7d7f2aef5"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/modules/Learnsets.json",
+      "bytes": 1167224,
+      "sha256": "552527a301b55b1741658774cf925a9dd3477531f912bdbd1932ae1cd0fc3c8e"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/modules/Natures.json",
+      "bytes": 8101,
+      "sha256": "a97a9edbb7de578581f9a593ad7915acb0e1487e7c3d3433e689a8745dba4768"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/modules/Season0Arts.json",
+      "bytes": 34797,
+      "sha256": "f66618094cccaf6ce9f93999a9587251e70c86985f2d8785a431e795d51826cc"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/modules/Season0Aux.json",
+      "bytes": 1667435,
+      "sha256": "12ac309fa32efe04c7ec91a8e9579249dfb55f8ff6fd0f0268bf886930e9afec"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/modules/Season0Gifts.json",
+      "bytes": 54855,
+      "sha256": "9d02a7de78a4c1ed854cd0be7b760c7c858b84f14f06fdd9568f21fa1de18416"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/modules/Season0Links.json",
+      "bytes": 204408,
+      "sha256": "914dcfdc5d4f1d9b3d613ba21eb6b32ae6a226b2f86f1a6013f4b8bb2d5c727a"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/modules/Season0Roster.json",
+      "bytes": 271962,
+      "sha256": "f643fd4ce247c266deaf8d6d38425264ca0a1be6f8fd8ce018f5024608d2434d"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/modules/SeasonConfig.json",
+      "bytes": 43,
+      "sha256": "d45427400f85952cbbbac36c215b4b1683bffd34977ad585cf9ad5bba7da25d5"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/modules/SeasonManifest.json",
+      "bytes": 785,
+      "sha256": "916882af815d5e353db0bdd762e6669615d5fce1f886df8643c0e08967a41239"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/modules/Skills.json",
+      "bytes": 292657,
+      "sha256": "9157985674bb38a49eb39dc64d5e2dd0c3f398467e833d6be46969b1e16d7c7f"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/modules/Terms.json",
+      "bytes": 8008,
+      "sha256": "5161b3c7271f134db8255f6d96bf2d96c4e751e8f10370d05d0a9dc5b6e08e28"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/modules/Types.json",
+      "bytes": 82842,
+      "sha256": "54f3c17892716236c81f51522e91e702a25574e37b9fbcea11bf0effdb3d928a"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/modules/VisibilityConfig.json",
+      "bytes": 5517,
+      "sha256": "f02d6de8c9132eca5cce2df03905cb8edf4f52b173f4b20cda07634ca0ce2d7d"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/previous-reviewed/reviewed-action-fields-1.json",
+      "bytes": 27818,
+      "sha256": "0bc33d7920bb37146b51c46cb9dcc619da28b9ce8b8d540577a03a3084f5e31c"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/previous-reviewed/reviewed-action-outcomes-1.json",
+      "bytes": 173483,
+      "sha256": "be0d202770a965d78cfb91f03635ffb39c56f6d86aebf4531ca1645487611e73"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/previous-reviewed/reviewed-adjacent-cost-1.json",
+      "bytes": 6893,
+      "sha256": "8c75eeab6dc26e42e2b4067914c731e4e92ca392c0c93afa45a1d21f471aa398"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/previous-reviewed/reviewed-adjacent-power-1.json",
+      "bytes": 7336,
+      "sha256": "c7d980efd7cf73b10543c7f8c12a26ae33e166651fba084d128a2e76efa142c5"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/previous-reviewed/reviewed-adjacent-power-aura-1.json",
+      "bytes": 11992,
+      "sha256": "0e543205e58001fa7b6db281edc243405b062eb0eea301260124d9f2dc8d06f6"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/previous-reviewed/reviewed-attack-grants-1.json",
+      "bytes": 38466,
+      "sha256": "326ce72045657ac8cf223f9706481ab8a12b49216cedf4c1a2f06c96d61d1e2e"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/previous-reviewed/reviewed-charge-components-1.json",
+      "bytes": 49312,
+      "sha256": "f593d1973df4745c23657132912ce52e305d3e862bfdb4ec4d51b3d57efd4584"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/previous-reviewed/reviewed-choice-components-1.json",
+      "bytes": 180742,
+      "sha256": "ea9b87f89af294fdc45b3506f8647b243059bf8b12884ab7c8d341f83e2f0e3f"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/previous-reviewed/reviewed-cute-components-1.json",
+      "bytes": 6251,
+      "sha256": "43875b7a2b527080bf5e0169615c7359b58a67c850055b5e9c81708bb0afd120"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/previous-reviewed/reviewed-defense-components-1.json",
+      "bytes": 1027361,
+      "sha256": "5cc02c8c65c74760499eef27706926ad417f57a720de662be46eb86be464ff68"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/previous-reviewed/reviewed-derived-power-1.json",
+      "bytes": 6045,
+      "sha256": "d8085ed300d2093cf9d350ae60aa6381124b95e6b0970d18f40355a063675948"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/previous-reviewed/reviewed-duration-components-1.json",
+      "bytes": 61629,
+      "sha256": "ec53354a7728eb3d6de95af0dba01fbf29dc10d361f8c1c00f9bd01855649603"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/previous-reviewed/reviewed-expression-components-1.json",
+      "bytes": 27702,
+      "sha256": "76ae0c9721439598810b23fcce5d71e9420e0e034bcd8b71c27657be3e7d8337"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/previous-reviewed/reviewed-forced-switch-skills-1.json",
+      "bytes": 33818,
+      "sha256": "539f897d39fc150bc717addb4c4cd8b605ddafac88366afb3d47d4da25c770d0"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/previous-reviewed/reviewed-forced-switch-traits-1.json",
+      "bytes": 3744,
+      "sha256": "a9490bd54de5e510b465b72b803259a7d4b1a280293626e3e151c56eb2a439e0"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/previous-reviewed/reviewed-health-payment-1.json",
+      "bytes": 17638,
+      "sha256": "d8fe6f98c5b11f645e7ccc84417c632d384b0f96ca28a9cee892f53d78883c91"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/previous-reviewed/reviewed-live-entry-buffs-1.json",
+      "bytes": 16352,
+      "sha256": "7b84e5704036af8f81ce060d46e50bc36163bcae1adf60bf4c98735ba6e1ab6f"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/previous-reviewed/reviewed-live-power-1.json",
+      "bytes": 76035,
+      "sha256": "ff23de70d05b9411b5fcd420e4431840178fdb5b6cdb75aa99c7d90b9df8efaf"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/previous-reviewed/reviewed-mark-components-1.json",
+      "bytes": 209659,
+      "sha256": "689c37be9bf44eb5107ed8e6eb1bb7116d01480839001c272b0562d6a2d7942b"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/previous-reviewed/reviewed-mark-identities-1.json",
+      "bytes": 21655,
+      "sha256": "13f62caa2d628175098e9a4b388c78bb4f945c4ca19cdba3e3ff95fe4ff8c28b"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/previous-reviewed/reviewed-mark-steal-1.json",
+      "bytes": 7323,
+      "sha256": "554a655301e1e397acb5143c18567fea399625b8b117d4775c30aa3b2f656add"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/previous-reviewed/reviewed-mechanism-components-1.json",
+      "bytes": 593353,
+      "sha256": "2362a164913965fde22d488ab2a2ea2f967aea3b00b52661d926c6bcd3129f83"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/previous-reviewed/reviewed-modifier-source-units-1.json",
+      "bytes": 221508,
+      "sha256": "9989cc9a365b1e3d2ec549ab4e50980627f952eb38fa4ddc7ffe11e19ca0a9f5"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/previous-reviewed/reviewed-pressure-1.json",
+      "bytes": 11565,
+      "sha256": "a56b6c71cf4dd78b5f245d14bc902789f2a66fe3c09d4a4e43c7695cce9821c0"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/previous-reviewed/reviewed-random-devotion-1.json",
+      "bytes": 50703,
+      "sha256": "75f7055bbb4783d15b0bb848f0165053a5e36efbba3ec312f6ccad7478858b97"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/previous-reviewed/reviewed-response-cost-1.json",
+      "bytes": 8079,
+      "sha256": "2830b1cb48a6099212d4a432ca75bdb02b9b32b2b3e0edbe2073eaa0129fcdb4"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/previous-reviewed/reviewed-s5-hud-gates-1.json",
+      "bytes": 7495,
+      "sha256": "ea1a24aa7040991787414659a76dbd703765d688b1f020c840e138f92e6d675a"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/previous-reviewed/reviewed-skill-history-1.json",
+      "bytes": 109417,
+      "sha256": "ac8e8f0a955e3ce10f3e922a7db487eb170732a82ac30b8a0f443bf0b4756ff7"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/previous-reviewed/reviewed-slot-components-1.json",
+      "bytes": 18070,
+      "sha256": "ef3c12b641966ea0c8f5d5d9a7580f4dab679cfdf7bfe79fa14e94cc0e1baa35"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/previous-reviewed/reviewed-slot-stat-1.json",
+      "bytes": 10838,
+      "sha256": "4f7f887a6dd54602dfa5a9a6632392cfec81d2629c09382aaf5177f28047ad3f"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/previous-reviewed/reviewed-status-skill-components-1.json",
+      "bytes": 4691,
+      "sha256": "821a47de22c0cbddef237921b3f8b3cb1b35bacd0ee9cc65c5b9b7e5f9af3424"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/previous-reviewed/reviewed-team-targets-1.json",
+      "bytes": 13533,
+      "sha256": "d10f73166253742c188662adb9b3e4a8de29eb370ed6b6805a8623ab17db1364"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/previous-reviewed/reviewed-trainer-magic-loss-1.json",
+      "bytes": 20291,
+      "sha256": "c5874f83751d4a766aa021f9a910d73afbe1249e38f1d8dd75988805a9c5c84e"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/previous-reviewed/reviewed-trait-attack-hooks-1.json",
+      "bytes": 16172,
+      "sha256": "1657ad1c869c751dbf2e6d7148ee8d9aa20783f87fc7c8565ba264bdf3e8a872"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/previous-reviewed/reviewed-trait-events-1.json",
+      "bytes": 712684,
+      "sha256": "72ce609a050a8ef4cb94f503c7074f4c2633130adb1e5e31193f2c571972265f"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/previous-reviewed/reviewed-trait-switch-components-20261030.json",
+      "bytes": 10014,
+      "sha256": "f2829accae373eaaf1156a9e31a0fd7d26b12bc20b8fde78249658079e5e1c1f"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/previous-reviewed/reviewed-transformation-components-1.json",
+      "bytes": 124349,
+      "sha256": "abb0bca94879befbddfe06de5971bbb0b7184bac0c3e524192ee5a8b3b7b61e4"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/previous-reviewed/reviewed-user-skill-extensions-1.json",
+      "bytes": 34014,
+      "sha256": "ac9de559183ce374d0f57d793d5ed9504a44a87d5b27569659e86bddec431b41"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/previous-reviewed/reviewed-user-traits-20261030.json",
+      "bytes": 21904,
+      "sha256": "8cc10f4536426c4750f50bdd4f39706064762ec6285fac406a0eb1bcd7da6a2d"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/raw/Catalog.gz",
+      "bytes": 195361,
+      "sha256": "5e11590ac83a47fb101a9500df0865b17ad1c8208edfe3aa12fa54ddab39f7ca"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/raw/Config.gz",
+      "bytes": 1646,
+      "sha256": "8e31835dcec3c5d36a0b631e017354a33559f93aaf266f0fa637e779000d7faa"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/raw/Index.gz",
+      "bytes": 27795,
+      "sha256": "ae5cc712c4c1b19bd7c796d5480ca4b55da63f229afcb341267385491f1a4acf"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/raw/Learnsets.gz",
+      "bytes": 39714,
+      "sha256": "0ef9f9ebb87464669c3408a71632c48a3f5734577741e5f5b374b8729c716d30"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/raw/Natures.gz",
+      "bytes": 1973,
+      "sha256": "87065964669b6dd22697a577af63dfc983ba976e15da2100741568d1d639389a"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/raw/Season0Arts.gz",
+      "bytes": 69709,
+      "sha256": "b9e886bb4172ca8adfbb8c4c3dcab7ddf09d1b6bc71ba08c0e4df42e7d2c91ab"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/raw/Season0Aux.gz",
+      "bytes": 37584,
+      "sha256": "b23de707a4ef6e2a34dfc98bd81d57f4a75f95a1db75a3a01666a86194c3e470"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/raw/Season0Gifts.gz",
+      "bytes": 2438,
+      "sha256": "06e9376a09d83355b00ffcb092f0d341abc72370e922c1149f143eccb385a6b8"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/raw/Season0Links.gz",
+      "bytes": 20549,
+      "sha256": "8fd37e9029f80573e0230e190701f39aa261c1a0684dd5f4730108a80596b3fb"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/raw/Season0Roster.gz",
+      "bytes": 13949,
+      "sha256": "82ac954d651efcd2d3635602e8b730888fefa9b85cc8d1fc60319cf5a19150ad"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/raw/SeasonAdapter.gz",
+      "bytes": 8104,
+      "sha256": "50ea0c29449dca691155c507a99a8c7a70f2ce72ca13c7c84d278779faeaa964"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/raw/SeasonConfig.gz",
+      "bytes": 8104,
+      "sha256": "50ea0c29449dca691155c507a99a8c7a70f2ce72ca13c7c84d278779faeaa964"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/raw/SeasonData.gz",
+      "bytes": 8104,
+      "sha256": "50ea0c29449dca691155c507a99a8c7a70f2ce72ca13c7c84d278779faeaa964"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/raw/SeasonManifest.gz",
+      "bytes": 515,
+      "sha256": "81471c5fc26364c096d7eda3a81f3d9e21b526261b3a0117cf38a934d8c04d01"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/raw/Skills.gz",
+      "bytes": 40100,
+      "sha256": "5c0d47787769c375891d021ecbcc8cdf1b1b68559e0f2e468204348faf7779a1"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/raw/Terms.gz",
+      "bytes": 2554,
+      "sha256": "b38032c400b733132df1385c3219386d23a51fac8d72c14fc610433b6aae5969"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/raw/Types.gz",
+      "bytes": 2426,
+      "sha256": "65ef0ce5f90c2f8d0c3d882c01ff812e819da35972292a74f3acaacd49f83a27"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/raw/VisibilityAdapter.gz",
+      "bytes": 8104,
+      "sha256": "50ea0c29449dca691155c507a99a8c7a70f2ce72ca13c7c84d278779faeaa964"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/raw/VisibilityConfig.gz",
+      "bytes": 1869,
+      "sha256": "9cf062409303842806d2643ebb6b751c4d5b30374b9b07c8d4c55634f5d677fd"
+    },
+    {
+      "path": "data/bwiki/20261207T231521+0800/raw/dex-parse.gz",
+      "bytes": 121558,
+      "sha256": "02e2337bf84c24a95e62fb8c00ac4c0d2641373c7ad2b6b4a4d5b022ee4df930"
+    },
+    {
       "path": "data/bwiki/latest.json",
       "bytes": 131,
-      "sha256": "e721b3fb879df713fb8d08fb319ed1be34d222072b045ae60cdc29307486cf3d"
+      "sha256": "f4d372c588682b7df6b802169123e5abd99d10bfc5c657be8adf317b6912b9ea"
     },
     {
       "path": "data/external/buff.json",
@@ -1976,6 +2766,46 @@
       "sha256": "278898283524a7e7c41a90ca78a5204adcc0a437533af2582f1187ac3c8c17ce"
     },
     {
+      "path": "data/rules/20261207T230908+0800/phase-config-1.json",
+      "bytes": 7885133,
+      "sha256": "b4bd806f3ead32f1903e8fa9619db455bd63a17208b18e221f6fc16a48a49522"
+    },
+    {
+      "path": "data/rules/20261207T230908+0800/phase-config-1.manifest.json",
+      "bytes": 482,
+      "sha256": "39a6c2e7b13a918379ef3332b3fea160938f6baa565d80561f9d83680f3091db"
+    },
+    {
+      "path": "data/rules/20261207T230908+0800/rule-config-1.json",
+      "bytes": 10935627,
+      "sha256": "0b374e4891385afea9f6ca8860650f59a9a0a5c363c65f0956ed32744b0edeb1"
+    },
+    {
+      "path": "data/rules/20261207T230908+0800/rule-config-1.manifest.json",
+      "bytes": 481,
+      "sha256": "2b9ff6831196c270ee2c4d3acee20806132baf79daf576b18f8696558a79d047"
+    },
+    {
+      "path": "data/rules/20261207T231521+0800/phase-config-1.json",
+      "bytes": 7885133,
+      "sha256": "9fdd9e008bb983d0eb0484640be3a6b9d4e90e8a555c6101cca51efdc62f38ce"
+    },
+    {
+      "path": "data/rules/20261207T231521+0800/phase-config-1.manifest.json",
+      "bytes": 482,
+      "sha256": "16440bdcb9ccf4361dd75a9d50c907739120c7a01e4cb7af41e3e6e18629e02e"
+    },
+    {
+      "path": "data/rules/20261207T231521+0800/rule-config-1.json",
+      "bytes": 10935627,
+      "sha256": "34a9cf45a2d6b93556d141b87dad0d86bb723e72fb3a07623ccba54655f19d23"
+    },
+    {
+      "path": "data/rules/20261207T231521+0800/rule-config-1.manifest.json",
+      "bytes": 481,
+      "sha256": "21b1da90da1c6ff847780f9f0db9448cc9e83a5c09245ce687a8abf56b68bc43"
+    },
+    {
       "path": "data/rules/adaptations/bwiki-20261105.json",
       "bytes": 28362,
       "sha256": "254cd48be47169cc91fa1a57f4c5e1395984ff4bac287dcbae78ecf6bc56545f"
@@ -1988,42 +2818,42 @@
     {
       "path": "data/rules/reviewed-action-fields-1.json",
       "bytes": 27818,
-      "sha256": "a0b5c47f6989a01de164bca54a880da634f3d35baf52681a965ecf8e3111be5c"
+      "sha256": "e64b21be2fe48cd1f23a6efe26e8c4551f34018e2a5d41fb5099992ae855f6cb"
     },
     {
       "path": "data/rules/reviewed-action-outcomes-1.json",
       "bytes": 173483,
-      "sha256": "08797c60e4199111a24a1a3593240ec6fa079d666d9a0197e4435e31cc1925cd"
+      "sha256": "c896a84fb92a8a72949b1f7a72c31c17122b31c2952e2bd99891f4777248c40e"
     },
     {
       "path": "data/rules/reviewed-adjacent-cost-1.json",
       "bytes": 6893,
-      "sha256": "7816d1d641d71a55feb86667091e76a684c9eec32011e5415a648c44214a1007"
+      "sha256": "b465d46fc1b86c469e0eb2438baa20561178b8e757209d0daae1395b4c0dbd66"
     },
     {
       "path": "data/rules/reviewed-adjacent-power-1.json",
       "bytes": 7336,
-      "sha256": "a21e613df9343d8ee24a302023701dfbd9b7604b109756047cda95cf1769b434"
+      "sha256": "8e7175aeefe6dac3c55697703abc5c05aaba7b1b6986ef2fca72482953f10bc8"
     },
     {
       "path": "data/rules/reviewed-adjacent-power-aura-1.json",
       "bytes": 11992,
-      "sha256": "12f4c10cbadff4b99a7cdf21df26223e8f0ae2b0acee2d509d34e340e0fe6b9d"
+      "sha256": "a6d3cfa1b0c5f2dc2fde6d5fdb3db8695a605b7cc069b34f6a031a96d4e416b0"
     },
     {
       "path": "data/rules/reviewed-attack-grants-1.json",
       "bytes": 38466,
-      "sha256": "ec58099fb5c0a8e7316085302faab560bba1f2029775930ebb9bcbf0c7b45b99"
+      "sha256": "6c8fa12b19777a67eca03f7ce01e4f6edc54886899ab61ca735b45a39c324a38"
     },
     {
       "path": "data/rules/reviewed-charge-components-1.json",
       "bytes": 49312,
-      "sha256": "a6c223fc2e57df1c80b5ab6bb821583b3bbb89266016a20c4b725a4d04041cac"
+      "sha256": "73ffa754653cae65209ef8c3105ab1cb285a5b94788e3ff5ebee694d789af489"
     },
     {
       "path": "data/rules/reviewed-choice-components-1.json",
       "bytes": 180742,
-      "sha256": "be45893d8770b563aea1f2db147b57d03cdcb4bb5d3dea2ccfed760264a4ad6d"
+      "sha256": "25d8f27913b5c48cdf2f1d25f48cec1b333ae0061220dda1fdca91bc8c9b620a"
     },
     {
       "path": "data/rules/reviewed-core-magic-1.json",
@@ -2053,7 +2883,7 @@
     {
       "path": "data/rules/reviewed-cute-components-1.json",
       "bytes": 6251,
-      "sha256": "be8a7b64e01dfc7d223a44203aae9bad220942e2fa834d8950efa91c3cdd458b"
+      "sha256": "39fc22074e9981a495e352b19f0cc0c6db0373b31b3b0b47b7eade19e97408ae"
     },
     {
       "path": "data/rules/reviewed-dark-surge-1.json",
@@ -2063,72 +2893,72 @@
     {
       "path": "data/rules/reviewed-defense-components-1.json",
       "bytes": 1027361,
-      "sha256": "2cabe88885904c412a99721bf4c402ea216ae80c0820b668a1c215f0e4146aa8"
+      "sha256": "b761c0fd8bb09c619c7d0b481a740c0dc7eddf1062d8a34e047f2abac9e7dad9"
     },
     {
       "path": "data/rules/reviewed-derived-power-1.json",
       "bytes": 6045,
-      "sha256": "08d452f3823824898b76ff612f0153fb471661f600e65e7893f22e6aa93466ea"
+      "sha256": "8a6c4bd4640983c5404993594e3f11b2c0a9c58e8b8b7d8b088b4119626b48db"
     },
     {
       "path": "data/rules/reviewed-duration-components-1.json",
       "bytes": 61629,
-      "sha256": "0819229b7a70e62c8f5f409e53f35ff2abfb799becc74f0e0aa403c0d0ab8cce"
+      "sha256": "d81bd5b2498b262fafc58e1fa8e2a58e49470ed89401f93d9118b106d57b2b21"
     },
     {
       "path": "data/rules/reviewed-expression-components-1.json",
       "bytes": 27702,
-      "sha256": "aa493b6cd1e441f1f20f951be81ef3e61e26b1bae9e637f895ca0bf90393f468"
+      "sha256": "6b87cca18a8f6a5cc55c7d66be8a8597b1a650adf028909118784090939c513d"
     },
     {
       "path": "data/rules/reviewed-forced-switch-skills-1.json",
       "bytes": 33818,
-      "sha256": "07cd991a30dba270b5c3551bff4e1c4e7d4418e38f3062546d1696c17234e741"
+      "sha256": "a568b4dd732541ecbc611ce8424a3a71680e6fe8a65f238ad77f29e3a7d98445"
     },
     {
       "path": "data/rules/reviewed-forced-switch-traits-1.json",
       "bytes": 3744,
-      "sha256": "8fc646589c1fb6d4083110c8b288ff84bdeb0e0187a9efab2c016df0f443020b"
+      "sha256": "1010f3f46edba5f736bf704eaaf9faeb170b0bc2b7299e72e37d4ffad8677610"
     },
     {
       "path": "data/rules/reviewed-health-payment-1.json",
       "bytes": 17638,
-      "sha256": "661fb93b1200d2e7812fcdca7601ad30bb8f310383e46d0aa2ce90f494f0a899"
+      "sha256": "73c93414cc2d014819ea83b3d2f233f70548b4093fbfe83a8cc12d9df519e345"
     },
     {
       "path": "data/rules/reviewed-live-entry-buffs-1.json",
       "bytes": 16352,
-      "sha256": "391482f833c7901726bef67a03261b363936d47f1d6b46f6da9ecf31ed5be26c"
+      "sha256": "38f83c43dd5553f6532f3459ae4f62dce1ec48c9c70cd2d4ca05c088ce3aacd9"
     },
     {
       "path": "data/rules/reviewed-live-power-1.json",
       "bytes": 76035,
-      "sha256": "fb9e2b356e16c35e7922286ed7bb9ac744b8d38bc1c8cf65a764e739eb7955db"
+      "sha256": "92c21bfca84d6cd27ce869f3926e292c6cf82b974ab4daabe953efd210fd0340"
     },
     {
       "path": "data/rules/reviewed-mark-components-1.json",
       "bytes": 209659,
-      "sha256": "af260be9e4407565662361b7090f4f4715be40d605849b30f0ceef7008cfb743"
+      "sha256": "e749ad0361d5bd089d559a2c864cf45f886fa696b4e4a5b2c762218ad349a8cd"
     },
     {
       "path": "data/rules/reviewed-mark-identities-1.json",
       "bytes": 21655,
-      "sha256": "14b18040f0aade14a2f302d0345cff92b12b9b2234556a4127e00b6a2535dca6"
+      "sha256": "d5872644965ead693397ba5074348db59c008b29859785880008e59e3e4f77d6"
     },
     {
       "path": "data/rules/reviewed-mark-steal-1.json",
       "bytes": 7323,
-      "sha256": "73274d37694147273aa8a1cc4f6b3f86a1bf3559541d8c8bf7710c04a248c6ba"
+      "sha256": "004befac0c024dfc5c557e41e70ce61348d677cd531bcaa2f1a04fca25f151b9"
     },
     {
       "path": "data/rules/reviewed-mechanism-components-1.json",
       "bytes": 593353,
-      "sha256": "e35dc84b599d68c79bbccd46cd74297a86e58195e0a7060b95e54b2056c52097"
+      "sha256": "075ba0be7c15fcc37d4334fc49ffc025999aea46a10e3719ebeb78973f2466c5"
     },
     {
       "path": "data/rules/reviewed-modifier-source-units-1.json",
       "bytes": 221508,
-      "sha256": "3bd26e0847e1e0d86c1f6fc5401d9f7fe88dea4320c827ac7b78dea05b79e3bb"
+      "sha256": "77aad601c6d79c41fd4c1007475828c259c9ceea433b2742619b8ba78c019e99"
     },
     {
       "path": "data/rules/reviewed-power-rule-1.json",
@@ -2138,42 +2968,42 @@
     {
       "path": "data/rules/reviewed-pressure-1.json",
       "bytes": 11565,
-      "sha256": "f9ba430793e7bf063200c1f9c683fc4aefd2ad9b5d79a830b8e985c5ee38727a"
+      "sha256": "de6bb8d119be329a417cfbdbb651c2a5b75aa97d4d0a82018a70f8118a60290c"
     },
     {
       "path": "data/rules/reviewed-random-devotion-1.json",
       "bytes": 50703,
-      "sha256": "13ae13ef071cce959141898f4260d06f89f06efc29cb87d1cb7ae1871b0c03ba"
+      "sha256": "05e626635b8a84256ecbf3c2225587fabc0a6f77eca2c9c15fd2a4b20cf5d0d5"
     },
     {
       "path": "data/rules/reviewed-response-cost-1.json",
       "bytes": 8079,
-      "sha256": "a8c88549d4a45533712fb6204d0aa7bde2e3da2a14d0739cce8f34e14319862a"
+      "sha256": "ae07989a03437464cf9a88711f9443dc5109f74482c27083d8124233b73d2b53"
     },
     {
       "path": "data/rules/reviewed-s5-hud-gates-1.json",
-      "bytes": 7393,
-      "sha256": "31b0fede2f5b0c8b29a37536343a2476b702d94ecddbc31249756fbd623b1a75"
+      "bytes": 7495,
+      "sha256": "d69a2b707fa88ed9949ad05bc53c57220bc1c14a4414c0271e727402b14415ca"
     },
     {
       "path": "data/rules/reviewed-skill-history-1.json",
       "bytes": 109417,
-      "sha256": "a7e2fd88599eba507360027a92970be0ee19f40ddcaeb50de7cb2449b6867167"
+      "sha256": "82e95e15fff884e6acef17f902c5e22ff3c1b588640f7c4d3dae9386262f8997"
     },
     {
       "path": "data/rules/reviewed-slot-components-1.json",
       "bytes": 18070,
-      "sha256": "cf9db8b03f4ad588a7b3a02a45491ff655d87d273b7b61cd3357030f45808a5f"
+      "sha256": "6fd0123025caf5d70d5f644b0e6953cc003e23eaea96e5eae0cf065416784a50"
     },
     {
       "path": "data/rules/reviewed-slot-stat-1.json",
       "bytes": 10838,
-      "sha256": "34eb90342c330fe7fc967557af977e0594425e62e470eb39cf0e5d9f641a1fd9"
+      "sha256": "974b164076d3ef14ed3bd166b10d4794cde61deeced9553f8bec67ca018e4112"
     },
     {
       "path": "data/rules/reviewed-status-skill-components-1.json",
       "bytes": 4691,
-      "sha256": "300a4ea1e60f4814bd7f6c7169e73153de7f4beac54e0c6c1ff452054d7bd148"
+      "sha256": "674db625debb76a58d124db875df727a5541a18223a8f82dc3e71653df395824"
     },
     {
       "path": "data/rules/reviewed-swift-release-1.json",
@@ -2188,42 +3018,42 @@
     {
       "path": "data/rules/reviewed-team-targets-1.json",
       "bytes": 13533,
-      "sha256": "ad9f99f5f14520b357dacb230862c22d9503aa3d0880b9e1352689f7f0a6ac0b"
+      "sha256": "ab739f178f6920386d7ff15c7a65cfb05c1521dd5891209d647ddb8d7dde08f0"
     },
     {
       "path": "data/rules/reviewed-trainer-magic-loss-1.json",
       "bytes": 20291,
-      "sha256": "cf4a8b06b27a4c82db9d1942cc846d5e4af9647419f02455a9ad4a712f95cb70"
+      "sha256": "70d1c155ac5db795dd16098b345d095ac9cb3d0cbce904d5706bcf006cba62bf"
     },
     {
       "path": "data/rules/reviewed-trait-attack-hooks-1.json",
       "bytes": 16172,
-      "sha256": "4c4f52bcdf708d10844d8777c98a693a608abe1fff8638bfb4327e727cb566f1"
+      "sha256": "567b12fa200091c84f2722cee72268440a7af53ef9f2d9b225c75c7f3287c5d7"
     },
     {
       "path": "data/rules/reviewed-trait-events-1.json",
       "bytes": 712684,
-      "sha256": "e7b275f70b7ba93d161faecda146fe8b6d4971a25d5f4976b5085e592ae4bcca"
+      "sha256": "3c972f8f484e6dd0f433e365f32180f3163eabb802ec5ef0fe6b640a80bef3ff"
     },
     {
       "path": "data/rules/reviewed-trait-switch-components-20261030.json",
       "bytes": 10014,
-      "sha256": "b2cc2bbd9e1cd395e4dc95a91fd8c00675d59916376e100b4b682598f04bdf21"
+      "sha256": "d30b0d2dc27c70a9fc9bff7cae2163e581e5ba10e4fe42b6b648bf52e8e19aad"
     },
     {
       "path": "data/rules/reviewed-transformation-components-1.json",
       "bytes": 124349,
-      "sha256": "6a47bff3e484ea03b244efa38504ea0726fe0b2e977552423d08ba6fc4cddce6"
+      "sha256": "0bdfff4701de71783be74ec024dee5597b06c0766a3764d9c6325264afb3875e"
     },
     {
       "path": "data/rules/reviewed-user-skill-extensions-1.json",
       "bytes": 34014,
-      "sha256": "2c4d7f965cbf7c9216f39589f34e8d3c9438be2d7d2d3a24401a69cc84aa65aa"
+      "sha256": "8a8a2da927be749e6945b8590987d115bfd7b3c7fb425a2e89b120764016818c"
     },
     {
       "path": "data/rules/reviewed-user-traits-20261030.json",
       "bytes": 21904,
-      "sha256": "beccca2a7f83023f89b713454d0a5c15b117b6881e96058d35040f7a3e9f55dc"
+      "sha256": "ac03b9200afffab191bb991aa4610d4aa92a6f8508e81ac8f16e898ae904041f"
     },
     {
       "path": "data/rules/reviewed-world-npc-stats-1.json",
@@ -2242,8 +3072,8 @@
     },
     {
       "path": "docs/BWIKI_UPDATE.md",
-      "bytes": 3969,
-      "sha256": "4a9842e1a650b139fd465c52af19e9fe011ca1d21d8438980c6bb65e0b9b73b7"
+      "bytes": 4434,
+      "sha256": "8ec273f9f7ea37e05a724a86f72af4ace97995a5fdf35ab2e4d59c47e33080ee"
     },
     {
       "path": "docs/CNB_UPDATES.md",
@@ -2459,6 +3289,11 @@
       "path": "docs/verification/buff-percent-carry-20261028.md",
       "bytes": 3366,
       "sha256": "ea1403990db90a869124b5aebdc18b22784e3299b0cee203315f54117f3b4e57"
+    },
+    {
+      "path": "docs/verification/bwiki-balance-20261207.md",
+      "bytes": 2319,
+      "sha256": "cb08383963c4ce4af6e2411a6a11782c3430fb8941ed68dd24513e74b10f1e4f"
     },
     {
       "path": "docs/verification/bwiki-levels-20261121.md",
@@ -3128,7 +3963,7 @@
     {
       "path": "lab/action_field_runtime.py",
       "bytes": 6134,
-      "sha256": "78f598748ec15f4a7204874cde7daa1035ce1c803849b284513e164134d36019"
+      "sha256": "68e8b4f1859e026578e927e7a463e0d23a2c36be37e536e5e10f8199fe46e01e"
     },
     {
       "path": "lab/action_mechanics.py",
@@ -3138,7 +3973,7 @@
     {
       "path": "lab/action_outcome_runtime.py",
       "bytes": 18575,
-      "sha256": "e484d37f01e874c2ed45da991e61656c7ca691044c65c38a956eea26ada445b5"
+      "sha256": "980a955f7346d5acdd71fc934095d96f604c83f7aeccd57d04440a0f85486bb0"
     },
     {
       "path": "lab/action_rules.py",
@@ -3158,22 +3993,22 @@
     {
       "path": "lab/adjacent_cost_runtime.py",
       "bytes": 13853,
-      "sha256": "4eaf1042ab6536f01e11833f46910cebaf972c4d3aa167e13fc43547360cda6b"
+      "sha256": "9a1a1b8471e9611a08772adb2e508b0cf9a4d99c1bacfdd6b9987d2fdb7ea925"
     },
     {
       "path": "lab/adjacent_power_aura_runtime.py",
       "bytes": 13671,
-      "sha256": "82ce4f7738d0c9ba6ed6fb7ad7e2270bbb8a1be57e47d42016c91cf33a693bd6"
+      "sha256": "4d6065cbdd31a0113f80f0bbf279bf42956e084796a22c103e4e2320e303a27e"
     },
     {
       "path": "lab/adjacent_power_runtime.py",
       "bytes": 14025,
-      "sha256": "939f211c38ae05dc95efdb4031d0a13621683933b56cd720d3237c6da0726d46"
+      "sha256": "a78c55100a68be68891fbfa551a042580824f67751ec51e42c65907b88ee61e1"
     },
     {
       "path": "lab/attack_grant_runtime.py",
       "bytes": 14385,
-      "sha256": "e422ef87e05608d3231b8eb74b7d4c99608578f055388bb71e0ff15d882fbc39"
+      "sha256": "be02a3a218e4265ee9ba3b29aa4549649a0aec341203148566d00a143eb68c16"
     },
     {
       "path": "lab/battle_data.py",
@@ -3218,12 +4053,12 @@
     {
       "path": "lab/charge_runtime.py",
       "bytes": 14231,
-      "sha256": "ec387f6af12f427062306217198723afcd7b9a0db12349f81864775c9abee78a"
+      "sha256": "519b32481b94e3ee6dca3178497a4be18351358c24ec18f33343cb716b075192"
     },
     {
       "path": "lab/choice_runtime.py",
       "bytes": 17452,
-      "sha256": "753567d650e9a0a0367a158afabcd1eee6f8e7e09e92a87a68fd51388e79d9e4"
+      "sha256": "41781df52af798ba1a222612f1e58c629f6a983a3e88d80d0642e9a1a6068843"
     },
     {
       "path": "lab/constants.py",
@@ -3258,12 +4093,12 @@
     {
       "path": "lab/defense_runtime.py",
       "bytes": 41997,
-      "sha256": "8bdb330d20645510e3483e0dcd92753a055702d21d0e8b2933846c80f37d3565"
+      "sha256": "aa5f6f061fad6dc57c1b8488a1f1e0afc50d5c6511aa99e3cef272cc1bc61afb"
     },
     {
       "path": "lab/derived_power_runtime.py",
       "bytes": 3431,
-      "sha256": "a0f310e1d7b8c1f2f79e90cb34edb97d51ac7fac3798e5c7852c91a8d616ae50"
+      "sha256": "7fbf28acb1211fe70b0c3a7d645ed9c4d5307b5966445a831252f480c1300b7b"
     },
     {
       "path": "lab/dex.py",
@@ -3273,7 +4108,7 @@
     {
       "path": "lab/duration_runtime.py",
       "bytes": 14560,
-      "sha256": "97a5c2997f5c28a24d3659853c2be641b89643ba49f30e572e42eaf41dfd3eca"
+      "sha256": "57411c0210200fa5f42557b4035cbf4316a08643fb6914d3ebd52381a1994e81"
     },
     {
       "path": "lab/dynamic_skills.py",
@@ -3298,12 +4133,12 @@
     {
       "path": "lab/expression_programs.py",
       "bytes": 1107,
-      "sha256": "62136aeb28b0772afdacaa9acfd0c987915f6671b687815763241ac3599abd4a"
+      "sha256": "8580fbc0299a567113160a2f4baf27040d6f819fef8021ee7d49e3fe81471bc0"
     },
     {
       "path": "lab/forced_switch_programs.py",
       "bytes": 8969,
-      "sha256": "72938af7f59c20aaf20a06ba293f4b2f53b54b06b1febde2af86ba12dbecb8cb"
+      "sha256": "b4ce438de6147d2cec3be75d52ad3fbe8f84cbc159070a5212ad71d23a752c02"
     },
     {
       "path": "lab/forced_switch_runtime.py",
@@ -3313,7 +4148,7 @@
     {
       "path": "lab/forced_trait_runtime.py",
       "bytes": 10393,
-      "sha256": "af7d35e09a783c72cc29dd4adf5ab6280ba231937647a043df42fc53fdb25bc8"
+      "sha256": "d6cdc225b6eebdb72b4a220035c7ed702804b4629f042c12e1c5ec82bcfa2f89"
     },
     {
       "path": "lab/game_layer_references.py",
@@ -3357,8 +4192,8 @@
     },
     {
       "path": "lab/live_damage.py",
-      "bytes": 60713,
-      "sha256": "cf4e006a0a4d5ce485acd4c979eccc86b7189c0e6a1ca13964a4770f7cac005a"
+      "bytes": 61275,
+      "sha256": "6354ac2c802b7bad80d348ab2479bc4351ae676dc75181269109a4c4bd2e694b"
     },
     {
       "path": "lab/live_growth.py",
@@ -3373,7 +4208,7 @@
     {
       "path": "lab/live_modifiers.py",
       "bytes": 54315,
-      "sha256": "7e0c2d4316e1d419e0c9d9aefe1f30292af1734fd690ee2eef321c26156618be"
+      "sha256": "0e14f641de6c7979dd5d86cf1d490e46c5e332c8870a2b1029ad6cd93d49a7c3"
     },
     {
       "path": "lab/live_power.py",
@@ -3393,12 +4228,12 @@
     {
       "path": "lab/mark_runtime.py",
       "bytes": 58354,
-      "sha256": "61abe3893b0f8b14b1a07cbdc594354f75d0003a5e47207eb1d573213dc1f760"
+      "sha256": "e4591f71cb2fbfa4e3660cea01050fef6065450312da072d68305e10c6184f8b"
     },
     {
       "path": "lab/mark_steal_runtime.py",
       "bytes": 7887,
-      "sha256": "d81e4f4139cffad70afabfb080e6bbfdc9edea1917ce8d02ee45c1938fe06803"
+      "sha256": "e454016073fb757a1509373e843c654298d9b35c7325f33d18a2df5e720bc5df"
     },
     {
       "path": "lab/mechanism_audit.py",
@@ -3423,7 +4258,7 @@
     {
       "path": "lab/modifier_ledger.py",
       "bytes": 35480,
-      "sha256": "4e7a1c878fa22372c7e8cc9f1f3ff6ee932414548c441adbce9d95ce576c111d"
+      "sha256": "cce4ceb5556e4aa8f152891709aed707ca52b98b41e8ea14b4fd126e12d844c7"
     },
     {
       "path": "lab/npcap_environment.py",
@@ -3443,7 +4278,7 @@
     {
       "path": "lab/payment_runtime.py",
       "bytes": 9459,
-      "sha256": "f7a3948b6ce1f817af3287e89f15ff71638cc9993fa9d76d7106e47d59cfecb4"
+      "sha256": "322b099e1a241eac886a6cccb89fd9599809a2321816a756abf5da25aee18c1c"
     },
     {
       "path": "lab/phase_config.py",
@@ -3468,7 +4303,7 @@
     {
       "path": "lab/pressure_runtime.py",
       "bytes": 13464,
-      "sha256": "1de26a99ce6aed06ab73fe762d77c631a3f3acc154d44fd1f67683803b7181b7"
+      "sha256": "dfaf5348732abf143a16ad77bf0bfd671e1393ca55bec8f925b501e9c54016a2"
     },
     {
       "path": "lab/pvp_rules.py",
@@ -3478,7 +4313,7 @@
     {
       "path": "lab/random_devotion_runtime.py",
       "bytes": 8522,
-      "sha256": "199cad83a4433d52a8e7fff1c616f4d1d17ec1b55b2a497fc939ebc32f07b8de"
+      "sha256": "55ed22c659cba2cfdad751517e28f3deb6f3266715c9e0cddfa8695507d15b63"
     },
     {
       "path": "lab/release_paths.py",
@@ -3518,7 +4353,7 @@
     {
       "path": "lab/response_cost_runtime.py",
       "bytes": 10552,
-      "sha256": "bd28102ec883b566868d5f924fb6b36da4fa6a1ad7e9c32e547b83765e3d7fdc"
+      "sha256": "e759e2cc338fc5e1b8a46d9ad4941c15c600b98875aef4906b1eae1f0bf34d74"
     },
     {
       "path": "lab/rule_config.py",
@@ -3547,8 +4382,8 @@
     },
     {
       "path": "lab/server.py",
-      "bytes": 40042,
-      "sha256": "4fc25c287d615ede3181cdc221ca583ebabefc6c23a44ddaf3a440613566b5f2"
+      "bytes": 40201,
+      "sha256": "4138e2c27f321cf8c2e0a2231d5ae5caae991fdd4765a48a932fef0b1f22ee58"
     },
     {
       "path": "lab/simulation.py",
@@ -3563,7 +4398,7 @@
     {
       "path": "lab/skill_history_runtime.py",
       "bytes": 48297,
-      "sha256": "336fb3cbd1e0da2350f03f131fceca17ef32385e63681f643eac7563a1666232"
+      "sha256": "22817ba699101e54058e9101934d008e53ba88319937394c15b885512357a0cd"
     },
     {
       "path": "lab/skill_hits.py",
@@ -3578,12 +4413,12 @@
     {
       "path": "lab/slot_runtime.py",
       "bytes": 11802,
-      "sha256": "606d9070b110f0ee85f95d180bfd16cc0f4952a01542ec83b132216014120a66"
+      "sha256": "add82a1b52f708fe5dcec44a33c53599d9017011885f6b3f91adda6c30d074bd"
     },
     {
       "path": "lab/slot_stat_runtime.py",
       "bytes": 6989,
-      "sha256": "ac6fa45f716fc5b2f6c08decf491ba91f8995f831e5d463f3aa7a869cbb838ec"
+      "sha256": "6f2b2fb0a605ee1797ed725fdf030494c3192f11fb0b8b9c6200f7f8ac41e44f"
     },
     {
       "path": "lab/source_paths.py",
@@ -3603,7 +4438,7 @@
     {
       "path": "lab/status_skill_runtime.py",
       "bytes": 7031,
-      "sha256": "fe4de25e344a036d9050fa0831675f7d71c58c6f794701d96b3939bce26f9fcd"
+      "sha256": "39c10071bb8198317e69048f19ca3b9a708479600ce4c406a7ed8c387cd7db54"
     },
     {
       "path": "lab/swift_release_runtime.py",
@@ -3638,27 +4473,27 @@
     {
       "path": "lab/team_target_programs.py",
       "bytes": 9977,
-      "sha256": "18798ef75325b4da7d90699ea33652b89c6e7de466788aae0a2636b50cbaab00"
+      "sha256": "67eb79bfbdd0e9104cd72be195a83b0e65bf58f1a4816ff709b973423cba55c7"
     },
     {
       "path": "lab/trait_attack_hooks.py",
       "bytes": 18181,
-      "sha256": "c1c95ff8006c12b5762400aa099c9a1e8bf3108c5996e581781d7db9bb1797c8"
+      "sha256": "5ce3e7c7da6ea5df2d6bda76582b44391e3607287e94e6f85026be9630a6eb28"
     },
     {
       "path": "lab/trait_runtime.py",
       "bytes": 121181,
-      "sha256": "77991b0dec9f71c6fbae1f619b892b5abd97df028cf4c19d015a24613b7140e0"
+      "sha256": "acca92258de3645c52a40d971b36043fb58c4512303297e19da2b6da0210ec4f"
     },
     {
       "path": "lab/trait_switch_components.py",
       "bytes": 15819,
-      "sha256": "e8040964f0119f8dc61a0880190f32cd518ee9c8b62a454c779ca3382d3a1909"
+      "sha256": "4d74f186d3e8f77dc4834fab0c1cd506415b5baa0a1546543b420aa578221287"
     },
     {
       "path": "lab/transformation_runtime.py",
       "bytes": 22396,
-      "sha256": "5e99a95690d32fd3e1f6562b2037b26a7d57cee26b9271a1a7fe64d2919259b9"
+      "sha256": "247cf6e868a03e046eb714cd1d5eb06c74d784b6d6050dba82988c1391fb4a93"
     },
     {
       "path": "lab/turn_plan.py",
@@ -3678,7 +4513,7 @@
     {
       "path": "lab/victory_rules.py",
       "bytes": 29536,
-      "sha256": "ba6c3d13bc818ad091f93558c1252b845c381bd08d048daa1f3dc88c937e9409"
+      "sha256": "a4ea6c1fd46a08345691cf06c865b4bf93c645720698922c958b017b96a522db"
     },
     {
       "path": "lab/weather_replay.py",
@@ -3707,8 +4542,8 @@
     },
     {
       "path": "mobile/README.md",
-      "bytes": 21716,
-      "sha256": "3c5e62847fa88c247800d5c0f804d3b6ebf52f2f2894cc49c60ce3b1ffe8921e"
+      "bytes": 21798,
+      "sha256": "cae3b1d8a05336c9346c7485672c9dbf07586258662e8a19403ffc8d6fceedc8"
     },
     {
       "path": "mobile/android/.gitignore",
@@ -3722,8 +4557,8 @@
     },
     {
       "path": "mobile/android/app/build.gradle",
-      "bytes": 2575,
-      "sha256": "c74ef81cb4b0f44751baed80a9d57d3837a30e412d0fcb89ffff887ec77524a3"
+      "bytes": 2577,
+      "sha256": "6bfd196202e3dd5a8f1f35f2380647e756dcaea090e8d3a9c1210e1c68d698bd"
     },
     {
       "path": "mobile/android/app/libs/hev-socks5-tunnel-2.19.3.aar",
@@ -4048,12 +4883,12 @@
     {
       "path": "overlay/package-lock.json",
       "bytes": 150988,
-      "sha256": "1c7eba29b546e1356312926af3b14d34c58151e89e7537409c4bb6193c939f75"
+      "sha256": "d463daa583208e4afc0836dcca91c67835ce0c0c9a787415694945e2bb5b17d8"
     },
     {
       "path": "overlay/package.json",
       "bytes": 431,
-      "sha256": "63bd2206df8f76f87d67863136211c974a1142743c0946d56dce318a878a2523"
+      "sha256": "9d1035797a1d68646887ca10606dbac8f7e1ef094407b8e7c979c3fa1cc92bed"
     },
     {
       "path": "overlay/preload.js",
@@ -4063,7 +4898,7 @@
     {
       "path": "overlay/update_config.json",
       "bytes": 109,
-      "sha256": "c71f527bc1d742e1ec2370b07ee691f1f81841c77bf55a174a646b40817f765e"
+      "sha256": "79a97b217bfa4345d5afb5895d10367c32f3c99e11151bc020747eaefcbda8ac"
     },
     {
       "path": "requirements-release.txt",
@@ -4272,8 +5107,8 @@
     },
     {
       "path": "scripts/snapshot_bwiki.py",
-      "bytes": 26629,
-      "sha256": "c331777174e7e65b4378f5f83ac4d62d1b95965ae310f68190138a85af093726"
+      "bytes": 27765,
+      "sha256": "42c4407889211b1ee243c6c14ebdc708ff5ca03e040e278cc8f948e61c5d9fc0"
     },
     {
       "path": "scripts/snapshot_rocoduel.py",
@@ -4612,8 +5447,8 @@
     },
     {
       "path": "tests/test_hud_duel.js",
-      "bytes": 48602,
-      "sha256": "36e7f9ba882d9f41b61979458afe07e6043e2323dd141427049a037e5836e929"
+      "bytes": 50315,
+      "sha256": "0f7339d8f7201725f5614f0e93a45601838171d24c5e6bca4a22f05becefa1d4"
     },
     {
       "path": "tests/test_hud_render.js",
@@ -4849,6 +5684,11 @@
       "path": "tests/test_random_devotion_runtime.py",
       "bytes": 2151,
       "sha256": "a86149fb58c25c90418038e7cad789c035539f5be0f192403d555551026d558d"
+    },
+    {
+      "path": "tests/test_ranked_skill_bans.py",
+      "bytes": 3081,
+      "sha256": "6a0928033c9e898139a60aa18fd6cc37c029871100fdce23d42c62caa0ba77ba"
     },
     {
       "path": "tests/test_reference_damage.py",
@@ -19267,8 +20107,8 @@
     },
     {
       "path": "web/assets/roco/manifest.json",
-      "bytes": 238847,
-      "sha256": "7fa54356b3e16de6c8a34bda09fcceb2e6975ea1e1d38b1c8d4d086ff8f32971"
+      "bytes": 239802,
+      "sha256": "cbb9c7ea94e2028afd6170eca7b454a6580700ee52848e0ff5bfc4e1e6a7e7a6"
     },
     {
       "path": "web/assets/roco/pet-avatars/3001.png",
@@ -23451,6 +24291,51 @@
       "sha256": "b107f6a2442d6174e00dbbc4bf51fdf8be830dbc49ac96f76108da7c83530509"
     },
     {
+      "path": "web/assets/roco/pet-avatars/3891.png",
+      "bytes": 389350,
+      "sha256": "b9ce523fb93de6c1d41e1290ec0bfcc4fecbdaff13ee6ee9456c0043ce23c337"
+    },
+    {
+      "path": "web/assets/roco/pet-avatars/3892.png",
+      "bytes": 501766,
+      "sha256": "6ecc91b871d85c17ca364ef88c09fb7328530fd3dca2e0173ae23c84cc721a9f"
+    },
+    {
+      "path": "web/assets/roco/pet-avatars/3893.png",
+      "bytes": 425992,
+      "sha256": "1d734455ba2e093c528facbe8dbae5370f7e8c705f4feb8b87fbcd1b38e98064"
+    },
+    {
+      "path": "web/assets/roco/pet-avatars/3894.png",
+      "bytes": 412938,
+      "sha256": "448ad9f2b27da0aaebfb62bd340a49c63a818b09c09f93990df66a60a5587797"
+    },
+    {
+      "path": "web/assets/roco/pet-avatars/3895.png",
+      "bytes": 476766,
+      "sha256": "d576f63c893099010b7456b4219cda587f674296578c75414d6927465c14adb6"
+    },
+    {
+      "path": "web/assets/roco/pet-avatars/3896.png",
+      "bytes": 552430,
+      "sha256": "6375c6576ef04c1409abb5a468848affbf225949231ae542946c2ba6b0655b00"
+    },
+    {
+      "path": "web/assets/roco/pet-avatars/3897.png",
+      "bytes": 515808,
+      "sha256": "59a037392fcdb03a7eb11c1bea3d9df0ee56c5b34f139e16bd2ed27af3ff95b7"
+    },
+    {
+      "path": "web/assets/roco/pet-avatars/3898.png",
+      "bytes": 520449,
+      "sha256": "565044673cbda7ecbaecfe891c441c8b6376b440fefee391741935ea33921940"
+    },
+    {
+      "path": "web/assets/roco/pet-avatars/3899.png",
+      "bytes": 689559,
+      "sha256": "8796d26c2738bbcf9bd90d08f910f18c9722de30d1fa0daa21621af72b6775f4"
+    },
+    {
       "path": "web/assets/roco/pet-avatars/4094.png",
       "bytes": 25618,
       "sha256": "85ba3104a2694a451dafdb1c0c6248241c5f644871372e6a4469d5451706188f"
@@ -27562,13 +28447,13 @@
     },
     {
       "path": "web/hud_duel.html",
-      "bytes": 91386,
-      "sha256": "1a993fa0c6a3b7f3bbd8954a2f3473b4fe6e71badac8de8c6c575b6633d98134"
+      "bytes": 92370,
+      "sha256": "60eb3fddd1dca7e7db04ab0da0c08f3426ab26700a98c57e6ffb2b85194015ee"
     },
     {
       "path": "web/lab.html",
-      "bytes": 46815,
-      "sha256": "b85d079bd078bed9cbb50f4155a1dbf0f2c9f5f877ebe6ebbf1e6a5982b1122b"
+      "bytes": 46954,
+      "sha256": "173dd6e64bbbc809c1e1a5c8ce65dafdfce6d964540cb276f40d8ae80f0310c7"
     },
     {
       "path": "web/live_view.js",
@@ -27603,8 +28488,8 @@
     }
   ],
   "privacy": "No credentials, personal captures, replay DB, teams, signing material, environments or build outputs. Regression fixtures are anonymized.",
-  "release_build_id": "20261124-skill-icons",
-  "android_build_id": "mobile-20261126-017-windows-parity",
-  "android_version_name": "0.17-internal",
-  "android_version_code": 24
+  "release_build_id": "20261207-bwiki-balance",
+  "android_build_id": "mobile-20261207-0171-bwiki",
+  "android_version_name": "0.17.1-internal",
+  "android_version_code": 25
 }
