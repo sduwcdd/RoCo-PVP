@@ -1,0 +1,10 @@
+[
+  {
+    "asset": "android-update.json",
+    "status": 200
+  },
+  {
+    "asset": "latest.yml",
+    "status": 200
+  }
+]

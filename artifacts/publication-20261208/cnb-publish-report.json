@@ -1,0 +1,21 @@
+{
+  "repository": "https://cnb.cool/sduwcgg/roco-pvp",
+  "releases": [
+    {
+      "tag": "v1.1.21",
+      "asset": "RocoPVP-Setup-1.1.21.exe",
+      "url": "https://cnb.cool/sduwcgg/roco-pvp/-/releases/download/v1.1.21/RocoPVP-Setup-1.1.21.exe",
+      "sha256": "b99c545f7595b9cbc20f2c6effa89cb8f3199ff6907a4eb307ea16830ac47f5f"
+    },
+    {
+      "tag": "android-v0.17.1-internal",
+      "asset": "roco-mobile-android-internal-0.17.1.apk",
+      "url": "https://cnb.cool/sduwcgg/roco-pvp/-/releases/download/android-v0.17.1-internal/roco-mobile-android-internal-0.17.1.apk",
+      "sha256": "0cf57cecb1fa7ba5e502eaa91dab9084879f99a9f13b23fb8a0634f04c07c3cd"
+    }
+  ],
+  "anonymousChecks": [
+    "https://cnb.cool/sduwcgg/roco-pvp/-/git/raw/main/updates/android/latest.json",
+    "https://cnb.cool/sduwcgg/roco-pvp/-/git/raw/main/updates/windows/latest.yml"
+  ]
+}

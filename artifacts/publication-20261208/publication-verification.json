@@ -1,0 +1,19 @@
+{
+  "published": true,
+  "source_commit": "5bdc98f80de81a4281df3072b9380f05a0d8e066",
+  "windows_version": "1.1.21",
+  "android_version": "0.17.1-internal",
+  "android_version_code": 25,
+  "github_windows": "https://github.com/sduwcdd/RoCo-PVP/releases/tag/v1.1.21",
+  "github_android": "https://github.com/sduwcdd/RoCo-PVP/releases/tag/android-v0.17.1-internal",
+  "cnb_repository": "https://cnb.cool/sduwcgg/roco-pvp",
+  "public_feed_checks": true,
+  "public_download_prefix_checks": true,
+  "full_public_redownload": false,
+  "android_real_device_tested": false,
+  "real_game_calibrated": false,
+  "github_tag_commits": {
+    "android-v0.17.1-internal": "5bdc98f80de81a4281df3072b9380f05a0d8e066",
+    "v1.1.21": "5bdc98f80de81a4281df3072b9380f05a0d8e066"
+  }
+}

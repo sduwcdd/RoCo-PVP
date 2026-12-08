@@ -1,0 +1,21 @@
+{
+  "tag": "v1.1.21",
+  "draft": false,
+  "assets": [
+    {
+      "name": "latest.yml",
+      "size": 346,
+      "sha256": "982a84f80cfde4f510d528724f7711d0a1f1875ab993c33121fd73ab05b7be42"
+    },
+    {
+      "name": "RocoPVP-Setup-1.1.21.exe.blockmap",
+      "size": 289922,
+      "sha256": "e2ecd4be14d90da08101ee9f934143e688ed62364acb3109c8332c1028e83639"
+    },
+    {
+      "name": "RocoPVP-Setup-1.1.21.exe",
+      "size": 277919384,
+      "sha256": "b99c545f7595b9cbc20f2c6effa89cb8f3199ff6907a4eb307ea16830ac47f5f"
+    }
+  ]
+}

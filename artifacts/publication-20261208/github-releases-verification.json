@@ -1,0 +1,50 @@
+[
+  {
+    "tag": "v1.1.21",
+    "draft": false,
+    "prerelease": false,
+    "url": "https://github.com/sduwcdd/RoCo-PVP/releases/tag/v1.1.21",
+    "target_commitish": "main",
+    "assets": [
+      {
+        "name": "latest.yml",
+        "size": 346,
+        "digest": "sha256:982a84f80cfde4f510d528724f7711d0a1f1875ab993c33121fd73ab05b7be42",
+        "url": "https://github.com/sduwcdd/RoCo-PVP/releases/download/v1.1.21/latest.yml"
+      },
+      {
+        "name": "RocoPVP-Setup-1.1.21.exe",
+        "size": 277919384,
+        "digest": "sha256:b99c545f7595b9cbc20f2c6effa89cb8f3199ff6907a4eb307ea16830ac47f5f",
+        "url": "https://github.com/sduwcdd/RoCo-PVP/releases/download/v1.1.21/RocoPVP-Setup-1.1.21.exe"
+      },
+      {
+        "name": "RocoPVP-Setup-1.1.21.exe.blockmap",
+        "size": 289922,
+        "digest": "sha256:e2ecd4be14d90da08101ee9f934143e688ed62364acb3109c8332c1028e83639",
+        "url": "https://github.com/sduwcdd/RoCo-PVP/releases/download/v1.1.21/RocoPVP-Setup-1.1.21.exe.blockmap"
+      }
+    ]
+  },
+  {
+    "tag": "android-v0.17.1-internal",
+    "draft": false,
+    "prerelease": true,
+    "url": "https://github.com/sduwcdd/RoCo-PVP/releases/tag/android-v0.17.1-internal",
+    "target_commitish": "5bdc98f80de81a4281df3072b9380f05a0d8e066",
+    "assets": [
+      {
+        "name": "android-update.json",
+        "size": 360,
+        "digest": "sha256:9bae508b68c9bdb2e749538fb1aa985abf9003851036eaaf333475a6d3e1a9da",
+        "url": "https://github.com/sduwcdd/RoCo-PVP/releases/download/android-v0.17.1-internal/android-update.json"
+      },
+      {
+        "name": "roco-mobile-android-internal-0.17.1.apk",
+        "size": 191507858,
+        "digest": "sha256:0cf57cecb1fa7ba5e502eaa91dab9084879f99a9f13b23fb8a0634f04c07c3cd",
+        "url": "https://github.com/sduwcdd/RoCo-PVP/releases/download/android-v0.17.1-internal/roco-mobile-android-internal-0.17.1.apk"
+      }
+    ]
+  }
+]
