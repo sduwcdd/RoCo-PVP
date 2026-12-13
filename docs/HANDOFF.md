@@ -20,7 +20,7 @@
 不要在日期目录另建项目副本。
 GitHub源码：<https://github.com/sduwcdd/RoCo-PVP>。
 主分支：`main`。
-本轮应用源码提交：`5bdc98f`。
+本轮应用源码提交：`b32de20`。
 后续接力文档提交不改变应用代码。
 CNB用于国内安装包与更新清单。
 CNB地址：<https://cnb.cool/sduwcgg/roco-pvp>。
@@ -28,10 +28,10 @@ CNB不是完整源码镜像。
 
 ## 最新完成状态
 
-Windows版本为`1.1.21`。
-本机已经安装该版本。
-安卓版本为`0.17.1-internal`。
-安卓内部版本号为`25`。
+Windows版本为`1.1.22`。
+本轮只发布，未安装到本机。
+安卓版本为`0.18.0-internal`。
+安卓内部版本号为`26`。
 两端共用快照`20261207T231521+0800`。
 BWIKI声明版本为`s5-2026-12-03`。
 数据含674个形态与608个技能。
@@ -50,33 +50,44 @@ BWIKI声明版本为`s5-2026-12-03`。
 - 上述三只的陪伴阿布形态：润泽。
 - 烈钻鸟、长尾火鸟、火羽：幽灵爆发。
 
-40项后端定向检查通过。
-49项HUD界面检查通过。
-Windows窗口及编译后端验证通过。
-安卓APK构建及签名核对通过。
-两端包内API均返回最新数据。
-实际验证使用包内编译模块。
-手机未连接，未做安卓实机验证。
-新版规则尚未进行真实对局校准。
+Windows 已移除对战工作台。
+主界面直接打开悬浮面板。
+发布版不提供图鉴页面和整库接口。
+仅源码开发环境保留 /dex 图鉴。
+安卓底部为连接、对战、附近。
+
+同乘对应 PetData.speciality_id 的 402。
+历史抓包有 83 条报文解出了 402。
+精灵资料和登录回包均包含实证。
+本地对局库 194 局的开场包均无此字段。
+禁止用资料库、结算或种族回填敌方特长。
+早期双方同乘截图是写入 402 的构造数据。
+
+61 项后端定向检查通过。
+188 项前端检查通过。
+独立 Java 转发检查通过。
+打包桌面应用窗口和两端包内接口通过。
+安卓沿用原签名，版本号为 26。
+未安装新版，安卓实机和真实对局待验证。
 
 ## 构建产物与身份
 
-Windows构建身份：`20261207-bwiki-balance`。
-安卓构建身份：`mobile-20261207-0171-bwiki`。
+Windows构建身份：`20261213-hud`。
+安卓构建身份：`mobile-20261213-018-hud`。
 
 |产物|相对项目根目录的路径|
 |---|---|
-|Windows安装包|`dist/RocoPVP-20261207-bwiki-balance-installer/RocoPVP-Setup-1.1.21.exe`|
-|安卓APK|`mobile/build/roco-mobile-android-internal-0.17.1.apk`|
-|Windows构建记录|`artifacts/release_builds/20261207-bwiki-balance/build-report.json`|
-|包内与安装验证|`artifacts/bwiki-balance-20261207/`|
-|更新记录|`docs/verification/bwiki-balance-20261207.md`|
+|Windows安装包|`dist/RocoPVP-20261213-hud-installer/RocoPVP-Setup-1.1.22.exe`|
+|安卓APK|`mobile/build/roco-mobile-android-internal-0.18.0.apk`|
+|Windows构建记录|`artifacts/release_builds/20261213-hud/build-report.json`|
+|包内与窗口验证|`artifacts/publication-20261213/`|
+|更新记录|`docs/verification/hud-20261213.md`|
 
 安装包SHA256：
 
 ```text
-Windows: b99c545f7595b9cbc20f2c6effa89cb8f3199ff6907a4eb307ea16830ac47f5f
-Android: 0cf57cecb1fa7ba5e502eaa91dab9084879f99a9f13b23fb8a0634f04c07c3cd
+Windows: d3a7df63462f89014cc750bdc02dedb47441f2c49c605b56ae657f78660d4e8c
+Android: 75eaf95b302452e972f17ab242754b6d2bd4afedb3689a3f32735a6ecb4bdc3f
 ```
 
 安卓包名为`cn.roco.mobile`。
@@ -89,7 +100,7 @@ b6a6896a62a5d84a377b064e745f4d492d551e89272db10b26894aa2289b19f2
 
 ## 发布与续作入口
 
-当前发布任务见`artifacts/publication-20261208/`。
+当前发布任务见`artifacts/publication-20261213/`。
 两个平台已发布到GitHub和CNB。
 公开更新清单与下载链接均验证通过。
 最终记录为该目录的`publication-verification.json`。
@@ -101,18 +112,18 @@ b6a6896a62a5d84a377b064e745f4d492d551e89272db10b26894aa2289b19f2
 
 GitHub下载：
 
-- Windows：<https://github.com/sduwcdd/RoCo-PVP/releases/tag/v1.1.21>。
-- 安卓：<https://github.com/sduwcdd/RoCo-PVP/releases/tag/android-v0.17.1-internal>。
+- Windows：<https://github.com/sduwcdd/RoCo-PVP/releases/tag/v1.1.22>。
+- 安卓：<https://github.com/sduwcdd/RoCo-PVP/releases/tag/android-v0.18.0-internal>。
 
 CNB国内下载：
 
-- Windows：<https://cnb.cool/sduwcgg/roco-pvp/-/releases/download/v1.1.21/RocoPVP-Setup-1.1.21.exe>。
-- 安卓：<https://cnb.cool/sduwcgg/roco-pvp/-/releases/download/android-v0.17.1-internal/roco-mobile-android-internal-0.17.1.apk>。
+- Windows：<https://cnb.cool/sduwcgg/roco-pvp/-/releases/download/v1.1.22/RocoPVP-Setup-1.1.22.exe>。
+- 安卓：<https://cnb.cool/sduwcgg/roco-pvp/-/releases/download/android-v0.18.0-internal/roco-mobile-android-internal-0.18.0.apk>。
 
 两端优先读取CNB公开更新清单。
 GitHub提供备用更新源。
-Windows标签为`v1.1.21`。
-安卓标签为`android-v0.17.1-internal`。
+Windows标签为`v1.1.22`。
+安卓标签为`android-v0.18.0-internal`。
 安卓仍按内部测试版发布。
 
 发布脚本已存在，勿重复另写框架。
@@ -122,9 +133,9 @@ Windows标签为`v1.1.21`。
 $env:PYTHONUTF8='1'
 $env:ANDROID_HOME='F:/Android/Sdk'
 $env:JAVA_HOME='F:/Android/jdk-21'
-.venv-release/Scripts/python.exe scripts/publish_app_update.py --build-id 20261207-bwiki-balance --notes-file artifacts/publication-20261208/windows-notes.md
-.venv-release/Scripts/python.exe scripts/publish_mobile_update.py --apk mobile/build/roco-mobile-android-internal-0.17.1.apk --notes-file artifacts/publication-20261208/android-notes.md
-.venv-release/Scripts/python.exe scripts/publish_cnb_updates.py --desktop-build-id 20261207-bwiki-balance --apk mobile/build/roco-mobile-android-internal-0.17.1.apk
+.venv-release/Scripts/python.exe scripts/publish_app_update.py --build-id 20261213-hud --notes-file artifacts/publication-20261213/windows-notes.md
+.venv-release/Scripts/python.exe scripts/publish_mobile_update.py --apk mobile/build/roco-mobile-android-internal-0.18.0.apk --notes-file artifacts/publication-20261213/android-notes.md
+.venv-release/Scripts/python.exe scripts/publish_cnb_updates.py --desktop-build-id 20261213-hud --apk mobile/build/roco-mobile-android-internal-0.18.0.apk
 ```
 
 先查远程记录，勿重复上传同一版本。
@@ -149,7 +160,7 @@ CNB令牌由脚本读取本机`cnb.txt`。
 - `lab/server.py`：完整学习池与禁配标注。
 - `lab/live_damage.py`：假设技能的排位限制。
 - `web/hud_duel.html`：排位筛选与试算。
-- `web/lab.html`：图鉴禁配说明。
+- `web/lab.html`：开发环境图鉴与禁配说明。
 - `web/assets/roco/manifest.json`：图片来源。
 - `tests/test_ranked_skill_bans.py`：组合限制与状态隔离。
 - `tests/test_hud_duel.js`：筛选、搜索及PVE保留。

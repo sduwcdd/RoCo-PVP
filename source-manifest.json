@@ -3,7 +3,7 @@
   "root": ".",
   "snapshot_id": "20261207T231521+0800",
   "file_count": 5711,
-  "bytes": 572979900,
+  "bytes": 572981395,
   "files": [
     {
       "path": ".gitattributes",
@@ -3182,8 +3182,8 @@
     },
     {
       "path": "docs/HANDOFF.md",
-      "bytes": 6280,
-      "sha256": "8f6a2be4b3d50e89198a88815658b36b21c44dd251fb81a8dba0b622edd1f108"
+      "bytes": 6689,
+      "sha256": "a194371395d79755bd2618eece4d18d30d10f5a77b77194d33412f3cb796ed8a"
     },
     {
       "path": "docs/HUD_OVERLAY.md",
@@ -3627,8 +3627,8 @@
     },
     {
       "path": "docs/verification/hud-20261213.md",
-      "bytes": 3290,
-      "sha256": "68a23cd084ce6715edc2f7086530cc705c3c23cf1be25d9ae5de06c905aa9c6a"
+      "bytes": 4376,
+      "sha256": "bd246c8de6859b1f50cddc78f368fc05fe7e3de75e9c4bc163e6ca009115e9cd"
     },
     {
       "path": "docs/verification/ice-soul-weather-20261122.md",

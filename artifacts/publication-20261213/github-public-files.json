@@ -1,0 +1,20 @@
+[
+  {
+    "tag": "v1.1.22",
+    "update_endpoint": "https://api.github.com/repos/sduwcdd/RoCo-PVP/releases/latest",
+    "public": true,
+    "verified_metadata": [
+      "latest.yml"
+    ],
+    "digests_checked": 3
+  },
+  {
+    "tag": "android-v0.18.0-internal",
+    "update_endpoint": "https://api.github.com/repos/sduwcdd/RoCo-PVP/releases?per_page=100",
+    "public": true,
+    "verified_metadata": [
+      "android-update.json"
+    ],
+    "digests_checked": 2
+  }
+]

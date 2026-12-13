@@ -1,0 +1,27 @@
+{
+  "tag": "v1.1.22",
+  "draft": false,
+  "prerelease": false,
+  "url": "https://github.com/sduwcdd/RoCo-PVP/releases/tag/v1.1.22",
+  "target_commitish": "main",
+  "assets": [
+    {
+      "name": "latest.yml",
+      "size": 346,
+      "digest": "sha256:04291ca6ad14f7f3ab18118a3cf11c45dd5fcd87df37d233a5d2504c1332b505",
+      "url": "https://github.com/sduwcdd/RoCo-PVP/releases/download/v1.1.22/latest.yml"
+    },
+    {
+      "name": "RocoPVP-Setup-1.1.22.exe",
+      "size": 280078920,
+      "digest": "sha256:d3a7df63462f89014cc750bdc02dedb47441f2c49c605b56ae657f78660d4e8c",
+      "url": "https://github.com/sduwcdd/RoCo-PVP/releases/download/v1.1.22/RocoPVP-Setup-1.1.22.exe"
+    },
+    {
+      "name": "RocoPVP-Setup-1.1.22.exe.blockmap",
+      "size": 292519,
+      "digest": "sha256:7867a83d2e371697a75671f4ce6d46a1785c912fa540833230e3ae4f97b18ab9",
+      "url": "https://github.com/sduwcdd/RoCo-PVP/releases/download/v1.1.22/RocoPVP-Setup-1.1.22.exe.blockmap"
+    }
+  ]
+}

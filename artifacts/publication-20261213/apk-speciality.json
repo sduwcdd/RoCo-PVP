@@ -1,0 +1,15 @@
+{
+  "build_id": "mobile-20261213-018-hud",
+  "verified_against_historical_payloads": true,
+  "id_402_packets": 83,
+  "decoded_only_for_offline_test": true,
+  "mobile_full_mode_dispatch": {
+    "0X0102": true,
+    "0X1346": false,
+    "0X1896": false,
+    "0X1316": true,
+    "0X132C": true,
+    "0X01C5": false
+  },
+  "real_device": false
+}

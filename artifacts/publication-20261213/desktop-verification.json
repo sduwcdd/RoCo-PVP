@@ -1,0 +1,7 @@
+{
+  "title": "洛克PVP · 连接控制台",
+  "rendererIpc": true,
+  "hudReady": true,
+  "publicUpdateSettings": true,
+  "icon": true
+}

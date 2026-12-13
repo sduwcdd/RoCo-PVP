@@ -1,0 +1,28 @@
+[
+  {
+    "url": "https://cnb.cool/sduwcgg/roco-pvp/-/git/raw/main/updates/windows/latest.yml",
+    "status": 200,
+    "expected_version": true,
+    "anonymous": true
+  },
+  {
+    "url": "https://cnb.cool/sduwcgg/roco-pvp/-/git/raw/main/updates/android/latest.json",
+    "status": 200,
+    "expected_version": true,
+    "anonymous": true
+  },
+  {
+    "url": "https://cnb.cool/sduwcgg/roco-pvp/-/releases/download/v1.1.22/RocoPVP-Setup-1.1.22.exe",
+    "status": 206,
+    "prefix_matches_local": true,
+    "sha256": "d3a7df63462f89014cc750bdc02dedb47441f2c49c605b56ae657f78660d4e8c",
+    "anonymous": true
+  },
+  {
+    "url": "https://cnb.cool/sduwcgg/roco-pvp/-/releases/download/android-v0.18.0-internal/roco-mobile-android-internal-0.18.0.apk",
+    "status": 206,
+    "prefix_matches_local": true,
+    "sha256": "75eaf95b302452e972f17ab242754b6d2bd4afedb3689a3f32735a6ecb4bdc3f",
+    "anonymous": true
+  }
+]

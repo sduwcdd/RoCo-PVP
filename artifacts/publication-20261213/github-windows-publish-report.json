@@ -1,0 +1,31 @@
+{
+  "repository": "sduwcdd/RoCo-PVP",
+  "version": "1.1.22",
+  "files": {
+    "RocoPVP-Setup-1.1.22.exe": "d3a7df63462f89014cc750bdc02dedb47441f2c49c605b56ae657f78660d4e8c",
+    "RocoPVP-Setup-1.1.22.exe.blockmap": "7867a83d2e371697a75671f4ce6d46a1785c912fa540833230e3ae4f97b18ab9",
+    "latest.yml": "04291ca6ad14f7f3ab18118a3cf11c45dd5fcd87df37d233a5d2504c1332b505"
+  },
+  "release": "https://github.com/sduwcdd/RoCo-PVP/releases/tag/v1.1.22",
+  "assets": [
+    {
+      "name": "RocoPVP-Setup-1.1.22.exe",
+      "bytes": 280078920,
+      "sha256": "d3a7df63462f89014cc750bdc02dedb47441f2c49c605b56ae657f78660d4e8c",
+      "url": "https://github.com/sduwcdd/RoCo-PVP/releases/download/untagged-fea7d770c1b96615647c/RocoPVP-Setup-1.1.22.exe"
+    },
+    {
+      "name": "RocoPVP-Setup-1.1.22.exe.blockmap",
+      "bytes": 292519,
+      "sha256": "7867a83d2e371697a75671f4ce6d46a1785c912fa540833230e3ae4f97b18ab9",
+      "url": "https://github.com/sduwcdd/RoCo-PVP/releases/download/untagged-fea7d770c1b96615647c/RocoPVP-Setup-1.1.22.exe.blockmap"
+    },
+    {
+      "name": "latest.yml",
+      "bytes": 346,
+      "sha256": "04291ca6ad14f7f3ab18118a3cf11c45dd5fcd87df37d233a5d2504c1332b505",
+      "url": "https://github.com/sduwcdd/RoCo-PVP/releases/download/untagged-fea7d770c1b96615647c/latest.yml"
+    }
+  ],
+  "private": false
+}

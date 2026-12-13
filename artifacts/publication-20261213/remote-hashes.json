@@ -1,0 +1,47 @@
+[
+  {
+    "name": "RocoPVP-Setup-1.1.22.exe",
+    "size": 280078920,
+    "github_sha256": "d3a7df63462f89014cc750bdc02dedb47441f2c49c605b56ae657f78660d4e8c",
+    "cnb_sha256": "d3a7df63462f89014cc750bdc02dedb47441f2c49c605b56ae657f78660d4e8c",
+    "cnb_size": 280078920,
+    "github": true,
+    "cnb": true
+  },
+  {
+    "name": "RocoPVP-Setup-1.1.22.exe.blockmap",
+    "size": 292519,
+    "github_sha256": "7867a83d2e371697a75671f4ce6d46a1785c912fa540833230e3ae4f97b18ab9",
+    "cnb_sha256": "7867a83d2e371697a75671f4ce6d46a1785c912fa540833230e3ae4f97b18ab9",
+    "cnb_size": 292519,
+    "github": true,
+    "cnb": true
+  },
+  {
+    "name": "latest.yml",
+    "size": 346,
+    "github_sha256": "04291ca6ad14f7f3ab18118a3cf11c45dd5fcd87df37d233a5d2504c1332b505",
+    "cnb_sha256": "04291ca6ad14f7f3ab18118a3cf11c45dd5fcd87df37d233a5d2504c1332b505",
+    "cnb_size": 346,
+    "github": true,
+    "cnb": true
+  },
+  {
+    "name": "roco-mobile-android-internal-0.18.0.apk",
+    "size": 191510570,
+    "github_sha256": "75eaf95b302452e972f17ab242754b6d2bd4afedb3689a3f32735a6ecb4bdc3f",
+    "cnb_sha256": "75eaf95b302452e972f17ab242754b6d2bd4afedb3689a3f32735a6ecb4bdc3f",
+    "cnb_size": 191510570,
+    "github": true,
+    "cnb": true
+  },
+  {
+    "name": "android-update.json",
+    "size": 360,
+    "github_sha256": "2960272e6aa193698356272bd1da7a5268fdf610f41d8c7cc0a73d87e84b3874",
+    "cnb_sha256": "5f89031c46d92ec2e054e0d1685badaaecd801ed4566267255735e6399cf1a39",
+    "cnb_size": 350,
+    "github": true,
+    "cnb": true
+  }
+]

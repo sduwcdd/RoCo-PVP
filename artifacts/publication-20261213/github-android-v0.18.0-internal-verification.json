@@ -1,0 +1,21 @@
+{
+  "tag": "android-v0.18.0-internal",
+  "draft": false,
+  "prerelease": true,
+  "url": "https://github.com/sduwcdd/RoCo-PVP/releases/tag/android-v0.18.0-internal",
+  "target_commitish": "b32de20976e85b3f50d2dd2ca723fb72164e383b",
+  "assets": [
+    {
+      "name": "android-update.json",
+      "size": 360,
+      "digest": "sha256:2960272e6aa193698356272bd1da7a5268fdf610f41d8c7cc0a73d87e84b3874",
+      "url": "https://github.com/sduwcdd/RoCo-PVP/releases/download/android-v0.18.0-internal/android-update.json"
+    },
+    {
+      "name": "roco-mobile-android-internal-0.18.0.apk",
+      "size": 191510570,
+      "digest": "sha256:75eaf95b302452e972f17ab242754b6d2bd4afedb3689a3f32735a6ecb4bdc3f",
+      "url": "https://github.com/sduwcdd/RoCo-PVP/releases/download/android-v0.18.0-internal/roco-mobile-android-internal-0.18.0.apk"
+    }
+  ]
+}

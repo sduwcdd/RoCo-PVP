@@ -1,0 +1,30 @@
+{
+  "build_id": "mobile-20261213-018-hud",
+  "from_apk": true,
+  "source_hashes_match": true,
+  "synthetic_wire_payloads": true,
+  "scene_full_and_light": true,
+  "teleport_clears_nearby": true,
+  "six_vs_six": true,
+  "four_order_branches": true,
+  "bench_four_skills": true,
+  "preview_isolation": true,
+  "speciality_hidden_when_absent": true,
+  "synthetic_speciality_402": true,
+  "pve_speciality_height": true,
+  "full_mode_archive": true,
+  "real_device_tested": false,
+  "browser_render_tested": true,
+  "native_bridge": "stub",
+  "render_widths": [
+    320,
+    360,
+    740
+  ],
+  "archive_tables": [
+    "recordings",
+    "packets",
+    "timeline",
+    "hud_snapshots"
+  ]
+}
