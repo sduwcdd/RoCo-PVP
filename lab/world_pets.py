@@ -70,6 +70,10 @@ class WorldPets:
         self.selected = self.selection_source = None
         self._dirty = True
 
+    def reset(self):
+        self._reset()
+        self._publish()
+
     def _set_position(self, position):
         if self.position != position:
             self.position = position
@@ -138,6 +142,9 @@ class WorldPets:
         elif code == 0x02F2:
             if (content.get("ret_info") or {}).get("ret_code", 0) == 0:
                 self._detail(content.get("target_pet_data") or {})
+        return self._publish()
+
+    def _publish(self):
         if not self._dirty:
             return False
         view = self._view()

@@ -7,7 +7,7 @@
 // 数据来源仍是本工程的服务：http://127.0.0.1:<port>/hud
 // 网页版原样保留，本程序只是同一页面的桌面容器。
 
-const { app, BrowserWindow, Tray, Menu, ipcMain, globalShortcut, screen, nativeImage, shell } = require('electron')
+const { app, BrowserWindow, Tray, Menu, ipcMain, globalShortcut, screen, nativeImage } = require('electron')
 const path = require('node:path')
 const fs = require('node:fs')
 const http = require('node:http')
@@ -301,7 +301,6 @@ function updateTrayMenu () {
     { label: '贴屏幕顶部居中', click: function () { snapToTopCenter() } },
     { label: '重新加载页面', click: function () { loadHud() } },
     { type: 'separator' },
-    { label: '打开网页版工作台', click: function () { shell.openExternal('http://127.0.0.1:' + PORT + '/battle') } },
     { label: '退出', click: function () { app.quit() } }
   ]))
 }
@@ -350,7 +349,7 @@ app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion')
 
 async function captureOnce (target, out) {
   if (app.isPackaged) throw Error('Debug capture is unavailable in packaged builds')
-  // 自查用：把工作台渲染成 PNG，便于在没有浏览器自动化时检查排版。
+  // 自查用：把面板渲染成 PNG，便于在没有浏览器自动化时检查排版。
   const shot = new BrowserWindow({ width: Number(process.env.ROCO_SHOT_W) || 1700,
                                    height: Number(process.env.ROCO_SHOT_H) || 1320,
                                    show: false,

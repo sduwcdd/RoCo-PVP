@@ -21,7 +21,7 @@ from scripts.release_resources import discover
 
 BUILDS = ROOT / 'artifacts/release_builds'
 APP_FILES = ('desktop.js', 'desktop_services.js', 'desktop_preload.js', 'desktop_renderer.js',
-             'desktop_updater.js', 'update_config.json', 'desktop.html', 'desktop.css',
+             'desktop_updater.js', 'update_config.json', 'desktop.html', 'desktop.css', 'lakeside.png',
              'main.js', 'preload.js', 'offline.html', 'dimo.ico')
 
 

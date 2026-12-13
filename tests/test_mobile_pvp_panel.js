@@ -17,7 +17,7 @@ function events(target = {}) {
   });
 }
 
-function panelPage(search = "?side=my") {
+function panelPage(search = "?side=my", supportsResizeObserver = true) {
   const timers = new Map(), observers = [], heights = [], appended = [];
   const panel = { scrollHeight: 140, scrollTop: 20, innerHTML: "original HUD" };
   const fetch = () => { throw Error("wrapper must not fetch"); };
@@ -41,7 +41,7 @@ function panelPage(search = "?side=my") {
   let nextTimer = 0;
   vm.runInNewContext(script, {
     window, document: { getElementById: () => frame }, location: { search }, URLSearchParams,
-    ResizeObserver: Observer, MutationObserver: Observer,
+    ResizeObserver: supportsResizeObserver ? Observer : undefined, MutationObserver: Observer,
     setTimeout(callback, delay) { assert.equal(delay, 32); timers.set(++nextTimer, callback); return nextTimer; },
     clearTimeout: id => timers.delete(id),
     fetch,
@@ -85,10 +85,22 @@ test("transparent wrapper injects compact styles and a mobile viewport without r
   assert.match(css, /background: transparent !important/);
   assert.match(css, /\.avatar, \.bench img \{ width: 32px; height: 32px;/);
   assert.match(css, /min-height: 32px/);
+  assert.match(css, /@media \(max-width: 270px\)/);
+  assert.match(css, /\.target-toggle \{ grid-column: 3; grid-row: 1 \/ span 2; width: 44px; min-height: 44px;/);
   assert.doesNotMatch(css, /\border\s*:/);
   assert.equal(page.observers[0].target, page.panel);
   assert.equal(page.observers[1].options.subtree, true);
   assert.equal(page.observers[1].options.characterData, true);
+});
+
+test("WebViews without ResizeObserver still resize the panel as the HUD updates", () => {
+  const page = panelPage("?side=my",false);
+  page.frame.emit("load");
+  page.flush();
+  page.panel.scrollHeight=240;
+  page.observers[0].callback();
+  page.flush();
+  assert.deepEqual(page.heights,[142,242]);
 });
 
 test("natural CSS height follows content growth and shrinkage through one debounced report", () => {

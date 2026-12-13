@@ -1,0 +1,106 @@
+/* Internal catalog */
+:root {
+  --paper: #f1f6f8;
+  --card: #fff;
+  --ink: #142f40;
+  --muted: #536c7c;
+  --line: #dbe5eb;
+  --dark: #123a50;
+  --gold: #ffda83;
+  --accent-ink: #006f6c;
+  --subtle: #f5f9fb;
+  --red: #ac3e42;
+}
+body {
+  background: var(--paper);
+  font-family: "Segoe UI Variable", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+[hidden] { display: none !important }
+button, a { touch-action: manipulation }
+button, .gold, button.primary { border-radius: 8px }
+button:hover:not(:disabled) { background: #e9f6f5; color: var(--accent-ink); border-color: #8ac5c0 }
+button.primary, .gold, .tabs button[aria-pressed=true] {
+  background: var(--accent-ink);
+  border-color: var(--accent-ink);
+  color: #fff;
+}
+button.primary:hover:not(:disabled), .gold:hover:not(:disabled) { background: #005654; color: white }
+:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid #39a7b8;
+  outline-offset: 2px;
+}
+input[type=checkbox], input[type=radio] { accent-color: var(--accent-ink) }
+a, .team-slot .edit { color: var(--accent-ink) }
+summary { cursor: pointer }
+.brand { flex: none; align-items: center; gap: 9px }
+.brand img { width: 42px; height: 42px; object-fit: contain }
+h1 { font-size: 20px; letter-spacing: .25px }
+.dex header {
+  background: #fff;
+  margin: 0;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--line);
+}
+.header-actions { flex-wrap: wrap; gap: 8px }
+.header-actions a { padding: 5px 8px; text-decoration: none; font-weight: 600 }
+.header-actions button { padding: 7px 11px; font-size: 13px }
+.header-actions a:hover { text-decoration: underline }
+.panel, .catalog-tools, .dialog { border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 3px 12px #17394d05 }
+.panel-head, .round, .dialog-head, .dialog-actions { border-color: var(--line) }
+.field, .empty, .field > span,
+.panel-foot, .move-desc, .move-meta, .eyebrow, .source-line, .team-slot, .type { color: var(--muted) }
+.field input, .field select, .field textarea {
+  color: var(--ink);
+  background-color: white;
+  border-color: #cbdbe3;
+}
+.dialog { box-shadow: 0 15px 65px #0b273441 }
+.dialog::backdrop { background: #0b283d80 }
+.dialog-actions { z-index: 2 }
+.tabs, .count, .count-pill, .type, .tag, .trait, .move-source, .move-icon, .portrait { background: #edf4f7; color: #375668; border-color: var(--line) }
+.toast { background: #143949; border: 0; color: white }
+
+/* Catalog */
+.dex .wrap { padding: 0 24px }
+.dex header { margin: 0 -24px }
+.dex .hero { padding: 12px 0; display: block }
+.dex .source-badge { max-width: none; display: flex; flex-wrap: wrap; gap: 5px 16px; text-align: left; white-space: normal }
+.dex .catalog-tools { padding: 16px; margin: 0 0 15px; background: var(--dark); color: #eef7fa }
+.dex .search { background: white; color: var(--muted); border: 0 }
+.search:focus-within { outline: 3px solid #50c2ce }
+.dex .search input { outline: none }
+.dex .chip { border-radius: 8px; font-size: 13px; color: #f3fafc; padding: 4px 11px }
+.dex .chip[aria-pressed=true] { background: var(--gold); color: #102d3d }
+.dex .catalog-caption, .dex .pet-top, .dex .source-line { color: var(--muted); letter-spacing: 0 }
+.dex .catalog-caption strong, .dex .team-slot .slot-name { color: var(--ink) }
+.dex .grid { gap: 12px }
+.dex .pet { padding: 0; border: 1px solid var(--line); border-radius: 13px; background: white; color: var(--ink) }
+.dex .pet-face { background: radial-gradient(ellipse at 50% 38%, color-mix(in srgb, var(--accent) 16%, white), white 73%); border-radius: inherit; min-height: 0; height: 100% }
+.dex .pet:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--accent); box-shadow: 0 5px 16px #103a5215 }
+.dex .pet-top { font-size: 11px }
+.dex .panel-foot, .dex .source-line, .dex .move-source, .dex .field { font-size: 12px }
+.dex .team-slot { min-width: 0 }
+.team-slot .add-slot { background: transparent; border: 0; color: var(--accent-ink); padding: 4px; min-height: 44px; width: 100% }
+.dex .stat-fill { background: #178a84 }
+.dex .move:has(:checked) { border-color: var(--accent-ink); background: #eaf8f7 }
+.dex .move input { width: 18px; height: 18px }
+@media (max-width: 720px) {
+  .dex .wrap { padding-inline: 12px }
+  .dex header { margin: 0 -12px; padding: 10px 12px }
+  .header-row { flex-wrap: wrap; gap: 8px }
+  .dex .header-actions { flex-wrap: wrap; font-size: 13px; gap: 6px }
+  .dex .catalog-tools { padding: 10px }
+  .dex .chip { min-height: 36px }
+  .dex .grid { gap: 7px }
+  .dex .filter-line { margin-top: 10px }
+  .dex .catalog-caption { font-size: 11px; margin-bottom: 10px }
+  .dex .team-slot .remove { min-height: 34px; width: 34px; font-size: 18px }
+  .dex .team-slot .edit { min-height: 34px; font-size: 12px }
+  .dex .field input, .dex .field select, .dex .field textarea { font-size: 15px; min-height: 42px }
+  .dex .dialog-actions button, .dex .tabs button, .dex .pagination button { min-height: 40px; font-size: 13px }
+  .dex .dialog { max-height: 96dvh; width: calc(100% - 12px) }
+  .dex .dialog-body { padding: 12px }
+  .dex .move-list { max-height: none; grid-template-columns: 1fr }
+}
+@media (max-width: 345px) { .dex .grid { grid-template-columns: repeat(2,minmax(0,1fr)) } }

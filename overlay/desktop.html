@@ -1,19 +1,110 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'"><title>洛克PVP · 连接控制台</title><link rel="stylesheet" href="desktop.css"></head>
-<body><header><img src="../web/assets/roco/pet-avatars/3004.png" alt="迪莫"><div><p class="eyebrow">ROCO PVP · LOCAL COMPANION</p><h1>洛克对战助手</h1><p class="muted">工作台、实战连接与悬浮面板，一个入口。</p></div><span id="overall" class="pill">检查连接…</span></header>
-<main><section class="hero"><div><p class="eyebrow">YOUR NEXT BATTLE</p><h2>准备好了，再进入对局。</h2><p>可先检查游戏环境，再连接工作台并启动抓包。会话密钥就绪后，对战数据会自动同步到 HUD。</p></div><div class="actions"><button id="workbench" class="primary">进入对战工作台 ↗</button><button id="browser">打开原浏览器工作台</button></div></section>
-<section class="environment-check" aria-label="游戏环境检查">
-  <div class="section-head"><div><h3>游戏环境检查</h3><p id="environment-status" role="status" aria-live="polite">点击检查 Npcap、反作弊组件名称线索与系统日志。</p></div>
-    <div class="actions"><button id="environment-check" class="primary">检查反抓包</button><button id="environment-report" disabled>查看报告</button></div>
-  </div>
-  <p class="muted">本机检查可查看组件状态和已有日志。游戏是否具备专门检测能力仍待核实，结果仅供环境排查。</p>
-  <div id="environment-result" hidden>
-    <p id="environment-time" class="muted"></p>
-    <p id="environment-summary"></p>
-    <details id="environment-details-container"><summary>组件与日志详情</summary><pre id="environment-details"></pre></details>
-  </div>
-</section>
-<section class="status-grid" aria-label="连接状态"><article><span class="number">01</span><h3>工作台服务</h3><strong id="server-state">检查中</strong><p id="server-detail"></p><div class="actions"><button id="start-service">连接 / 启动</button><button id="stop-service">停止服务</button></div></article><article><span class="number">02</span><h3>抓包中继</h3><strong id="capture-state">检查中</strong><p id="capture-detail"></p><label>网卡名称<input id="iface" value="WLAN" maxlength="128" autocomplete="off"></label><div class="actions"><button id="capture-start">启动抓包</button><button id="capture-stop">停止抓包</button></div></article><article><span class="number">03</span><h3>游戏会话</h3><strong id="game-state">等待数据</strong><p id="game-detail"></p><div class="metrics"><span>网络包<b id="packets">—</b></span><span>业务记录<b id="records">—</b></span><span>会话密钥<b id="keys">—</b></span></div></article></section>
-<section class="hud-bar"><div><h3>悬浮 HUD</h3><p id="hud-state">左右双面板 · 生命 / 能量 / 配招 / 伤害范围</p></div><div class="actions"><button id="hud-open" class="primary">显示 HUD</button><button id="hud-close">关闭 HUD</button></div></section>
-<section class="update-settings" aria-label="设置与版本更新"><div class="section-head"><h3>设置与版本更新</h3><span id="app-version" class="muted">读取版本…</span></div><div class="update-body"><div class="section-head"><div><h3>版本更新</h3><p id="update-status" role="status" aria-live="polite">点击检查更新</p></div><div class="actions"><button id="update-check">检查更新</button><button id="update-download" class="primary" disabled>一键更新并重启</button><button id="update-install" class="primary" disabled>安装并重启</button></div></div><progress id="update-progress" max="100" value="0" hidden aria-label="更新下载进度"></progress><p class="muted">启动时自动检查新版，点击一键更新即可下载、校验并重启安装。无需 GitHub 账号或访问令牌。更新前会停止本APP的采集与窗口；安装完成后自动重新打开，个人阵容和记录保留。</p><button id="update-help">查看更新说明 ↗</button></div></section>
-<p id="notice" role="status" aria-live="polite">正在连接本地服务…</p><section class="logs"><div class="section-head"><h3>连接诊断与最近日志</h3><button id="logs">打开日志目录</button></div><pre id="log" aria-live="off">暂无日志</pre></section><footer>抓包按钮会请求管理员权限；取消授权会在这里显示错误。APP仅停止自己启动的进程。<br>原网页存档保留在原浏览器；首次在APP使用可通过JSON导入。退出APP会关闭自己启动的工作台及HUD，抓包可保留供下次连接。</footer></main><script src="desktop_renderer.js"></script></body></html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'">
+  <title>洛克PVP · 连接控制台</title>
+  <link rel="stylesheet" href="desktop.css">
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="../web/assets/roco/pet-avatars/3004.png" alt="">洛克对战助手</div>
+    <nav aria-label="控制台">
+      <button id="home-nav" aria-controls="home" aria-current="page">对战总览</button>
+      <button id="diagnostics-nav" aria-controls="diagnostics">连接诊断</button>
+      <button id="updates-nav" aria-controls="updates">版本更新<span id="update-dot" hidden>有新版</span></button>
+    </nav>
+    <span id="version"></span>
+  </header>
+  <main>
+    <p id="notice" role="status" aria-live="polite"></p>
+    <section id="home" aria-labelledby="home-nav">
+      <div class="landscape">
+        <h1 id="overall">正在检查连接</h1>
+        <p id="next-step">正在读取本机服务状态…</p>
+        <div class="actions">
+          <button id="hud-open">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8v8m12-8v8"/></svg>
+            显示悬浮面板
+          </button>
+          <button id="hud-close" hidden disabled>关闭面板</button>
+        </div>
+      </div>
+      <div class="dashboard">
+        <section class="sheet connections">
+          <h2>实战连接</h2>
+          <div class="item">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h1m-1 11h1"/></svg>
+            <div><h3>本地服务 <span id="server-state">检查中</span></h3><p id="server-detail"></p></div>
+            <div class="actions"><button id="start-service" disabled>连接服务</button><button id="stop-service" disabled>停止服务</button></div>
+          </div>
+          <div class="item">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg>
+            <div><h3>抓包 <span id="capture-state">检查中</span></h3>
+              <label>网卡<input id="iface" value="WLAN" maxlength="128" autocomplete="off" spellcheck="false"></label>
+            </div>
+            <div class="actions"><button id="capture-start" class="primary" disabled>开始抓包</button><button id="capture-stop" disabled>停止抓包</button></div>
+            <p id="capture-detail"></p>
+          </div>
+          <div class="item">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 7c-1-3-5-2-8-2S5 4 4 7L2 17c0 3 3 3 5 1l2-2h6l2 2c2 2 5 2 5-1zM6 10h4m-2-2v4m7-1h.2m2.8-2h.2"/></svg>
+            <div><h3>游戏会话 <span id="game-state">等待数据</span></h3><p id="game-detail"></p></div>
+          </div>
+        </section>
+        <div class="aside">
+          <section class="sheet hud">
+            <h2>面板快捷键 <span id="hud-status"></span></h2>
+            <ul class="shortcuts">
+              <li>切换鼠标穿透 <kbd>Ctrl + Alt + L</kbd></li>
+              <li>恢复面板位置 <kbd>Ctrl + Alt + F</kbd></li>
+              <li>关闭面板 <kbd>Ctrl + Alt + Q</kbd></li>
+            </ul>
+          </section>
+          <section class="sheet stats">
+            <h2>采集统计</h2>
+            <dl>
+              <div><dt>网络包</dt><dd id="packets">—</dd></div>
+              <div><dt>业务记录</dt><dd id="records">—</dd></div>
+              <div><dt>会话密钥</dt><dd id="keys">—</dd></div>
+            </dl>
+          </section>
+        </div>
+      </div>
+      <footer><span>对战分析在本机运行。</span><span>关闭主窗口后，助手会收起到托盘。</span></footer>
+    </section>
+    <section id="diagnostics" aria-labelledby="diagnostics-nav" hidden>
+      <h1>连接诊断</h1>
+      <section class="sheet">
+        <div class="row">
+          <h2>游戏环境检查</h2>
+          <div class="actions"><button id="environment-check" class="primary">检查环境</button><button id="environment-report" disabled>查看报告</button></div>
+        </div>
+        <p id="environment-status" role="status" aria-live="polite">检查 Npcap、组件名称和系统日志。</p>
+        <p>组件名称仅供排查，无法确认游戏的检测能力。</p>
+        <div id="environment-result" hidden>
+          <p id="environment-time"></p>
+          <p id="environment-summary"></p>
+          <details id="environment-details-container"><summary>组件与日志详情</summary><pre id="environment-details"></pre></details>
+        </div>
+      </section>
+      <section class="sheet">
+        <div class="row"><h2>最近日志</h2><button id="logs">打开日志目录</button></div>
+        <pre id="log" aria-live="off">暂无日志</pre>
+      </section>
+    </section>
+    <section id="updates" aria-labelledby="updates-nav" hidden>
+      <h1>版本更新</h1>
+      <section class="sheet">
+        <div class="row"><h2 id="app-version">读取版本…</h2><button id="update-help">查看更新说明 ↗</button></div>
+        <p id="update-status" role="status" aria-live="polite">正在检查更新…</p>
+        <progress id="update-progress" max="100" value="0" hidden aria-label="更新下载进度"></progress>
+        <div class="actions"><button id="update-check">检查更新</button><button id="update-download" class="primary" hidden disabled>一键更新并重启</button><button id="update-install" class="primary" hidden disabled>安装并重启</button></div>
+        <p>助手会在启动时检查新版本。安装前会停止本应用的采集并关闭窗口。</p>
+        <p>安装完成后，助手会自动重启并保留个人阵容和记录。</p>
+      </section>
+    </section>
+  </main>
+  <script src="desktop_renderer.js"></script>
+</body>
+</html>

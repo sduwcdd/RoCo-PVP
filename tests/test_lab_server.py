@@ -37,6 +37,20 @@ class LocalServiceTests(unittest.TestCase):
         opener=urllib.request.build_opener(urllib.request.ProxyHandler({}))
         try:
             with patch("lab.live_battle.shared_feed",return_value=feed),patch.object(module,"_SKILL_ICON_ALIAS",{}):
+                def missing(route, data=None):
+                    with self.assertRaises(urllib.error.HTTPError) as error:
+                        opener.open(base + route, data=data, timeout=3)
+                    self.assertEqual(error.exception.code, 404, route)
+                for route in ("/battle", "/battle.js", "/lab", "/"):
+                    missing(route)
+                missing("/api/hud/publish", b"{}")
+                with opener.open(base+"/dex", timeout=3) as page:
+                    self.assertNotIn(b'href="/battle"', page.read())
+                with patch.dict("os.environ", {"ROCO_RELEASE":"1"}):
+                    for route in ("/dex", "/companion.css", "/api/catalog"):
+                        missing(route)
+                    with opener.open(base+"/hud-duel", timeout=3) as hud:
+                        self.assertIn(b'id="panel"', hud.read())
                 self.assertNotIn("snapshot",json.load(opener.open(base+"/api/live/battle?state=1",timeout=2)))
                 self.assertEqual(json.load(opener.open(base+"/api/live/battle",timeout=2))["snapshot"],{"runtime":{}})
                 world = json.load(opener.open(base+"/api/world/pets",timeout=2))
@@ -59,7 +73,7 @@ class LocalServiceTests(unittest.TestCase):
         self.assertEqual(result["configuration_schema"], "roco-rule-config-1")
         self.assertFalse(result["skill_runtime_natural_language_parsing"])
         self.assertEqual(result["capability_counts"]["skills"], {
-            "description_structured": 172, "isolated_components_supported": 168,
+            "description_structured": 173, "isolated_components_supported": 169,
             "full_battle_executable": 0, "real_game_calibrated": 0})
         self.assertEqual(result["capability_counts"]["traits"], {
             "description_structured": 0, "isolated_components_supported": 0,
@@ -212,7 +226,7 @@ class LocalServiceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             folder = Path(d, "snap")
             folder.mkdir()
-            raw = json.dumps({"validation": {"complete": False}}).encode()
+            raw = json.dumps({"snapshot_id": "snap", "validation": {"complete": False}}).encode()
             (folder / "catalog.json").write_bytes(raw)
             Path(d, "latest.json").write_text(json.dumps({"snapshot_id": "snap", "catalog_sha256": hashlib.sha256(raw).hexdigest()}))
             with self.assertRaisesRegex(ValueError, "integrity"):

@@ -15,6 +15,7 @@ function element(dataset = {}) {
     classList: { add() {}, toggle() {} },
     addEventListener(name, callback) { this.events[name] = callback; },
     setAttribute(name, value) { attributes.set(name, value); },
+    getAttribute(name) { return attributes.get(name); },
     hasAttribute(name) { return attributes.has(name); },
     removeAttribute(name) { attributes.delete(name); },
     set src(value) { attributes.set("src", value); },
@@ -24,15 +25,15 @@ function element(dataset = {}) {
 
 function mobile(overlay = false) {
   const nodes = new Map([...html.matchAll(/\bid="([^"]+)"/g)].map(match => [match[1], element()]));
-  const names = ["setup", "my", "enemy", "both", "history", "world", "dex"];
+  const names = ["setup", "my", "enemy", "both", "history", "world"];
   const pages = names.map(name => {
     const page = nodes.get(name + "-page");
     page.id = name + "-page";
     page.frames = name === "setup" ? [] : (name === "both" ? ["my", "enemy"] : [name])
-      .map(side => element({ url: side === "dex" ? "/dex" : side === "world" ? "/hud-duel?side=enemy&view=world&touch=1" : "/hud-duel?side=" + side + "&touch=1" }));
+      .map(side => element({ url: side === "world" ? "/hud-duel?side=enemy&view=world&touch=1" : "/hud-duel?side=" + side + (side==="enemy"?"&view=battle":"") + "&touch=1" }));
     page.empty = element();
     page.querySelectorAll = () => page.frames;
-    page.querySelector = () => page.empty;
+    page.querySelector = selector => selector === "iframe" ? page.frames[0] : page.empty;
     return page;
   });
   const tabs = names.map(name => Object.assign(nodes.get(name + "-tab"), { dataset: { view: name } }));
@@ -48,6 +49,12 @@ function mobile(overlay = false) {
   const update = { state: "idle", busy: false, currentVersion: "0.10-internal", message: "点击检查更新" };
   const document = {
     body: element(),
+    createElement() {
+      return Object.assign(element(), {
+        append(...children) { this.children=children; },
+        remove() { this.removed=true; },
+      });
+    },
     getElementById: id => nodes.get(id),
     querySelectorAll: selector => ({
       ".page": pages, "[data-view]": tabs, "[data-go]": [], iframe: frames,
@@ -119,7 +126,7 @@ test("overlay uses the shared HUD and unloads inactive panels", async () => {
   assert.equal(app.pages[1].frames[0].src, "/hud-duel?side=my&touch=1");
   app.run("showView('enemy')");
   assert.equal(app.pages[1].frames[0].src, undefined);
-  assert.equal(app.pages[2].frames[0].src, "/hud-duel?side=enemy&touch=1");
+  assert.equal(app.pages[2].frames[0].src, "/hud-duel?side=enemy&view=battle&touch=1");
   app.run("showView('setup')");
   assert.equal(app.run("selected"), "enemy");
   app.nodes.get("overlay").events.click();
@@ -165,14 +172,14 @@ test("a lost parser response hides previous battle data and reports connection f
   assert.equal(app.rounds[0].textContent, "连接中断");
 });
 
-test("PVE mode keeps lightweight facts, world and dex without loading battle frames", async () => {
+test("PVE mode keeps lightweight facts, world without loading battle frames", async () => {
   const app = mobile(true);
   await app.run("refresh()");
   await app.run("setMode('pve')");
   assert.equal(app.run("selected"), "enemy");
   assert.equal(app.nodes.get("pve-panel").hidden, false);
   assert.equal(app.nodes.get("enemy-frames").hidden, true);
-  for (const name of ["setup", "enemy", "world", "dex"]) assert.equal(app.nodes.get(name + "-tab").hidden, false);
+  for (const name of ["setup", "enemy", "world"]) assert.equal(app.nodes.get(name + "-tab").hidden, false);
   for (const name of ["my", "both", "history"]) assert.equal(app.nodes.get(name + "-tab").hidden, true);
   for (const page of app.pages) for (const frame of page.frames) assert.equal(frame.src, undefined);
   app.run("showView('setup')");
@@ -186,7 +193,7 @@ test("PVE mode keeps lightweight facts, world and dex without loading battle fra
   assert.deepEqual(app.calls, ["pve", "pvp"]);
 });
 
-test('world and dex stay available outside battles in either analysis mode',async()=>{
+test('nearby stays available outside battles in either analysis mode',async()=>{
   const app=mobile();app.status.battle_detected=false;
   await app.run('refresh()');
   for (const mode of ['pvp','pve']) {
@@ -195,22 +202,70 @@ test('world and dex stay available outside battles in either analysis mode',asyn
     const world=app.pages.find(p=>p.id==='world-page').frames[0];
     assert.equal(world.hidden,false);
     assert.equal(world.src,'/hud-duel?side=enemy&view=world&touch=1');
-    app.run("showView('dex')");assert.equal(world.src,undefined);
-    assert.equal(app.pages.find(p=>p.id==='dex-page').frames[0].src,'/dex');
+    app.run("showView('setup')");assert.equal(world.src,undefined);
   }
+});
+
+test("the mobile navigation is dedicated to live play",()=>{
+  assert.doesNotMatch(html, /\/dex|dex-tab|data-notebook/);
+  assert.match(html,/side=enemy&amp;view=battle&amp;touch=1/);
+  assert.match(html,/side=enemy&amp;view=world&amp;touch=1/);
+});
+
+test("battle navigation restores the last side and suppresses stale error snapshots", async()=>{
+  const app=mobile();
+  await app.run("refresh()");
+  app.nodes.get("battle-tab").events.click();
+  assert.equal(app.nodes.get("battle-nav").hidden,false);
+  app.nodes.get("both-tab").events.click();
+  const pair=app.pages.find(page=>page.id==="both-page").frames;
+  assert.equal(pair.every(frame=>frame.hasAttribute("src")),true);
+  app.nodes.get("setup-tab").events.click();
+  assert.equal(app.nodes.get("battle-nav").hidden,true);
+  app.nodes.get("battle-tab").events.click();
+  assert.equal(app.run("selected"),"both");
+  app.status.error="连接异常";
+  await app.run("refresh()");
+  assert.equal(pair.every(frame=>frame.hidden&&!frame.hasAttribute("src")),true);
+  app.status.mode="pve";app.status.capture_running=false;delete app.status.error;
+  app.status.pve={ready:true,enemy:{name:"旧精灵"}};
+  await app.run("refresh()");
+  assert.equal(app.nodes.get("pve-card").hidden,true);
+});
+
+test("an unavailable nearby page can reopen without resetting the other tabs",()=>{
+  const app=mobile(),frame=app.pages.find(page=>page.id==="world-page").frames[0];
+  app.run("showView('world')");
+  frame.contentDocument={URL:"http://127.0.0.1/hud-duel",location:{pathname:"/hud-duel"},getElementById:()=>null};
+  let failure;
+  frame.after=node=>{failure=node;frame.nextElementSibling=node};
+  frame.events.load();
+  assert.equal(frame.hidden,true);
+  assert.equal(failure.children[1].textContent,"重新加载");
+  failure.children[1].events.click();
+  assert.equal(failure.removed,true);
+  assert.equal(frame.hidden,false);
+  assert.equal(frame.src,frame.dataset.url);
+  frame.events.load();
+  app.run("showView('setup')");
+  assert.equal(failure.removed,true);
+  assert.equal(frame.src,undefined);
+  app.run("showView('world')");
+  assert.equal(frame.src,frame.dataset.url);
 });
 
 test("PVE renders the current creature facts and polls without loading the HUD", async () => {
   const app = mobile();
   app.status.mode = "pve";
   app.status.pve = { ready: true, generation: 1, enemy: {
-    name: "测试精灵", icon: "/roco-pet-avatars-id/3004.png", natureName: "固执",
+    name: "测试精灵", formId: 3004, identitySource: "BWIKI", icon: "/roco-pet-avatars-id/3004.png", natureName: "固执",
     natureUp: "物攻", natureDown: "魔攻", weightText: "12.5 kg", voiceText: "高音",
     medals: ["勋章甲（已确认）", "勋章乙（范围提示）"],
   } };
   await app.run("refresh()");
   assert.equal(app.nodes.get("pve-card").hidden, false);
   assert.equal(app.nodes.get("pve-name").textContent, "测试精灵");
+  assert.equal(app.nodes.get("pve-source").textContent, "形态 ID 3004 · 身份来源 BWIKI");
   assert.equal(app.nodes.get("pve-icon").src, "/roco-pet-avatars-id/3004.png");
   assert.equal(app.nodes.get("pve-icon").hidden, false);
   assert.equal(app.nodes.get("pve-nature").textContent, "固执");
@@ -232,6 +287,7 @@ test("PVE clears the previous enemy while waiting, disconnected, or changing mod
   await app.run("refresh()");
   assert.equal(app.nodes.get("pve-card").hidden, true);
   assert.equal(app.nodes.get("pve-name").textContent, "");
+  assert.equal(app.nodes.get("pve-source").textContent, "");
   assert.equal(app.nodes.get("pve-icon").src, undefined);
   assert.equal(app.nodes.get("pve-notice").textContent, "等待下一只精灵");
   app.status.pve = { ready: true, generation: 3, enemy: { name: "新的精灵" } };

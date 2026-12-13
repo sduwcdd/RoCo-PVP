@@ -117,7 +117,7 @@ def publish(build_id, notes_file=None, dry_run=False):
             raise RuntimeError('发布已阻止：安装包构建方式未识别')
         verify_desktop(work, output)
         verified = json.loads((work / 'desktop-verification.json').read_text('utf-8'))
-        if not (verified.get('rendererIpc') and verified.get('workbenchReady') and verified.get('publicUpdateSettings')):
+        if not (verified.get('rendererIpc') and verified.get('hudReady') and verified.get('icon') and verified.get('publicUpdateSettings')):
             raise RuntimeError('本次桌面或公开更新界面验证未通过，未发布')
     files = [output / f'RocoPVP-Setup-{version}.exe', output / f'RocoPVP-Setup-{version}.exe.blockmap', output / 'latest.yml']
     hashes = {}

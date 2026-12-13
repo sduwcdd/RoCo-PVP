@@ -132,6 +132,18 @@ test('world species filters remain selected when nearby species disappear',()=>{
   assert.match(api.panel.innerHTML,/手动刷新/);
 });
 
+test('dedicated mobile pages keep the nearby list out of the enemy view',async()=>{
+  const world={revision:1,epoch:1,radiusMeters:50,positionKnown:false,pets:[]};
+  const nearby=hud('enemy',{location:{search:'?side=enemy&view=world&touch=1'},
+    fetch:async()=>({ok:true,json:async()=>({world,state:{relay_ok:false}})})});
+  await nearby.poll();
+  assert.match(nearby.panel.innerHTML,/「连接」开启采集/);
+  assert.doesNotMatch(nearby.panel.innerHTML,/data-world-mode|data-world-select/);
+  const enemy=hud('enemy',{location:{search:'?side=enemy&view=battle&touch=1'}});
+  enemy.setWorldData(world);enemy.render(null);
+  assert.doesNotMatch(enemy.panel.innerHTML,/data-world-mode|data-world-refresh/);
+});
+
 test('manual world refresh forces a full read through the existing single-flight poll',async()=>{
   const urls=[];let finish;
   const world={revision:1,epoch:1,radiusMeters:50,positionKnown:true,pets:[]};
@@ -192,6 +204,10 @@ test("protocol speciality is beside nature on both sides, absent data never beco
   for(const side of ['my','enemy']){
     const api=hud(side);api.render(snapshot);
     assert.match(api.panel.innerHTML,/class="tag-nature"[^>]*>开朗<\/span><span class="tag-speciality"[^>]*>奇袭<\/span>/);
+    entry.speciality={id:402,confirmed:true,name:'同乘'};api.render(snapshot);
+    assert.match(api.panel.innerHTML,/对战报文 · 特长编号 402[^>]*>同乘<\/span>/);
+    delete entry.speciality;api.render(snapshot);
+    assert.doesNotMatch(api.panel.innerHTML,/class="tag-speciality"/);
     entry.speciality={rawId:0};api.render(snapshot);
     assert.doesNotMatch(api.panel.innerHTML,/class="tag-speciality"/);
     entry.speciality={id:1,confirmed:true,name:'无'};api.render(snapshot);

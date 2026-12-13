@@ -105,23 +105,23 @@ class DesktopServices {
       try { status = await fetchJson(this.base + '/api/status') } catch (_) { break }
       if (matches(status)) { this.lastError = ''; return { ok: true, reused: !this.server } }
       if (this.server) {
-        this.log('更新', '检测到工作台源码更新，自动重启APP管理的后台服务。')
+        this.log('更新', '检测到本地服务源码更新，自动重启APP管理的后台服务。')
         await this._stopOwnedService()
         continue
       }
       this.log('连接', '端口 ' + this.port + ' 由旧版或其他服务占用，使用下一空闲端口；原服务保持运行。')
       this.port++; this.base = 'http://127.0.0.1:' + this.port
-      if (attempt === 14) throw Error('没有可用的本地工作台端口')
+      if (attempt === 14) throw Error('没有可用的本地服务端口')
     }
     if (!fs.existsSync(this.python)) throw Error('项目Python环境缺失：' + this.python)
     if (this.server && this.server.exitCode === null) throw Error('服务正在启动，请稍候')
     const child = spawn(this.python, this.release ? ['server', '--port', String(this.port)] : ['-u', '-m', 'lab.server', '--port', String(this.port)], {
       cwd: this.root, windowsHide: true, env: { ...process.env, PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1' }, stdio: ['ignore', 'pipe', 'pipe'] })
-    this.server = child; this.watch(child, '工作台')
+    this.server = child; this.watch(child, '本地服务')
     child.on('exit', () => { if (this.server === child) this.server = null })
     for (let i = 0; i < 40; i++) {
       await new Promise(resolve => setTimeout(resolve, 250))
-      if (child.exitCode !== null) throw Error('工作台启动失败，请查看日志')
+      if (child.exitCode !== null) throw Error('本地服务启动失败，请查看日志')
       try { const status = await fetchJson(this.base + '/api/status'); if (matches(status)) { this.lastError = ''; return { ok: true, reused: false } } } catch (_) {}
     }
     throw Error('服务启动超时，请查看日志')
@@ -146,9 +146,9 @@ class DesktopServices {
         }
         const onExit = () => finish()
         const onError = error => finish(error)
-        const timer = setTimeout(() => finish(Error('工作台尚未退出，请稍后重试停止服务')), 5000)
+        const timer = setTimeout(() => finish(Error('本地服务尚未退出，请稍后重试停止服务')), 5000)
         child.once('exit', onExit); child.once('error', onError)
-        try { if (!child.kill()) finish(Error('未能停止APP工作台进程，请查看日志')) } catch (error) { finish(error) }
+        try { if (!child.kill()) finish(Error('未能停止本地服务进程，请查看日志')) } catch (error) { finish(error) }
       })
     }
     if (this.server === child) this.server = null
@@ -238,7 +238,7 @@ class DesktopServices {
     return { server: { available: service.mode === 'research', owned: Boolean(this.server), port: this.port, error: service.error, revision: service.engine_revision },
       relay: { available: !relay.error, owned: this.captureOwned(), pending: this.capturePending, error: relay.error, result: readJson(path.join(this.logsDir, 'capture-result.json')) },
       live: { hasBattle: state.has_battle, round: state.round, finished: state.finished, capture: state.capture || {}, keyMissing: state.key_missing,
-        hint: live.error ? '工作台状态请求暂缓，正在重试；不是游戏重新建连。' : state.hint || '',
+        hint: live.error ? '本地服务状态请求暂缓，正在重试；不是游戏重新建连。' : state.hint || '',
         error: live.error || state.last_error || '', statusStale: Boolean(live.error), events: state.events_seen || 0,
         processingMs: state.processing_ms, backlogPending: state.backlog_pending },
       captureOutput: receipt ? [tail(receipt.stdout), tail(receipt.stderr)].filter(Boolean).join('\n') : '',

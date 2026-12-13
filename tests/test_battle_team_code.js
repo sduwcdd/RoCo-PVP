@@ -9,7 +9,7 @@ const root = path.resolve(__dirname, "..");
 const api = vm.runInNewContext((fs.readFileSync(path.join(root,"web/weather_view.js"),"utf8")+"\n"+fs.readFileSync(path.join(root,"web/battle_mechanics.js"),"utf8")+"\n"+fs.readFileSync(path.join(root,"web/battle.js"),"utf8"))+"\nBattleData",{});
 const dims = ["hp","patk","matk","pdef","mdef","spd"];
 const plain = value => JSON.parse(JSON.stringify(value));
-function catalog(){return {snapshot_id:"fixture-v1",forms:[{id:100,title:"测试形态"},{id:101,title:"其他形态"}],moves:{7:{id:7,name:{zh:"测试技能"}},8:{id:8,name:{zh:"条件技能"}}},natures:[{id:22,name:{zh:"方向匹配的性格"},up:"patk",down:"matk"}],details:{100:{learnset:{pool:[7]}},101:{learnset:{pool:[7]}}}};}
+function catalog(){return {snapshot_id:"fixture-v1",pvp_rules:require("../data/rules/pvp-current.json"),forms:[{id:100,title:"测试形态"},{id:101,title:"其他形态"}],moves:{7:{id:7,name:{zh:"测试技能"}},8:{id:8,name:{zh:"条件技能"}}},natures:[{id:22,name:{zh:"方向匹配的性格"},up:"patk",down:"matk"}],details:{100:{learnset:{pool:[7]}},101:{learnset:{pool:[7]}}}};}
 function result(){return {raw_code:"B~Bfixture",protocol_version:1,team_type_id:11,core_magic:{id:104002,name:"愿力强化",source:"user_verified_examples"},snapshot_id:"fixture-v1",source_version:"fixture",protocol_source:{url:"https://roco-showdown.com/teams",official_protocol:false},raw_fields:{version:"B~"},format_valid:true,importable:true,training_eligible:false,issues:[{category:"unverified",code:"duplicate_talent_markers",member_slot:1,message:"重复标记，待核实"}],members:[{slot:1,form_id:100,form_name:"测试形态",bloodline_id:19,nature_id:2,nature:{original:{id:2,bwiki_id:22,name:"方向匹配的性格",up:"patk",down:"matk"},modifiers:{up_id:1,down_id:6},final:{up:"hp",down:"spd"}},raw_talent_markers:[80,80,80],raw_fields:{talents:["BQ","BQ","BQ"]},move_ids:[7,0,8,0],moves:[],importable:true}]};}
 function imported(){return api.create(catalog()).importCode(result(),"opponent",()=>"new-member")[0];}
 function session(m){return {schema_version:2,match_id:"match",revision:0,snapshot_id:"fixture-v1",teams:{my:[m],opponent:[]},rounds:[],opponent_beliefs:{}};}
@@ -161,9 +161,26 @@ function uiHarness(input,c=catalog(),request=async()=>({ok:true,json:async()=>({
   const nodes=new Map(),storage=new Map();let serial=0;
   const get=id=>{if(!nodes.has(id))nodes.set(id,new Node());return nodes.get(id);};
   const context={fetch:request,document:{getElementById:get,createElement:tag=>new Node(tag),createTextNode:text=>({textContent:String(text),children:[]})},localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},crypto:{randomUUID:()=>"ui-"+(++serial)},confirm:()=>true,setTimeout:()=>0,clearTimeout:()=>{}};
-  const expose=`globalThis.ui={init(c,s){catalog=c;data=BattleData.create(c);currentSnapshot=c.snapshot_id;app={storage_version:2,session:data.session(s),templates:[],active_template_id:null};refreshAdvice=()=>{};},setDamageInference(value){damageInference=value;},renderAction,renderTeam,renderWeather,history,actionFromDraft,openEditor,saveMember,record,undo,actionLabel,fresh,refreshPreview,get app(){return app},get editor(){return editor}};`;
+  const expose=`globalThis.ui={init(c,s){catalog=c;data=BattleData.create(c);currentSnapshot=c.snapshot_id;app={storage_version:2,session:data.session(s),templates:[],active_template_id:null};},setDamageInference(value){damageInference=value;},renderAction,renderTeam,renderWeather,history,actionFromDraft,openEditor,saveMember,record,undo,actionLabel,fresh,refreshPreview,get app(){return app},get editor(){return editor}};`;
   vm.runInNewContext((fs.readFileSync(path.join(root,"web/weather_view.js"),"utf8")+"\n"+fs.readFileSync(path.join(root,"web/battle_mechanics.js"),"utf8")+"\n"+fs.readFileSync(path.join(root,"web/battle.js"),"utf8")).replace("  boot();",expose),context);context.ui.init(c,input);return {ui:context.ui,get,storage};
 }
+test("the picker preserves a repeated selection and isolates a replacement",()=>{
+  const m=plain(imported());m.member_id="my";
+  const {ui,get}=uiHarness(session(m));
+  ui.openEditor("my","my");
+  const [selected,other]=get("picker-results").children;
+  assert.equal(selected.attributes["aria-pressed"],"true");
+  assert.equal(selected.children[0].src,"/roco-pet-avatars-id/100.png");
+  const before=plain(ui.editor);
+  selected.onclick();
+  assert.deepEqual(plain(ui.editor),before);
+  other.onclick();
+  assert.equal(ui.editor.form_id,101);
+  assert.equal(ui.editor.mid,"my");
+  assert.equal(ui.editor.code_provenance,null);
+  assert.deepEqual(plain(ui.editor.move_ids),[0,0,0,0]);
+  assert.equal(ui.app.session.teams.my[0].form_id,100);
+});
 test("actual action UI restricts confirmed own moves in slot order and retains opponent learning-range observation",()=>{
   const c=catalog();for(const id of [9,10,11])c.moves[id]={id,name:{zh:"技能"+id}};c.details[100].learnset.pool=[7,8,9,10,11];
   const m=api.create(c).member({member_id:"my",form_id:100,nature_id:null,move_ids:[10,7,9,8]},"my",0),s=session(m);s.teams.opponent=[{...plain(m),member_id:"opp"}];s.draft={my:{active_member_id:"my",all_moves:true},opponent:{active_member_id:"opp",all_moves:true}};
@@ -199,7 +216,7 @@ test("configured own talents and nature show exact HP with percent and supply th
 test("explicit gain and loss directions replace the nature-name field and calculate exact HP",()=>{
   const c=catalog();c.forms[0].stats={hp:105};const d=api.create(c),selection={selected:["hp","patk","spd"],values:{hp:10,patk:10,spd:10},value_sources:{hp:"user_default",patk:"user_default",spd:"user_default"},selection_source:"user_selected",default_value:10};
   const member=d.member({member_id:"my",form_id:100,nature_id:null,nature_modifiers:{up_id:1,down_id:6},talent_selection:selection,move_ids:[7],confirmed:{nature:true,talents:Object.fromEntries(dims.map(x=>[x,false])),moves:[7]}} ,"my",0);
-  assert.equal(api.configuredMaxHp(member,c.forms[0],d.natures),460);assert.doesNotMatch(fs.readFileSync(path.join(root,"web/battle_workspace.html"),"utf8"),/id="editor-nature"/);
+  assert.equal(api.configuredMaxHp(member,c.forms[0],d.natures),460);
   const {ui,get}=uiHarness(session(member),c);ui.openEditor("my","my");assert.match(get("editor-summary").textContent,/当前生命具体数值.*460/);assert.equal(get("editor-modifier-up_id").value,1);assert.equal(get("editor-modifier-down_id").value,6);
 });
 test("manual exact HP reverse-fill locks the uniquely determined directions and HP talent state",()=>{
@@ -391,18 +408,8 @@ test("team cards carry a bloodline badge and the manual after-action energy inpu
   assert.doesNotMatch(get("my-action").textContent,/行动后能量/);assert.doesNotMatch(get("opponent-action").textContent,/行动后能量/);
 });
 
-test("the workbench exposes a naked damage preview right below the advice card",()=>{
-  const html=fs.readFileSync(path.join(root,"web/battle_workspace.html"),"utf8");
+test("the calculation preview keeps the per-hit split without manual energy",()=>{
   const js=fs.readFileSync(path.join(root,"web/battle.js"),"utf8");
-  assert.match(html,/id="preview-panel"/);
-  assert.ok(html.indexOf('id="preview-panel"')>html.indexOf('id="advice-content"'),"preview sits below the advice card");
-  assert.ok(html.indexOf('id="preview-panel"')<html.indexOf('class="panel record-panel"'),"preview sits above the round recorder");
-  assert.match(html,/防御减伤请按/);
-  assert.match(js,/\/api\/preview\/damage/);
-  assert.match(js,/refreshAdvice\(\);refreshPreview\(\);/);
-  assert.match(js,/active_slot:slots/);
-  assert.match(html,/连击按段数逐段取整后求和/,"panel states the multi-hit policy");
-  assert.match(js,/hit_count/,"preview row reads the hit count");
   assert.match(js,/pr-hits/,"preview row shows the per-hit split");
   assert.ok(!/remaining_energy/.test(js.slice(js.indexOf("function previewPayload"),js.indexOf("function previewPercent"))),"preview must not reuse the removed manual energy input");
 });
@@ -418,13 +425,19 @@ test("the preview panel renders the per-hit split of a multi-hit skill",async()=
       defender_hp_before:332,defender_hp_after:275,defender_hp_after_percent:82.8,lethal:false,affordable:true,
       type_multiplier:{numerator:1,denominator:1},same_type_bonus:1}],non_damage_slots:[],blocked_slots:[],warnings:[],excluded_effects:[]};
   const {ui,get}=uiHarness(s,c,async url=>({ok:true,json:async()=>String(url).includes("preview/damage")?preview:{current:null,frames:[]}}));
-  await ui.refreshPreview();
+  await Promise.all([ui.refreshPreview(),ui.refreshPreview()]);
   const text=get("preview-content").textContent;
   assert.match(text,/3 连击/,"meta line names the hit count");
   assert.match(text,/→ 伤害 57/);
   assert.match(text,/3 × 每段 19/,"per-hit split is shown next to the total");
   assert.match(text,/对方剩 275\/332/);
   assert.equal(get("preview-badge").textContent,"裸伤害 · 未校准");
+  const removed=ui.app.session.teams.opponent.pop();
+  await ui.refreshPreview();
+  assert.equal(get("preview-badge").textContent,"等待阵容");
+  ui.app.session.teams.opponent.push(removed);
+  await ui.refreshPreview();
+  assert.match(get("preview-content").textContent,/3 × 每段 19/);
 });
 test("the preview forwards the manual stat terms and shows the scaled panel",async()=>{
   const c=catalog();c.moves[12]={id:12,name:{zh:"旋转突击"},kind:"physical",power:35,energy:2};c.details[100]={learnset:{pool:[12]}};
@@ -446,6 +459,7 @@ test("the preview forwards the manual stat terms and shows the scaled panel",asy
   const text=get("preview-content").textContent;
   assert.match(text,/攻面板 207→414/,"the scaled panel is named next to the damage");
   const body=JSON.parse(calls.at(-1).options.body);
+  assert.deepEqual(body.settings,c.pvp_rules.settings);
   assert.deepEqual(body.stat_terms,{a:{patk:100}},"only filled fields are sent");
   get("preview-my-patk").value="";
   get("preview-opp-pdef").value="-30";

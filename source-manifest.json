@@ -1,9 +1,9 @@
 {
-  "version": "1.1.21",
+  "version": "1.1.22",
   "root": ".",
   "snapshot_id": "20261207T231521+0800",
-  "file_count": 5709,
-  "bytes": 570715721,
+  "file_count": 5711,
+  "bytes": 572979900,
   "files": [
     {
       "path": ".gitattributes",
@@ -27,8 +27,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 4104,
-      "sha256": "88f5109909b4aa89f869f1dc8f0b561b9e0974aa744ee226c732e3209d35715b"
+      "bytes": 4184,
+      "sha256": "5c83b435053949f67d39c9cd4f41f62d38b4cf81586393cd19bfd96c1266901c"
     },
     {
       "path": "artifacts/action_mechanics_20261025/random_skill_pools.json",
@@ -3626,6 +3626,11 @@
       "sha256": "6be0bdf5ae7c560590f000bc4bc76f528131104bead379f89810a42e925d3fc3"
     },
     {
+      "path": "docs/verification/hud-20261213.md",
+      "bytes": 3290,
+      "sha256": "68a23cd084ce6715edc2f7086530cc705c3c23cf1be25d9ae5de06c905aa9c6a"
+    },
+    {
       "path": "docs/verification/ice-soul-weather-20261122.md",
       "bytes": 2806,
       "sha256": "ff5c91203bbfb628688c2f092f50b882ccedb70545c134b2176e1c8c5e52806d"
@@ -4452,8 +4457,8 @@
     },
     {
       "path": "lab/server.py",
-      "bytes": 40201,
-      "sha256": "4138e2c27f321cf8c2e0a2231d5ae5caae991fdd4765a48a932fef0b1f22ee58"
+      "bytes": 38996,
+      "sha256": "ebb4f591787c3f2940f0155865d82b491ed0e9971fa189de1694cfe769a36831"
     },
     {
       "path": "lab/simulation.py",
@@ -4602,8 +4607,8 @@
     },
     {
       "path": "lab/world_pets.py",
-      "bytes": 11549,
-      "sha256": "00a61c5656e7293251d33a3c33ac82dfc95a6012f0f749429028d7551bd0ce09"
+      "bytes": 11673,
+      "sha256": "8fec641a59a42abc8d6d03cc64d67fdfd07114bf7596b757fd76b292bcb61cf5"
     },
     {
       "path": "mobile/.gitignore",
@@ -4612,8 +4617,8 @@
     },
     {
       "path": "mobile/README.md",
-      "bytes": 21798,
-      "sha256": "cae3b1d8a05336c9346c7485672c9dbf07586258662e8a19403ffc8d6fceedc8"
+      "bytes": 22216,
+      "sha256": "833fc854b040b9d8f821a39e50df64351469c76be14c2561c534aaccf7d48855"
     },
     {
       "path": "mobile/android/.gitignore",
@@ -4628,7 +4633,7 @@
     {
       "path": "mobile/android/app/build.gradle",
       "bytes": 2577,
-      "sha256": "6bfd196202e3dd5a8f1f35f2380647e756dcaea090e8d3a9c1210e1c68d698bd"
+      "sha256": "7f69f01a91f74d2e192bac0f24a5f481eb2435076ded9a3ec16617f0de9a4b2c"
     },
     {
       "path": "mobile/android/app/libs/hev-socks5-tunnel-2.19.3.aar",
@@ -4707,8 +4712,8 @@
     },
     {
       "path": "mobile/android/app/src/main/java/cn/roco/mobile/CaptureService.java",
-      "bytes": 22088,
-      "sha256": "a60115cc156e92d3486fac1f58075422eaae45a5cf05bb4dfaeb90b8a4fe8aba"
+      "bytes": 22091,
+      "sha256": "605ed52277169f3370cece5ce65c8444a6768cb838b02f1becf7b2c2b984e3a9"
     },
     {
       "path": "mobile/android/app/src/main/java/cn/roco/mobile/LocalSocks.java",
@@ -4717,8 +4722,8 @@
     },
     {
       "path": "mobile/android/app/src/main/java/cn/roco/mobile/MainActivity.java",
-      "bytes": 13834,
-      "sha256": "83f38b2e66dd11703bc725f16f753442c16e350dc8c50e924b4bc43dae840df6"
+      "bytes": 13779,
+      "sha256": "f68e55ba1f14c8b878a6b6704f79d673ccfcfba1bdab16471249f2ef95a9b1e7"
     },
     {
       "path": "mobile/android/app/src/main/java/cn/roco/mobile/PvpOverlay.java",
@@ -4882,18 +4887,18 @@
     },
     {
       "path": "mobile/python/roco_mobile.py",
-      "bytes": 36270,
-      "sha256": "13920959df09e4b7efc434c79024b2bed270f6cd77f62b9741406cc90ad52d74"
+      "bytes": 36129,
+      "sha256": "1cf497d8870a002559aa7d06556bda8a532848f7251ea95beddf9f3cf4b476c9"
     },
     {
       "path": "mobile/shared/index.html",
-      "bytes": 48964,
-      "sha256": "d12976eda1741e15d52038f0e1d68b6f51feca804de41ace7fce50e2f64de881"
+      "bytes": 45822,
+      "sha256": "950f576988dc857dfdd7542537eb33fbff7cbd17b081c6829c61b73929d330ed"
     },
     {
       "path": "mobile/shared/pvp-panel.html",
-      "bytes": 5019,
-      "sha256": "eaa8727593d8e1f7aefd03caae90c50da30a7108a4b7f34c63ce1ef752452ba8"
+      "bytes": 5862,
+      "sha256": "cf9e3dbf5d7181337398618ccc1ab81b61e98f273f50f5a82a69e20de6802ff5"
     },
     {
       "path": "overlay/Launcher.cs",
@@ -4902,33 +4907,33 @@
     },
     {
       "path": "overlay/desktop.css",
-      "bytes": 4513,
-      "sha256": "91bda97439c5e7256fdcf868be0f2c45c170de22b5ca16c3109735a600bd349c"
+      "bytes": 6554,
+      "sha256": "b43537dd644b5cec2e83e0d9aef6cf0723838f1a83a6dab949574f4f7d4c314c"
     },
     {
       "path": "overlay/desktop.html",
-      "bytes": 4911,
-      "sha256": "48ba1a4ead60950979ebd76fa0ae0bfc7dc53f99833377b5f701ef983dbb1274"
+      "bytes": 6062,
+      "sha256": "8252f6726c1289b7a98ea9bc8852409667573b054cdceb4216a80559bac1ffdd"
     },
     {
       "path": "overlay/desktop.js",
-      "bytes": 12518,
-      "sha256": "0f067e93b290b36cbdc1e8af732fb4bca87bc1f43f831a06173d0964531f1a15"
+      "bytes": 10884,
+      "sha256": "6e7e4add5068f20ef02898decbc07d055ea89006295c4800311803d91faa0f83"
     },
     {
       "path": "overlay/desktop_preload.js",
-      "bytes": 578,
-      "sha256": "323634566a3b8832a90ba890c02df4b30fb0a70f048fea20d2419255d1ee53bc"
+      "bytes": 554,
+      "sha256": "d6ac8aefc821f430e6a8b5833cb3555c9eaedaef303baaa658adb237c683c01c"
     },
     {
       "path": "overlay/desktop_renderer.js",
-      "bytes": 9258,
-      "sha256": "8bb86f565a4e3dda91da53a55b0f6a7dd7692fa667e9865ececf66356efa22a6"
+      "bytes": 10915,
+      "sha256": "432661bc7770a11e865e64e68593160c7698e6b2f45995e5b0178e7c154aa2fe"
     },
     {
       "path": "overlay/desktop_services.js",
-      "bytes": 14579,
-      "sha256": "504762404a06f1d89fb463b2cbabb7c33ebbe4eb933671a9ad879a267fd4cf4b"
+      "bytes": 14591,
+      "sha256": "e269db94c02696405f3b9a65a2ec7c38d1d9e2862df3c648493e9aa2be8fb816"
     },
     {
       "path": "overlay/desktop_updater.js",
@@ -4941,24 +4946,29 @@
       "sha256": "6291cb9e7547f01382dd919b96f9981ca38b0f072a146ee65c3a492d3967b064"
     },
     {
+      "path": "overlay/lakeside.png",
+      "bytes": 2285151,
+      "sha256": "235462c1d6b06de2049bfc27fa24c959a23c81ce30949fe1b2376fc80da6d08a"
+    },
+    {
       "path": "overlay/main.js",
-      "bytes": 29083,
-      "sha256": "f8a0f98298608e99afedd26b19ce63846255c9f53d99ab1425c813a680bca533"
+      "bytes": 28946,
+      "sha256": "0b2007b20ab43e3ef465ed06c12a3efddbc78f4793b16d6e63085853d38b4f10"
     },
     {
       "path": "overlay/offline.html",
-      "bytes": 1423,
-      "sha256": "5f5a27f657e4a39487221462528e2cfcac446d12f045fb406493607f099af679"
+      "bytes": 1233,
+      "sha256": "309967d4ea98aeb3874c030a3ec3ad048aacd2246de4e14a14845a6342c35bf1"
     },
     {
       "path": "overlay/package-lock.json",
       "bytes": 150988,
-      "sha256": "d463daa583208e4afc0836dcca91c67835ce0c0c9a787415694945e2bb5b17d8"
+      "sha256": "c8fd3346355d0c5e8d7fb67909f1a83806ea25d5d534c6198074073464271205"
     },
     {
       "path": "overlay/package.json",
       "bytes": 431,
-      "sha256": "9d1035797a1d68646887ca10606dbac8f7e1ef094407b8e7c979c3fa1cc92bed"
+      "sha256": "56c9360848ff08513817e4d91d14fe69ec71a8d7fbf158178afb84fb583a8822"
     },
     {
       "path": "overlay/preload.js",
@@ -4968,7 +4978,7 @@
     {
       "path": "overlay/update_config.json",
       "bytes": 109,
-      "sha256": "79a97b217bfa4345d5afb5895d10367c32f3c99e11151bc020747eaefcbda8ac"
+      "sha256": "ab26ba172e159610c1e80b26fa910145dd3978da046c93a7e0c249bf5adc9051"
     },
     {
       "path": "requirements-release.txt",
@@ -5062,8 +5072,8 @@
     },
     {
       "path": "scripts/build_updatable.py",
-      "bytes": 13546,
-      "sha256": "7329abf54af9615577238caaa308adffda7ea95357fba26758c59fd5c5b2e9a0"
+      "bytes": 13562,
+      "sha256": "9df7bc7ce6ddf5d8aca3599e7f8f5c6f51d968ffe7f7eed41c39c36ddcb50891"
     },
     {
       "path": "scripts/build_wave_b4_configs.py",
@@ -5097,8 +5107,8 @@
     },
     {
       "path": "scripts/electron-builder.cjs",
-      "bytes": 1665,
-      "sha256": "4ee75675c529c74017d3f1c3c210f4cf0d983daf84a09300eb8685785cf046f7"
+      "bytes": 1681,
+      "sha256": "048b393155c6f0a9043dd0c11c5e784357c793130636a03e2a232af1f2dd3e50"
     },
     {
       "path": "scripts/fake_relay_server.py",
@@ -5122,8 +5132,8 @@
     },
     {
       "path": "scripts/publish_app_update.py",
-      "bytes": 10296,
-      "sha256": "4b996554784b60602f75a2ef753f7f031f573d73791f0fb1e67d6dec9cff2e87"
+      "bytes": 10315,
+      "sha256": "c3113fca5a1dfae19828d3395b85c3dc249b10422cad7db6859b9d11fc3b805a"
     },
     {
       "path": "scripts/publish_cnb_updates.py",
@@ -5147,8 +5157,8 @@
     },
     {
       "path": "scripts/release_resources.py",
-      "bytes": 17369,
-      "sha256": "5c22470860f7bcbfc74e5bf476a36060d2384dbc631a1a7c97fded8330214133"
+      "bytes": 17212,
+      "sha256": "4e8f98c6bde2562dd4b06b60a0f6ddf31b3982b7fae6b0f7c69663f55ea78ab2"
     },
     {
       "path": "scripts/release_tools.package-lock.json",
@@ -5302,8 +5312,8 @@
     },
     {
       "path": "tests/test_battle_team_code.js",
-      "bytes": 66706,
-      "sha256": "8bb46b50748bab4d0af47182ec6ff9cf8da75b77c4b7b7f3f689217731f108d3"
+      "bytes": 67036,
+      "sha256": "539d2568c660e22286a2ee758cb5d7f13819d640636bcee4f0fe6b07a8c84c40"
     },
     {
       "path": "tests/test_belief.py",
@@ -5417,8 +5427,8 @@
     },
     {
       "path": "tests/test_desktop_app.js",
-      "bytes": 19344,
-      "sha256": "7bc944bb888516fdec11fe9c862f66e6f5cc64017c4ca631b71790eb7d19fd68"
+      "bytes": 19943,
+      "sha256": "f284a43f21aa1b61fca5a0ca8cd81cceeefecf5b3463e34c35e0d9203f8caeb0"
     },
     {
       "path": "tests/test_desktop_updater.js",
@@ -5517,8 +5527,8 @@
     },
     {
       "path": "tests/test_hud_duel.js",
-      "bytes": 50315,
-      "sha256": "0f7339d8f7201725f5614f0e93a45601838171d24c5e6bca4a22f05becefa1d4"
+      "bytes": 51327,
+      "sha256": "6c55ac767c9cb0eaf865ff6aed8f46ff8492fe28ffefc4ec14297f71046719f4"
     },
     {
       "path": "tests/test_hud_render.js",
@@ -5537,8 +5547,8 @@
     },
     {
       "path": "tests/test_lab_server.py",
-      "bytes": 13611,
-      "sha256": "a2f9c2ae3691be7d8f904a2d70dc640efbf62f35f352e4b97972e18c3f54a367"
+      "bytes": 14515,
+      "sha256": "c6f1386bf7c5832dd62c4bec47b32935300c420115239328c41665e1b5b191f0"
     },
     {
       "path": "tests/test_live_battle.py",
@@ -5642,8 +5652,8 @@
     },
     {
       "path": "tests/test_mobile_backend.py",
-      "bytes": 14696,
-      "sha256": "86b4b18aeb982d98d7ae4ee10112260bb305b491469130aa33b7a183b482f710"
+      "bytes": 16772,
+      "sha256": "467470a154bf00fdc8d805f74dc5ea45d2c020f93a447841b84455bcb318596e"
     },
     {
       "path": "tests/test_mobile_envelopes.py",
@@ -5662,13 +5672,13 @@
     },
     {
       "path": "tests/test_mobile_pvp_panel.js",
-      "bytes": 6348,
-      "sha256": "4f84e0d81c4833b55ee39db5dd7df81342b78c6eb49c6ef1e07099370ed22105"
+      "bytes": 6886,
+      "sha256": "a41ef098c69ada892df665262de9ade672d3d8737221ebf8a9b2db5c9d6f0e77"
     },
     {
       "path": "tests/test_mobile_ui.js",
-      "bytes": 16189,
-      "sha256": "21f28145e77796f343253d000c176639392cf3c6ccc21194c2d0f0b11f2cd773"
+      "bytes": 18693,
+      "sha256": "7451945c23734df6c7cb127f5bbf0bbf62127b9acc8bd836cfd3d4fa0020d253"
     },
     {
       "path": "tests/test_modifier_ledger.py",
@@ -28492,8 +28502,8 @@
     },
     {
       "path": "web/battle.js",
-      "bytes": 131687,
-      "sha256": "8e8e639e893d909816254dabaa4aecbd64058ca920c78a71fbf99b3a76c26252"
+      "bytes": 130691,
+      "sha256": "11c3094e0f21cc88871c53f09484ba8f08663c28e873eb7ff834cc3c310a30ab"
     },
     {
       "path": "web/battle_mechanics.js",
@@ -28501,9 +28511,9 @@
       "sha256": "a2bada48a178f436a8277d8ec1e107354883362a9c35e05cd8857d94e87fb78d"
     },
     {
-      "path": "web/battle_workspace.html",
-      "bytes": 37343,
-      "sha256": "c443dc9592f5ed358bc8e40e8408a97d6972c593b2962f9faa85bd49b51fd814"
+      "path": "web/companion.css",
+      "bytes": 5273,
+      "sha256": "5a8bb304e31d0bc3710d39849aef7d7db04c1b5f4836207b49c66e7a4f9555b5"
     },
     {
       "path": "web/hud.html",
@@ -28512,23 +28522,23 @@
     },
     {
       "path": "web/hud_bridge.js",
-      "bytes": 2212,
-      "sha256": "7ffdd26b3a6caae474fce4a61f5a923fadc440567df5a83485767352c0adc481"
+      "bytes": 2165,
+      "sha256": "34b23e3958e3b5468c414aabdd60a1629004dc93d90f34d59105bba7f25093f5"
     },
     {
       "path": "web/hud_duel.html",
-      "bytes": 92370,
-      "sha256": "60eb3fddd1dca7e7db04ab0da0c08f3426ab26700a98c57e6ffb2b85194015ee"
+      "bytes": 93545,
+      "sha256": "fe232353d7759e3d57d7b4e0decb64f26656433b08dcc68b94535872ac030ab7"
     },
     {
       "path": "web/lab.html",
-      "bytes": 46954,
-      "sha256": "173dd6e64bbbc809c1e1a5c8ce65dafdfce6d964540cb276f40d8ae80f0310c7"
+      "bytes": 47100,
+      "sha256": "fffbc42bb2ac090f6ce9fa0fd166a2b4b35402c456eb4544e6c73ce30854e211"
     },
     {
       "path": "web/live_view.js",
-      "bytes": 5030,
-      "sha256": "a04a5e772fb5180897c48ba0a7bf8d7618a42578d7b12c05374a3fa8ed111b83"
+      "bytes": 4902,
+      "sha256": "e05f875c03d19f122b7badfb933080c4fea42e743f1c5159807eb4201c1161d9"
     },
     {
       "path": "web/simulation.css",
@@ -28558,8 +28568,8 @@
     }
   ],
   "privacy": "No credentials, personal captures, replay DB, teams, signing material, environments or build outputs. Regression fixtures are anonymized.",
-  "release_build_id": "20261207-bwiki-balance",
-  "android_build_id": "mobile-20261207-0171-bwiki",
-  "android_version_name": "0.17.1-internal",
-  "android_version_code": 25
+  "release_build_id": "20261213-hud",
+  "android_build_id": "mobile-20261213-018-hud",
+  "android_version_name": "0.18.0-internal",
+  "android_version_code": 26
 }

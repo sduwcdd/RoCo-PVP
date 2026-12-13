@@ -39,7 +39,6 @@ public final class MainActivity extends Activity {
     private boolean pageFailed;
     private final List<String> packages = new ArrayList<>();
     private String appList = "[]";
-    private String pendingPackage;
     private final Handler ui = new Handler(Looper.getMainLooper());
 
     @Override public void onCreate(Bundle saved) {
@@ -143,7 +142,6 @@ public final class MainActivity extends Activity {
             RuntimeBridge.message = "采集已启动。更换游戏前，请先停止当前采集。";
             return;
         }
-        pendingPackage = selected;
         RuntimeBridge.selectedPackage = selected;
         getPreferences(MODE_PRIVATE).edit().putString("game_package", selected).apply();
         Intent permission = VpnService.prepare(this);
@@ -152,7 +150,7 @@ public final class MainActivity extends Activity {
 
     private void startVpn() {
         RuntimeBridge.status("starting", "正在连接所选游戏");
-        startForegroundService(new Intent(this, CaptureService.class).putExtra("package", pendingPackage));
+        startForegroundService(new Intent(this, CaptureService.class).putExtra("package", RuntimeBridge.selectedPackage));
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED)
             requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 11);
     }

@@ -39,12 +39,9 @@ if _RELEASE_IDENTITY:
     if not TEAM_LIBRARY.exists():
         TEAM_LIBRARY.write_text('', encoding='utf8')
 
-# 工作台发布给 HUD 的局面快照。原先只放在 localStorage，浏览器标签之间够用；
-# 桌面悬浮 HUD 是独立进程，localStorage 不互通，所以这里做一进程中转。
-# 只保存在内存，重启即清空；HUD 侧读不到就沿用本地缓存。
+# HUD 只读取实时解析器发布的内存快照。
 HUD_LOCK = threading.Lock()
 HUD_SNAPSHOT: dict = {"at": 0.0, "payload": None}
-HUD_SNAPSHOT_LIMIT = 1_500_000
 WEB_ASSETS = ROOT / "web" / "assets" / "roco"
 EXTERNAL_DATA = ROOT / "data" / "external"
 # 第三方「青空洛克PVP助手」的前端根目录（只读）。它的 HUD 页面 battle-hud-full.html
@@ -349,7 +346,7 @@ class Handler(BaseHTTPRequestHandler):
                 or (origins and origins[0] not in {f"http://{host}" for host in authorities})
                 or any(value.strip().lower() == "cross-site" for value in self.headers.get_all("Sec-Fetch-Site", []))):
             self.close_connection = True
-            self.send_body(403, {"error": "仅允许本机工作台请求"})
+            self.send_body(403, {"error": "仅允许本机请求"})
             return False
         if os.environ.get('ROCO_RELEASE') == '1' and urlparse(self.path).path.startswith(('/api/rules/', '/api/research/', '/native-data/')):
             self.close_connection = True
@@ -445,20 +442,19 @@ class Handler(BaseHTTPRequestHandler):
             if not self.send_static(*static):
                 self.send_body(404, {"error": "没有这个资源"})
             return
-        pages = {"/": "lab.html", "/lab": "lab.html", "/dex": "lab.html",
-                 "/battle": "battle_workspace.html", "/hud": "hud.html",
-                 "/hud-duel": "hud_duel.html"}
-        scripts = {"/battle.js": "battle.js", "/simulation.js": "simulation.js",
-                   "/simulation.css": "simulation.css", "/battle_mechanics.js": "battle_mechanics.js",
-                   "/weather_view.js": "weather_view.js", "/hud_bridge.js": "hud_bridge.js",
-                   "/live_view.js": "live_view.js"}
+        pages = {"/hud": "hud.html", "/hud-duel": "hud_duel.html"}
+        scripts = {"/hud_bridge.js": "hud_bridge.js"}
+        development = not _RELEASE_IDENTITY and os.environ.get("ROCO_RELEASE") != "1"
+        if development:
+            pages["/dex"] = "lab.html"
+            scripts["/companion.css"] = "companion.css"
         if path in pages or path in scripts:
             try:
                 filename = pages.get(path) or scripts[path]
                 content_type = "text/javascript; charset=utf-8" if filename.endswith(".js") else "text/css; charset=utf-8" if filename.endswith(".css") else "text/html; charset=utf-8"
                 self.send_body(200, (ROOT / "web" / filename).read_bytes(), content_type)
             except OSError:
-                self.send_body(503, {"error": "工作台页面尚未就绪"})
+                self.send_body(503, {"error": "页面尚未就绪"})
         elif path == "/hud-pro":
             # 第三方原版 HUD 页面（vendor 只读，不改其文件）。它自己每 50ms 从
             # localStorage 读 roco.battleHud.*，所以这里只把我们的 hud_bridge.js
@@ -622,7 +618,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_body(400, {"error": str(exc)})
             except OSError:
                 self.send_body(503, {"error": "技能图鉴暂不可读"})
-        elif path == "/api/catalog":
+        elif development and path == "/api/catalog":
             try:
                 catalog, _, _ = load_catalog()
                 self.send_body(200, public_catalog(catalog))
@@ -635,7 +631,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self.local_request_allowed():
             return
         path = urlparse(self.path).path
-        if path not in ("/api/hud/world-stars", "/api/hud/preview-bench", "/api/hud/preview-target", "/api/hud/publish", "/api/weather/replay", "/api/inference/damage", "/api/preview/damage", "/api/belief", "/api/team-code/parse", "/api/team-codes/parse", "/api/opponent/recognize", "/api/opponent/search", "/api/rules/skill", "/api/rules/turn-plan", "/api/rules/execute-actions", "/api/rules/execute-statuses", "/api/rules/execute-action-status-sequence", "/api/rules/execute-switch", "/api/research/turn", "/api/research/replace", "/api/research/game-skill", "/api/simulation/prepare", "/api/simulation/demo", "/api/simulation/start", "/api/simulation/act", "/api/simulation/replace", "/api/simulation/magic"):
+        if path not in ("/api/hud/world-stars", "/api/hud/preview-bench", "/api/hud/preview-target", "/api/weather/replay", "/api/inference/damage", "/api/preview/damage", "/api/belief", "/api/team-code/parse", "/api/team-codes/parse", "/api/opponent/recognize", "/api/opponent/search", "/api/rules/skill", "/api/rules/turn-plan", "/api/rules/execute-actions", "/api/rules/execute-statuses", "/api/rules/execute-action-status-sequence", "/api/rules/execute-switch", "/api/research/turn", "/api/research/replace", "/api/research/game-skill", "/api/simulation/prepare", "/api/simulation/demo", "/api/simulation/start", "/api/simulation/act", "/api/simulation/replace", "/api/simulation/magic"):
             self.send_body(404, {"error": "没有这个接口"})
             return
         try:
@@ -665,18 +661,6 @@ class Handler(BaseHTTPRequestHandler):
                     result = preview_target(shared_feed().snapshot(), payload)
                 self.send_body(200, result)
                 return
-            if path == "/api/hud/publish":
-                # 悬浮 HUD 的唯一数据入口：写入内存快照，不落盘。
-                if not isinstance(payload, dict):
-                    raise ValueError("快照应为对象")
-                encoded = json.dumps(payload, ensure_ascii=False)
-                if len(encoded.encode("utf-8")) > HUD_SNAPSHOT_LIMIT:
-                    raise ValueError("快照过大")
-                with HUD_LOCK:
-                    HUD_SNAPSHOT["at"] = time.time()
-                    HUD_SNAPSHOT["payload"] = payload
-                self.send_body(200, {"ok": True, "at": HUD_SNAPSHOT["at"]})
-                return
             self.send_body(200, update_belief(payload) if path == "/api/belief" else import_request(path, payload))
         except OSError as exc:
             self.send_body(503, {"error": "资料快照不可用", "detail": str(exc)})
@@ -687,7 +671,7 @@ class Handler(BaseHTTPRequestHandler):
 def _start_live_battle_feed(relay: str = "") -> None:
     """起后台订阅线程：rkpp 中继 → 战斗解码 → 直接写成 HUD 快照。
 
-    中继没起也不影响工作台，线程只会把 ``relay_ok`` 报成 False。
+    中继没起也不影响本地服务，线程只会把 ``relay_ok`` 报成 False。
     """
     try:
         from lab.live_battle import shared_feed
@@ -708,7 +692,7 @@ def _start_live_battle_feed(relay: str = "") -> None:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="洛克 PVP 本地研究工作台")
+    parser = argparse.ArgumentParser(description="洛克 PVP 本地服务")
     parser.add_argument("--port", type=int, default=8766)
     parser.add_argument("--relay", default="", help="抓包中继地址，默认 http://127.0.0.1:8765")
     parser.add_argument("--no-live", action="store_true", help="不订阅抓包中继")
@@ -716,7 +700,7 @@ def main():
     if not args.no_live:
         _start_live_battle_feed(args.relay)
     server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
-    print(f"工作台：http://127.0.0.1:{args.port}，模式：研究；正式训练未开放。", flush=True)
+    print(f"本地服务已启动，端口 {args.port}。", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

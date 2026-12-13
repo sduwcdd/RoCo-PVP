@@ -42,7 +42,19 @@
     button { min-width: 32px; }
     .target-toggle { width: 32px; }
     .skill-query summary { display: flex; align-items: center; }
-    .history-head { background: rgba(33, 60, 56, .9); }
+    :root { --my-a: rgba(21, 73, 91, .92); --my-b: rgba(18, 48, 68, .92);
+      --enemy-a: rgba(92, 62, 42, .92); --enemy-b: rgba(55, 46, 45, .92); --muted: #c7dbe2; }
+    .history-head { background: rgba(22, 56, 72, .95); }
+    @media (max-width: 270px) {
+      .skill:not(.empty) { grid-template-columns: 22px minmax(0, 1fr) 44px; }
+      .skill-icon { width: 22px; height: 22px; grid-column: 1; grid-row: 1; }
+      .skill-main { grid-column: 2; grid-row: 1; }
+      .skill-dmg { grid-column: 1 / 3; grid-row: 2; white-space: normal; text-align: left; }
+      .target-toggle { grid-column: 3; grid-row: 1 / span 2; width: 44px; min-height: 44px; }
+      .target-panel { grid-column: 1 / -1; overflow-x: auto; }
+      .skill-dmg .damage-reference, .skill-name { white-space: normal; }
+      select { max-width: 100%; }
+    }
     .offline { padding: 10px 6px; }
   `;
 
@@ -91,8 +103,10 @@
     style.textContent = compactStyle;
     doc.head.appendChild(style);
     lastHeight = 0;
-    resizeObserver = new ResizeObserver(scheduleFit);
-    resizeObserver.observe(panel);
+    if (typeof ResizeObserver === "function") {
+      resizeObserver = new ResizeObserver(scheduleFit);
+      resizeObserver.observe(panel);
+    }
     mutationObserver = new MutationObserver(scheduleFit);
     mutationObserver.observe(panel, { childList: true, subtree: true, attributes: true, characterData: true });
     frameWindow.addEventListener("resize", scheduleFit);

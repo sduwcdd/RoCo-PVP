@@ -167,6 +167,7 @@ class OrderedMirror:
                     if not flow_id:
                         self.flows.clear()
                     if removed is not None or not flow_id:
+                        self.publish()
                         self.clear(flow_id or None)
                     continue
                 entry = self.flows.get(flow_id)
@@ -506,19 +507,16 @@ class _Backend:
         self.http_thread.start()
 
     def clear(self, flow_id=None):
-        if flow_id is not None and flow_id == getattr(self, 'scene_flow', None) and flow_id != self.battle_flow:
-            self.feed.world._reset()
+        if flow_id is None or flow_id == self.scene_flow:
+            self.feed.world.reset()
             self.scene_flow = None
-            return
-        if flow_id is not None and flow_id not in (self.battle_flow, getattr(self, 'scene_flow', None)):
+        if flow_id is not None and flow_id != self.battle_flow:
             return
         self.battle_flow = None
-        self.scene_flow = None
         if getattr(self, "pve", None):
             self.pve.reset()
         self.feed.tracker.reset()
         self.feed.rows.clear()
-        self.feed.world._reset()
         self.feed._published_snapshot = None
         with self.server_module.HUD_LOCK:
             self.server_module.HUD_SNAPSHOT.update(at=time.time(), payload=None, source="ordered-stream")

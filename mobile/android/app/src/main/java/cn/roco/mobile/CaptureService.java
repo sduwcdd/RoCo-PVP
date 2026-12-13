@@ -147,7 +147,7 @@ public final class CaptureService extends VpnService {
         RuntimeBridge.analysisMessage = reason;
         RuntimeBridge.message = "分析已暂停，游戏网络继续转发";
         // Only the parser stops. Tearing down a healthy VPN also breaks the game's TCP sessions.
-        try { mirror.execute(() -> {
+        try { lifecycle.execute(() -> {
             try { RuntimeBridge.module().callAttr("pause_analysis", reason); }
             catch (Exception ignored) { }
         }); } catch (RejectedExecutionException ignored) { }

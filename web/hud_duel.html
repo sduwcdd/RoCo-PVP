@@ -2,25 +2,26 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>洛克 PVP 对局面板</title>
 <style>
   /* 一屏左右两条竖面板：?side=my 贴屏幕左侧，?side=enemy 贴右侧。
      版式参照第三方原版：头像+名字+等级 → 血条 → 六维 → 状态 → 四个技能（竖排）。 */
   :root {
-    --my-a: rgba(24, 74, 118, 0.60);
-    --my-b: rgba(14, 40, 66, 0.66);
-    --enemy-a: rgba(118, 40, 30, 0.60);
-    --enemy-b: rgba(66, 22, 16, 0.66);
+    --my-a: rgba(21, 73, 91, 0.90);
+    --my-b: rgba(15, 42, 61, 0.92);
+    --enemy-a: rgba(100, 59, 53, 0.89);
+    --enemy-b: rgba(58, 39, 46, 0.92);
     --line: rgba(255, 255, 255, 0.16);
     --text: #eef6ff;
-    --muted: #9fb6cc;
+    --muted: #cedce6;
     --warm: #ffd88a;
     --frozen: #8edfff;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
   body {
-    font: 13px/1.35 "Microsoft YaHei", "Segoe UI", sans-serif;
+    font: 13px/1.4 "Segoe UI Variable", "Microsoft YaHei UI", sans-serif;
     color: var(--text);
     padding: 16px 5px 5px;
     display: flex;
@@ -38,7 +39,7 @@
     border-radius: 10px;
     border: 1px solid var(--line);
     background: linear-gradient(160deg, var(--my-a), var(--my-b));
-    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.42);
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.23);
     backdrop-filter: blur(2px);
   }
   .panel > * { flex-shrink: 0; }
@@ -124,7 +125,7 @@
   .skill-dmg { font-size: 12px; font-weight: 900; color: var(--warm); text-align: right; }
   .skill-dmg .damage-reference { white-space: nowrap; }
   .ohko { margin-left: 4px; font-weight: 900; color: #ff4545; }
-  .skill.empty { opacity: 0.4; grid-template-columns: minmax(0, 1fr); }
+  .skill.empty { border-style: dashed; background: transparent; grid-template-columns: minmax(0, 1fr); }
   .skill.empty .skill-name { color: var(--muted); font-weight: 700; }
 
   /* 萌化：精灵退化到上一阶，名字和种资质都变了，必须让玩家一眼看到为什么。 */
@@ -188,14 +189,19 @@
   .pool-select { color: var(--text); background: transparent; border: 1px solid var(--line); border-radius: 4px; padding: 3px 6px; font: inherit; cursor: pointer; }
   .pool-select[aria-pressed="true"] { color: var(--warm); border-color: var(--warm); }
   .pool-source { color: var(--muted); font-size: 10px; }
-  .panel[data-side="history"] { flex: 1; background: rgba(22,42,40,.8); gap: 1px; }
-  .history-head { position: sticky; top: 0; background: #213c38; padding: 2px; color: var(--warm); }
+  .panel[data-side="history"] { flex: 1; background: rgba(16,43,61,.91); gap: 2px; }
+  .history-head { position: sticky; top: 0; background: #193e54; padding: 4px; color: var(--warm); }
   .history-line { padding: 2px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
   .history-my { color: #a7d9ff; } .history-enemy { color: #ffbfab; }
   .history-damage { color: var(--warm); font-weight: 800; }
   .world-switch { display: flex; gap: 4px; }
   .world-switch button, .world-select { font: inherit; color: var(--text); background: #243e4d; border: 1px solid var(--line); border-radius: 4px; padding: 3px 5px; }
   .world-switch button { cursor: pointer; }
+  button:focus-visible, summary:focus-visible, select:focus-visible { outline: 2px solid var(--warm); outline-offset: 1px; }
+  button:hover:enabled { background-color: #ffffff24; }
+  .world-switch button[aria-pressed="true"] { border-color: #9fe6dd; color: #9fe6dd; }
+  .panel { scrollbar-width: thin; scrollbar-color: #c7d9e060 transparent; }
+  .history-line { line-height: 1.5; }
   .world-select { width: 100%; min-width: 0; }
   .world-card { border-top: 1px solid var(--line); padding: 5px 0; overflow-wrap: anywhere; }
   .world-card p { margin: 3px 0; }
@@ -209,7 +215,8 @@
 <script>
 (function () {
   "use strict";
-  var requestedSide = new URLSearchParams(location.search).get("side");
+  var params = new URLSearchParams(location.search);
+  var requestedSide = params.get("side");
   var side = requestedSide === "history" ? "history" : requestedSide === "enemy" ? "enemy" : "my";
   var panel = document.getElementById("panel");
   // 战斗模式：pvp / world。PVP 不触发暴击，所以只在 world 下才把暴击值摆出来。
@@ -220,15 +227,16 @@
   var diag = null;   // /api/live/battle 的 state：抓包健康度，用来解释"为什么没数据"
   var snapshotAge = 0;
   var cachedSnapshot = null;
-  var worldData = null, worldView = new URLSearchParams(location.search).get('view') === 'world' ? true : null, worldChoice = null, worldFilter = '', worldFilterName = '';
-  if (new URLSearchParams(location.search).get('touch') === '1') panel.addEventListener('click', function (event) {
+  var fixedView = params.get('view');
+  var worldData = null, worldView = fixedView === 'world' ? true : fixedView === 'battle' ? false : null, worldChoice = null, worldFilter = '', worldFilterName = '';
+  if (params.get('touch') === '1') panel.addEventListener('click', function (event) {
     var hint = event.target.closest('[title]');
     if (!hint || hint.closest('button, input, select, summary, a')) return;
     var text = hint.getAttribute('title');
     if (!text) return;
     var dialog = document.createElement('dialog'), content = document.createElement('p'), close = document.createElement('button');
     dialog.setAttribute('aria-label', '说明');
-    dialog.style.cssText = 'max-width:90vw;padding:16px;border:1px solid #cbd4be;border-radius:12px;color:#203e35;background:#fffdf4;font-size:14px;line-height:1.7;overflow-wrap:anywhere';
+    dialog.style.cssText = 'max-width:90vw;padding:16px;border:1px solid #cbd4be;border-radius:12px;color:#142f40;background:#fff;font-size:14px;line-height:1.7;overflow-wrap:anywhere';
     content.textContent = text; close.textContent = '关闭';
     close.style.cssText = 'min-height:44px;min-width:64px;font:inherit';
     close.addEventListener('click', function () { dialog.close(); });
@@ -249,7 +257,7 @@
   //   2) 抓到了包但 key_hits=0 → 会话密钥没拿到，必须重新建连（最常见）
   //   3) 一切正常只是还没进对局
   function offlineText() {
-    if (diag && diag.fetch_error) return '工作台连接暂缓，正在重试…';
+    if (diag && diag.fetch_error) return '本地服务连接暂缓，正在重试…';
     if (!diag) return "等待对局数据…<br><span class=\"hint\">（还没连上本地服务）</span>";
     if (!diag.relay_ok) {
       return "中继没在运行<br><span class=\"hint\">请在 APP 中点击“启动抓包”</span>";
@@ -1033,7 +1041,7 @@
   }
 
   function worldToolbar() {
-    return side === 'enemy' && worldData ? '<div class="world-switch"><button type="button" data-world-mode="battle">对战</button><button type="button" data-world-mode="world">大世界</button></div>' : '';
+    return side === 'enemy' && worldData && !fixedView ? '<div class="world-switch"><button type="button" data-world-mode="battle">对战</button><button type="button" data-world-mode="world">大世界</button></div>' : '';
   }
 
   function worldCard(pet) {
@@ -1071,15 +1079,22 @@
       var label = p.name + ' #' + p.actorId.slice(-6) + (physical.height ? ' · ' + physical.height.text : '');
       return '<option value="' + esc(p.instanceKey) + '"' + (chosen && p.instanceKey === chosen.instanceKey ? ' selected' : '') + '>' + esc(label) + '</option>';
     }).join('');
+    var notice = worldData.notice;
+    if (fixedView === 'world' && !nearby.length) {
+      if (diag && diag.fetch_error) notice = diag.fetch_error;
+      else if (diag && !diag.relay_ok) notice = '请先在「连接」开启采集，再重新打开游戏。';
+      else if (diag && diag.key_missing) notice = '未收到登录信息。请完全退出游戏后再打开。';
+      else if (!worldData.positionKnown) notice = '等待角色位置。请进入大世界或切换场景。';
+    }
     panel.innerHTML = worldToolbar() + '<div class="bench-preview-head"><b>附近' + esc(worldData.radiusMeters || 50) + '米 · ' + pets.length + '只</b>' +
       '<button type="button" class="pool-select" data-world-refresh' + (worldRefreshing ? ' disabled' : '') + '>' + (worldRefreshing ? '刷新中…' : '手动刷新') + '</button></div>' +
-      (diag && !diag.relay_ok ? '<div class="dmg-note">抓包中继离线，以下为历史场景数据。</div>' : '') +
-      '<select class="world-select" data-world-filter aria-label="筛选精灵">' + filters + '</select>' +
-      '<select class="world-select" data-world-select aria-label="选择场景精灵实例">' + options + '</select>' +
+      (nearby.length && diag && (!diag.relay_ok || diag.fetch_error) ? '<div class="dmg-note">已断开连接，当前显示上次同步的场景。</div>' : '') +
+      (nearby.length || worldFilter ? '<select class="world-select" data-world-filter aria-label="筛选精灵">' + filters + '</select>' : '') +
+      (pets.length ? '<select class="world-select" data-world-select aria-label="选择场景精灵实例">' + options + '</select>' : '') +
       (worldRefreshError ? '<div class="dmg-note" role="status">' + esc(worldRefreshError) + '</div>' : '') +
-      (worldData.notice ? '<div class="dmg-note" role="status">' + esc(worldData.notice) + '</div>' : '') +
-      (!pets.length ? '<div class="dmg-note">' + (worldFilter ? '附近没有符合筛选的精灵。' : '附近暂无已同步精灵。') + '</div>' : '') +
-      '<div class="dmg-note">' + esc(chosen ? (worldChoice ? '手动选择实例' : worldData.selectionSource) : '尚未确认当前目标，请选择实例。') + '</div>' +
+      (notice ? '<div class="dmg-note" role="status">' + esc(notice) + '</div>' : '') +
+      (!pets.length && !notice ? '<div class="dmg-note">' + (worldFilter ? '附近没有符合筛选的精灵。' : '附近暂无已同步精灵。') + '</div>' : '') +
+      (pets.length ? '<div class="dmg-note">' + esc(chosen ? (worldChoice ? '手动选择实例' : worldData.selectionSource) : '尚未确认当前目标，请选择实例。') + '</div>' : '') +
       (chosen ? worldCard(chosen) + '<button type="button" class="pool-select" data-world-follow>跟随交互目标</button>' : pets.map(worldCard).join('')) +
       '<div class="dmg-note">仅显示50米内已同步的精灵。刷新重读已接收数据。奖牌预测不代表已经获得。</div>';
     var select = panel.querySelectorAll('[data-world-select]')[0];
@@ -1220,7 +1235,7 @@
 
     var speciality = entry.speciality || {};
     var specialityTag = speciality.confirmed && Number.isInteger(speciality.id) && speciality.id > 0
-      ? '<span class="tag-speciality" title="' + esc(speciality.description || speciality.mappingIssue || '报文已下发特长编号，名称尚未匹配') + '">' +
+      ? '<span class="tag-speciality" title="' + esc('对战报文 · 特长编号 ' + speciality.id + ' · ' + (speciality.description || speciality.mappingIssue || '名称尚未匹配')) + '">' +
         esc(speciality.name || ('特长#' + speciality.id)) + '</span>' : '';
 
     var physical = entry.physical || {}, physicalBits = [];
@@ -1350,7 +1365,7 @@
     if (lastAt) query.push('after=' + encodeURIComponent(lastAt));
     if (worldData && !forcedWorld) query.push('worldAfter=' + encodeURIComponent(worldData.revision));
     return fetch("/api/hud/snapshot" + (query.length ? '?' + query.join('&') : ''), { cache: "no-store", signal: controller.signal }).then(function (response) {
-      if (!response || !response.ok) throw Error('工作台状态请求失败');
+      if (!response || !response.ok) throw Error('本地服务状态请求失败');
       return response.json();
     }).then(function (data) {
       if (!data) return;
@@ -1369,7 +1384,7 @@
       refreshBench();
     }).catch(function () {
       if (forcedWorld) { worldRefreshing = false; worldRefreshError = '刷新失败，已保留当前数据。'; }
-      diag = Object.assign({}, diag || {}, { fetch_error: '工作台请求暂缓，正在重试' });
+      diag = Object.assign({}, diag || {}, { fetch_error: '本地服务请求暂缓，正在重试' });
       lastKey = '';
       snapshotAge = lastAt ? Math.max(0, Math.floor(Date.now() / 1000 - lastAt)) : 0;
       render(cachedSnapshot);
@@ -1378,7 +1393,7 @@
 
   poll();
   setInterval(poll, 300);
-  // 工作台在同一浏览器里写 localStorage 时也能立刻刷新（网页版调试用）。
+  // 同一浏览器写 localStorage 时也能立刻刷新（网页版调试用）。
   window.addEventListener("storage", poll);
 
   // 面板是常驻窗口，改一次前端就得手动关掉重开很烦。这里盯着页面文件的修订号，

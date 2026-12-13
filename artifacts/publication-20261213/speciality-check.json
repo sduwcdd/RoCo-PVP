@@ -1,0 +1,85 @@
+{
+  "mapping": {
+    "id": 402,
+    "name": "同乘",
+    "field": "PetData.speciality_id",
+    "number": 82
+  },
+  "replay": {
+    "pvp": {
+      "packet_count": 5268,
+      "battle_starts": 51,
+      "battle_common": 5959,
+      "messages_402_0x132C": 3,
+      "explicit_id_fields": 30,
+      "id_402": 3,
+      "path:/settle_info/pvp_mode/welfare_team": 3,
+      "recordings_with_402": 3,
+      "battle_common_with_field": 0
+    },
+    "world": {
+      "packet_count": 2188,
+      "battle_starts": 143,
+      "battle_common": 1944,
+      "explicit_id_fields": 218,
+      "messages_402_0x132C": 2,
+      "id_402": 3,
+      "path:/ret_info/goods_change_info/changes/pet_data": 1,
+      "path:/ret_info/goods_reward/rewards/pet_data": 2,
+      "recordings_with_402": 2,
+      "battle_common_with_field": 0
+    }
+  },
+  "historical_capture": {
+    "0X0102": {
+      "selected": 3,
+      "decoded_with_pet_fields": 3,
+      "explicit_id_fields": 36,
+      "id_402": 15,
+      "path:/player_info/pet_info/pet_data": 15,
+      "packets_with_402": 3,
+      "match_original_paths": 3,
+      "message:ZoneLoginRsp": 3
+    },
+    "0X1346": {
+      "selected": 78,
+      "decoded_with_pet_fields": 78,
+      "explicit_id_fields": 3779,
+      "id_402": 485,
+      "path:/pet_info/pet_data": 485,
+      "packets_with_402": 76,
+      "match_original_paths": 76,
+      "message:ZoneGetPetInfoByPageRsp": 76
+    },
+    "0X1896": {
+      "selected": 3,
+      "decoded_with_pet_fields": 3,
+      "explicit_id_fields": 3,
+      "id_402": 3,
+      "path:/pet_data": 3,
+      "packets_with_402": 3,
+      "match_original_paths": 3,
+      "message:ZoneQueryPetBalancedAttrRsp": 3
+    },
+    "0X1316": {
+      "selected": 24,
+      "decoded_with_pet_fields": 24,
+      "battle_common": 204
+    },
+    "0X132C": {
+      "selected": 24,
+      "decoded_with_pet_fields": 22,
+      "explicit_id_fields": 44
+    },
+    "0X01C5": {
+      "selected": 1,
+      "decoded_with_pet_fields": 1,
+      "explicit_id_fields": 30,
+      "id_402": 2,
+      "path:/ret_info/goods_change_info/changes/pet_data": 2,
+      "packets_with_402": 1,
+      "match_original_paths": 1,
+      "message:ZonePetFreeRsp": 1
+    }
+  }
+}

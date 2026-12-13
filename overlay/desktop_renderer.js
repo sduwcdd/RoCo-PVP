@@ -1,6 +1,15 @@
 'use strict'
 const $ = id => document.getElementById(id)
 let polling = false
+const sections = ['home', 'diagnostics', 'updates']
+for (const section of sections) {
+  $(section + '-nav').addEventListener('click', () => {
+    for (const name of sections) {
+      $(name).hidden = name !== section
+      $(name + '-nav').ariaCurrent = name === section ? 'page' : 'false'
+    }
+  })
+}
 function text(id, value, kind) { $(id).textContent = value; if (kind) $(id).className = kind }
 function number(value) { return value == null ? '—' : Number(value).toLocaleString('zh-CN') }
 async function refresh() {
@@ -11,35 +20,58 @@ async function refresh() {
     if (state.error) throw Error(state.error)
     const cap = state.live.capture
     text('server-state', state.server.available ? '已连接' : '未连接', state.server.available ? 'good' : 'bad')
-    text('server-detail', state.server.available ? '本机端口 ' + state.server.port + ' · ' + (state.server.owned ? 'APP管理' : '复用外部服务') : state.server.error || '请点击连接 / 启动')
+    text('server-detail', state.server.available ? '本机端口 ' + state.server.port + ' · ' + (state.server.owned ? '由助手管理' : '复用外部服务') : '点击连接服务，或直接打开悬浮面板。')
+    $('start-service').hidden = state.server.available
+    $('start-service').disabled = state.server.available
+    $('stop-service').hidden = !state.server.owned
     $('stop-service').disabled = !state.server.owned
     text('capture-state', state.relay.pending ? '正在处理抓包请求…' : state.relay.available ? '中继在线' : '中继未连接', state.relay.available ? 'good' : 'waiting')
-    text('capture-detail', state.relay.available ? (state.relay.owned ? '正在使用APP已启动的抓包，无需再次管理员授权；可在此停止' : '已自动复用现有抓包，无需再次管理员授权；外部进程保持运行') : state.relay.result?.error || '首次启动需要管理员权限；已以管理员身份运行时不会重复弹窗')
+    text('capture-detail', state.relay.available ? (state.relay.owned ? '助手正在采集游戏数据。' : '复用外部抓包，无需再次管理员授权。') : state.relay.result?.error || '请选择游戏使用的网卡。首次抓包需要管理员权限。')
+    $('iface').disabled = state.relay.pending || state.relay.available
+    $('capture-start').hidden = state.relay.available && state.relay.owned
+    $('capture-stop').hidden = !state.relay.owned || !state.relay.available
     $('capture-start').disabled = state.relay.pending || state.relay.available
     $('capture-start').textContent = state.relay.available ? (state.relay.owned ? '抓包已启动' : '已复用现有抓包') : '开始抓包'
     $('capture-start').title = state.relay.available ? '现有中继已连接，无需再次启动或管理员授权' : '启动新的采集进程，必要时请求管理员授权'
     $('capture-stop').disabled = state.relay.pending || !state.relay.owned
-    const ready = state.relay.available && (cap.key_hits > 0 || cap.parsed_business_records > 0 || state.live.hasBattle)
-    text('game-state', !state.relay.available ? '等待抓包连接' : state.live.statusStale ? '工作台响应暂缓' : state.live.keyMissing ? '等待会话密钥' : state.live.hasBattle ? state.live.finished ? '上一局已结束' : '对局同步中' : ready ? '密钥就绪 · 等待对局' : '中继在线 · 等待对局数据', ready && !state.live.statusStale ? 'good' : 'waiting')
-    text('game-detail', state.live.hint || (!state.relay.available ? '当前中继离线；下方为最近一次采集统计。' : state.live.hasBattle ? '第 ' + state.live.round + ' 回合 · 已接收 ' + state.live.events + ' 条事件' : '需要新密钥时，先启动抓包，再重新登录游戏。'))
+    const ready = state.server.available && state.relay.available && !state.live.statusStale && !state.live.keyMissing &&
+      (cap.key_hits > 0 || cap.parsed_business_records > 0 || state.live.hasBattle)
+    text('game-state', !state.relay.available ? '等待抓包连接' : state.live.statusStale ? '本地服务响应暂缓' : state.live.keyMissing ? '等待会话密钥' : state.live.hasBattle ? state.live.finished ? '上一局已结束' : '对局同步中' : ready ? '密钥就绪 · 等待对局' : '中继在线 · 等待对局数据', ready && !state.live.statusStale ? 'good' : 'waiting')
+    text('game-detail', !state.relay.available ? '抓包后重新登录游戏。统计显示最近一次采集数据。' :
+      state.live.hint || (state.live.hasBattle ? '第 ' + state.live.round + ' 回合 · 已接收 ' + state.live.events + ' 条事件' : '进入对局后，助手将同步战况。'))
     text('packets', number(cap.target_packets)); text('records', number(cap.parsed_business_records)); text('keys', number(cap.key_hits))
-    text('hud-state', state.hudCount ? 'HUD进程已启动 · Ctrl+Alt+Q可关闭' : '左右双面板 · 生命 / 能量 / 配招 / 伤害范围')
+    text('hud-status', state.hudCount ? '已启动' : '未启动', state.hudCount ? 'good' : 'idle')
+    $('hud-close').hidden = !state.hudCount
     $('hud-close').disabled = !state.hudCount
-    text('overall', ready ? '实战连接已就绪' : state.server.available ? '工作台已就绪' : '服务待启动')
+    text('overall', ready ? (state.live.hasBattle && !state.live.finished ? '对局同步中' : '实战连接已就绪') :
+      !state.server.available ? '等待连接本地服务' : state.live.statusStale ? '正在重试连接' :
+      state.relay.available ? '等待游戏连接' : '准备连接游戏')
+    text('next-step', !state.server.available ? '打开悬浮面板将自动连接本地服务。' :
+      state.live.statusStale ? '暂时无法读取战况，请查看连接诊断。' :
+      ready ? (state.hudCount ? '双方状态和技能伤害将在面板中同步。' : '打开悬浮面板，查看双方状态与技能伤害。') :
+      state.relay.available ? '请重新登录游戏，以同步当前会话。' : '选择游戏网卡，开始抓包后重新登录游戏。')
     text('log', [state.logs.map(row => '[' + row.at + '] ' + row.kind + ' · ' + row.message).join('\n'), state.captureOutput].filter(Boolean).join('\n') || '暂无错误；等待连接事件。')
     if (state.lastError) text('notice', state.lastError, 'bad')
-    else if ($('notice').className === 'bad') text('notice', '', 'good')
+    else if ($('notice').className === 'bad' && !actionError) text('notice', '', 'good')
   } catch (e) { text('notice', e.message, 'bad') } finally { polling = false }
 }
-for (const id of ['start-service','stop-service','capture-start','capture-stop','hud-open','hud-close','workbench','browser','logs']) {
+let actionError = false
+let noticeTimer
+for (const id of ['start-service','stop-service','capture-start','capture-stop','hud-open','hud-close','logs']) {
   $(id).addEventListener('click', async () => {
+    clearTimeout(noticeTimer)
+    actionError = false
     $(id).disabled = true
     text('notice', id.startsWith('capture') ? '正在处理抓包请求；需要管理员权限时会弹出UAC…' : '正在处理…', 'waiting')
     try {
       const result = await window.rocoApp.invoke(id, id === 'capture-start' ? $('iface').value : undefined)
       if (result?.error) throw Error(result.error)
-      text('notice', result.reused ? '已复用现有连接，无需再次管理员授权。' : '操作完成。连接状态会自动更新。', 'good')
-    } catch (e) { text('notice', e.message, 'bad') } finally { $(id).disabled = false; refresh() }
+      text('notice', '', 'good')
+    } catch (e) {
+      actionError = true
+      text('notice', e.message, 'bad')
+      noticeTimer = setTimeout(() => { actionError = false; refresh() }, 8000)
+    } finally { $(id).disabled = false; refresh() }
   })
 }
 refresh(); setInterval(refresh, 2000)
@@ -81,7 +113,7 @@ $('environment-check').addEventListener('click', async () => {
     if (result.error) throw Error(result.error)
     renderEnvironment(result.report)
   } catch (error) { text('environment-status', '检查未完成 · ' + error.message, 'bad') }
-  finally { $('environment-check').disabled = false; $('environment-check').textContent = '检查反抓包' }
+  finally { $('environment-check').disabled = false; $('environment-check').textContent = '检查环境' }
 })
 $('environment-report').addEventListener('click', async () => {
   try {
@@ -98,6 +130,10 @@ async function refreshUpdates () {
     const state = await window.rocoApp.invoke('update-status')
     if (state.error) throw Error(state.error)
     text('app-version', '当前版本 ' + state.version + (state.availableVersion ? ' · 可更新至 ' + state.availableVersion : ''))
+    text('version', 'v' + state.version)
+    $('update-dot').hidden = !state.availableVersion
+    $('update-download').hidden = !state.availableVersion || state.canInstall
+    $('update-install').hidden = !state.canInstall
     text('update-status', state.message, state.stage === 'error' ? 'bad' : state.stage === 'ready' || state.stage === 'current' ? 'good' : 'waiting')
     $('update-check').disabled = state.busy || !state.installed
     $('update-download').disabled = state.busy || !state.installed || state.canInstall

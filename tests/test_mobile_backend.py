@@ -106,6 +106,27 @@ class MobileStreamTests(unittest.TestCase):
         finally:
             mirror.stop()
 
+    def test_last_queued_event_is_published_before_flow_close(self):
+        pending, published = [], []
+        class Flow:
+            def __init__(self, *_):
+                pass
+            def feed(self, direction, data):
+                pending.append(data)
+        def publish():
+            published.extend(pending)
+            pending.clear()
+        mirror = OrderedMirror(Flow, publish, lambda *_: pending.clear())
+        mirror.submit('game', '192.0.2.1', 17000, 's2c', b'entry')
+        mirror.submit('game', '192.0.2.1', 17000, 's2c', b'finish')
+        mirror.close_flow('game')
+        mirror.thread.start()
+        try:
+            mirror.pending.join()
+            self.assertEqual(published, [b'entry', b'finish'])
+        finally:
+            mirror.stop()
+
     def test_real_frame_chunking_and_closed_flow_key_lifetime(self):
         observed = []
         class Flow:
@@ -172,6 +193,7 @@ class MobileStreamTests(unittest.TestCase):
         backend = object.__new__(_Backend)
         resets = []
         backend.battle_flow = "game"
+        backend.scene_flow = None
         backend.feed = SimpleNamespace(tracker=SimpleNamespace(reset=lambda: resets.append(True)),
                                        rows=[{"fixture": True}], _published_snapshot={"fixture": True},
                                        world=WorldPets())
@@ -227,11 +249,34 @@ class MobileStorageTests(unittest.TestCase):
         backend=object.__new__(_Backend)
         backend.scene_flow,backend.battle_flow='scene','battle'
         backend.feed=SimpleNamespace(world=WorldPets(),_published_snapshot={'retained':True})
-        backend.feed.world.scene=700
+        from tests.test_world_pets import enter_scene, actor
+        backend.feed.world.handle(0x0152, enter_scene())
+        backend.feed.world.handle(0x014B, {'other_actors': [actor(cfg=0)]})
+        before = backend.feed.world.snapshot()
+        self.assertTrue(before['pets'])
         _Backend.clear(backend,'scene')
         self.assertEqual(backend.battle_flow,'battle')
         self.assertEqual(backend.feed._published_snapshot,{'retained':True})
-        self.assertIsNone(backend.feed.world.scene)
+        after = backend.feed.world.snapshot()
+        self.assertIsNone(after['sceneId'])
+        self.assertEqual(after['pets'], [])
+        self.assertGreater(after['revision'], before['revision'])
+
+    def test_closing_battle_flow_keeps_another_active_scene(self):
+        from lab.live_battle import LiveBattleFeed
+        from tests.test_world_pets import enter_scene, actor
+        backend = object.__new__(_Backend)
+        backend.scene_flow, backend.battle_flow = 'scene', 'battle'
+        backend.feed = LiveBattleFeed()
+        backend.feed.rows = []
+        backend.server_module = SimpleNamespace(HUD_LOCK=threading.Lock(), HUD_SNAPSHOT={'payload': {}})
+        backend.feed.world.handle(0x0152, enter_scene())
+        backend.feed.world.handle(0x014B, {'other_actors': [actor(cfg=0)]})
+        before = backend.feed.world.snapshot()
+        backend.clear('battle')
+        self.assertEqual(backend.scene_flow, 'scene')
+        self.assertEqual(backend.feed.world.snapshot(), before)
+        self.assertIsNone(backend.server_module.HUD_SNAPSHOT['payload'])
 
     def test_world_updates_in_light_mode_without_initializing_battle_programs(self):
         from lab import live_battle

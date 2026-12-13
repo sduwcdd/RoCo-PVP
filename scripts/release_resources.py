@@ -17,9 +17,7 @@ from lab.source_paths import evidence_path
 
 EXTERNAL = frozenset({"buff.json", "level_skill.json", "petbase.json",
                       "pokedex_pvp_usage.json", "roco_buff_calc_map.json", "skill.json"})
-WEB = ("lab.html", "battle_workspace.html", "hud.html", "hud_duel.html",
-       "battle.js", "simulation.js", "simulation.css", "battle_mechanics.js",
-       "weather_view.js", "hud_bridge.js", "live_view.js")
+WEB = ("hud.html", "hud_duel.html", "hud_bridge.js")
 STATIC_SUFFIXES = frozenset({".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg",
                              ".ico", ".woff", ".woff2", ".html", ".css", ".js", ".json"})
 EXECUTABLE_SUFFIXES = frozenset({".py", ".pyc", ".pyo", ".pyd", ".exe", ".dll",

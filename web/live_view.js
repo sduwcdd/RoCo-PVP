@@ -46,7 +46,7 @@
     if (!wrap) return;
     wrap.replaceChildren();
     if (!rows.length) {
-      wrap.append(el("p", "还没有抓到事件。先启动中继，再进入游戏对战。", "section-note"));
+      if (byId("live-state")?.classList.contains("ok")) wrap.append(el("p", "等待游戏发送战斗事件。", "section-note"));
       return;
     }
     for (const event of rows.slice(-MAX_ROWS).reverse()) {
@@ -79,8 +79,7 @@
       if (!payload.relay_available) {
         setState("未连接", false);
         const hint = byId("live-hint");
-        if (hint) hint.textContent = "抓包中继未运行（" + (payload.error || "127.0.0.1:8765 无响应") +
-          "）。在【管理员 PowerShell】的项目根目录执行 scripts\\start_rkpp_live.ps1（或点右侧复制完整命令）。";
+        if (hint) hint.textContent = "请在助手的对战总览中开始抓包，再重新登录游戏。";
         render();
         return;
       }

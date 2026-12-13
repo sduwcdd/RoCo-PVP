@@ -1,0 +1,14 @@
+{
+  "packages": [
+    {
+      "path": "dist/RocoPVP-20261213-hud-installer/RocoPVP-Setup-1.1.22.exe",
+      "sha256": "d3a7df63462f89014cc750bdc02dedb47441f2c49c605b56ae657f78660d4e8c",
+      "size": 280078920
+    },
+    {
+      "path": "mobile/build/roco-mobile-android-internal-0.18.0.apk",
+      "sha256": "75eaf95b302452e972f17ab242754b6d2bd4afedb3689a3f32735a6ecb4bdc3f",
+      "size": 191510570
+    }
+  ]
+}

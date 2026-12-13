@@ -219,7 +219,7 @@ test('desktop renderer shows offline, key-missing, and connected states and invo
   const get = id => { if (!nodes.has(id)) nodes.set(id, { textContent: '', value: 'WLAN', addEventListener(event, fn) { this.click = fn } }); return nodes.get(id) }
   let state = { server: { available: true, owned: false, port: 8766 }, relay: { available: false, owned: false },
     live: { capture: {}, hasBattle: false, events: 0 }, hudCount: 0, logs: [] }
-  const context = { document: { getElementById: get }, setInterval() {}, window: { rocoApp: { async invoke(action, value) { calls.push([action, value]); return action === 'status' ? state : { ok: true } } } } }
+  const context = { document: { getElementById: get }, setInterval() {}, setTimeout, clearTimeout, window: { rocoApp: { async invoke(action, value) { calls.push([action, value]); return action === 'status' ? state : { ok: true } } } } }
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../overlay/desktop_renderer.js'), 'utf8'), context)
   await new Promise(resolve => setImmediate(resolve))
   assert.equal(get('capture-state').textContent, '中继未连接')
@@ -235,11 +235,24 @@ test('desktop renderer shows offline, key-missing, and connected states and invo
   state.live.capture.key_hits = 1; state.live.keyMissing = false; state.live.hasBattle = true; state.live.round = 3
   await context.refresh()
   assert.equal(get('game-state').textContent, '对局同步中')
-  state.live.statusStale=true; state.live.hint='工作台状态请求暂缓，正在重试；不是游戏重新建连。'
-  await context.refresh();assert.equal(get('game-state').textContent,'工作台响应暂缓');assert.equal(get('keys').textContent,'1')
+  state.live.statusStale=true; state.live.hint='本地服务状态请求暂缓，正在重试；不是游戏重新建连。'
+  await context.refresh();assert.equal(get('game-state').textContent,'本地服务响应暂缓');assert.equal(get('keys').textContent,'1')
   state.live.statusStale=false;state.live.hint=''
-  await get('workbench').click()
-  assert.ok(calls.some(row => row[0] === 'workbench'))
+  await context.refresh()
+  assert.notEqual(get('overall').textContent, '实战连接已就绪')
+  get('diagnostics-nav').click()
+  assert.equal(get('diagnostics').hidden, false)
+  assert.equal(get('home').hidden, true)
+  get('home-nav').click()
+  assert.equal(get('overall').textContent,'对局同步中')
+  for(const id of ['workbench','dex','browser']) assert.equal(nodes.has(id),false)
+  await get('hud-open').click()
+  assert.ok(calls.some(row => row[0] === 'hud-open'))
+  state.hudCount=1
+  await context.refresh()
+  assert.equal(get('hud-close').hidden,false)
+  await get('hud-close').click()
+  assert.ok(calls.some(row => row[0] === 'hud-close'))
   state.lastError = '服务源码已更新，请先停止APP自己的服务再重新连接'
   await context.refresh(); assert.equal(get('notice').className, 'bad')
   state.lastError = ''

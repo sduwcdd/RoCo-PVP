@@ -13,7 +13,7 @@ module.exports = {
   asar: true, npmRebuild: false,
   files: ['package.json', 'desktop.js', 'desktop_services.js', 'desktop_preload.js', 'desktop_renderer.js',
     'desktop_updater.js', 'update_config.json', 'desktop.css', 'main.js', 'preload.js',
-    'offline.html', 'dimo.ico', 'desktop.html', 'dimo.png'],
+    'offline.html', 'dimo.ico', 'desktop.html', 'dimo.png', 'lakeside.png'],
   extraResources: [
     { from: process.env.ROCO_BACKEND_DIR, to: 'backend', filter: ['**/*'] },
     { from: process.env.ROCO_RELEASE_META_DIR, to: '.', filter: ['release.json', 'licenses/**/*'] }

@@ -49,7 +49,7 @@
   window.setInterval(sync, 250);
 
   // 桌面悬浮 HUD（Electron 窗口）与本浏览器不共享 localStorage，
-  // 工作台会把同一份快照 POST 到 /api/hud/publish，这里轮询取回再转写。
+  // 轮询本地服务发布的实战快照。
   var lastRemoteAt = 0;
   function pollRemote() {
     try {

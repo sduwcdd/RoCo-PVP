@@ -41,7 +41,7 @@ if (process.argv.includes('--hud-only')) {
         beforeInstall: stopOwnedResources })
       consoleWindow = new BrowserWindow({ width: 1120, height: 790, minWidth: 840, minHeight: 640,
         show: !process.argv.includes('--verify-desktop'),
-        title: '洛克PVP · 连接控制台', icon, backgroundColor: '#f3f0e5',
+        title: '洛克PVP · 连接控制台', icon, backgroundColor: '#f2f6f8',
         webPreferences: { preload: path.join(__dirname, 'desktop_preload.js'), nodeIntegration: false, contextIsolation: true, sandbox: true, devTools: !app.isPackaged } })
       consoleWindow.setMenuBarVisibility(false)
       tray = new Tray(fs.existsSync(path.join(__dirname, 'dimo.ico')) ? path.join(__dirname, 'dimo.ico') : icon)
@@ -88,18 +88,6 @@ if (process.argv.includes('--hud-only')) {
             return { ok: true }
           }
           if (action === 'hud-close') { closeHud(); return { ok: true } }
-          if (action === 'workbench') {
-            await controller.ensureService()
-            const workbench = new BrowserWindow({ width: 1450, height: 950, title: '洛克PVP · 对战工作台', icon,
-              show: !process.argv.includes('--verify-desktop'),
-              webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, devTools: !app.isPackaged } })
-            workbench.setMenuBarVisibility(false)
-            workbench.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
-            workbench.webContents.on('will-navigate', (event, url) => { if (!url.startsWith(controller.base + '/')) event.preventDefault() })
-            await workbench.loadURL(controller.base + '/battle')
-            return { ok: true }
-          }
-          if (action === 'browser') { await controller.ensureService(); await shell.openExternal(controller.base + '/battle'); return { ok: true } }
           if (action === 'logs') { await shell.openPath(controller.logsDir); return { ok: true } }
           if (action === 'update-status') { await updates.ready; return updates.snapshot() }
           if (action === 'update-check') return await updates.check()
@@ -167,21 +155,14 @@ if (process.argv.includes('--hud-only')) {
         const rendererState = await consoleWindow.webContents.executeJavaScript('window.rocoApp.invoke("status")')
         const imageReady = await consoleWindow.webContents.executeJavaScript('document.querySelector("header img").naturalWidth > 0')
         if (!rendererState.server?.available || !imageReady) throw Error('发布控制台或图标未能完成加载')
-        await consoleWindow.webContents.executeJavaScript('window.rocoApp.invoke("workbench")')
-        const workbench = BrowserWindow.getAllWindows().find(w => w !== consoleWindow && w.webContents.getURL().startsWith(controller.base + '/battle'))
-        if (!workbench) throw Error('工作台验证窗口未创建')
-        let ready = false
-        for (let attempt = 0; attempt < 40; attempt++) {
-          const page = await workbench.webContents.executeJavaScript('({version:document.getElementById("version-label")?.textContent,error:document.getElementById("error-banner")?.hidden===false?document.getElementById("error-banner").textContent:""})')
-          if (page.error) throw Error(page.error)
-          if (page.version && page.version.includes('个形态') && page.version.includes('个技能')) { ready = true; break }
-          await new Promise(resolve => setTimeout(resolve, 250))
-        }
-        if (!ready) throw Error('工作台图鉴及规则初始化未完成')
+        const hud = await fetch(controller.base + '/hud-duel?side=my')
+        const hudReady = hud.ok && (await hud.text()).includes('id="panel"') &&
+          await consoleWindow.webContents.executeJavaScript('!!document.getElementById("hud-open")')
+        if (!hudReady) throw Error('悬浮面板加载失败')
         const updateState = await consoleWindow.webContents.executeJavaScript('window.rocoApp.invoke("update-status")')
         const updatePanel = await consoleWindow.webContents.executeJavaScript('({message:document.getElementById("update-status").textContent,tokenInput:!!document.getElementById("update-token")})')
         if (updatePanel.tokenInput || updatePanel.message !== updateState.message) throw Error('公开更新设置未能完成渲染')
-        fs.writeFileSync(path.join(controller.logsDir, 'desktop-verification.json'), JSON.stringify({ title: consoleWindow.getTitle(), server: state.server, rendererIpc: true, icon: imageReady, workbenchReady: ready, publicUpdateSettings: true, timestamp: new Date().toISOString() }, null, 2))
+        fs.writeFileSync(path.join(controller.logsDir, 'desktop-verification.json'), JSON.stringify({ title: consoleWindow.getTitle(), server: state.server, rendererIpc: true, icon: imageReady, hudReady, publicUpdateSettings: true, timestamp: new Date().toISOString() }, null, 2))
         app.quit()
       }
     }).catch(error => { dialog.showErrorBox('洛克PVP启动失败', error.message); app.quit() })
