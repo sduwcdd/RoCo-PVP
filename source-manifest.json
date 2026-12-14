@@ -3,7 +3,7 @@
   "root": ".",
   "snapshot_id": "20261207T231521+0800",
   "file_count": 5711,
-  "bytes": 573000040,
+  "bytes": 573001575,
   "files": [
     {
       "path": ".gitattributes",
@@ -3182,8 +3182,8 @@
     },
     {
       "path": "docs/HANDOFF.md",
-      "bytes": 6689,
-      "sha256": "a194371395d79755bd2618eece4d18d30d10f5a77b77194d33412f3cb796ed8a"
+      "bytes": 8224,
+      "sha256": "727d0abce2f86249e950b78ff68f3c50051e64af519afccaf1e0651074837703"
     },
     {
       "path": "docs/HUD_OVERLAY.md",
@@ -4963,12 +4963,12 @@
     {
       "path": "overlay/package-lock.json",
       "bytes": 150988,
-      "sha256": "c8fd3346355d0c5e8d7fb67909f1a83806ea25d5d534c6198074073464271205"
+      "sha256": "406ebd3d01f2228293e7b76de440e94b7b6bb02530e78a0b2827ad684028c4a9"
     },
     {
       "path": "overlay/package.json",
       "bytes": 431,
-      "sha256": "56c9360848ff08513817e4d91d14fe69ec71a8d7fbf158178afb84fb583a8822"
+      "sha256": "adffe5146bff6c0d56efa8199422b8482d36410403de67a27f45ed7f0679e711"
     },
     {
       "path": "overlay/preload.js",
@@ -4978,7 +4978,7 @@
     {
       "path": "overlay/update_config.json",
       "bytes": 109,
-      "sha256": "ab26ba172e159610c1e80b26fa910145dd3978da046c93a7e0c249bf5adc9051"
+      "sha256": "49bdeb7d3b5a0cae002e3482c93007c6e6925402ed3932fda608d80c815315bb"
     },
     {
       "path": "requirements-release.txt",

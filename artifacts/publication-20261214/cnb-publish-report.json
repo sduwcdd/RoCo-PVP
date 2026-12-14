@@ -1,0 +1,15 @@
+{
+  "repository": "https://cnb.cool/sduwcgg/roco-pvp",
+  "releases": [
+    {
+      "tag": "v1.1.23",
+      "asset": "RocoPVP-Setup-1.1.23.exe",
+      "url": "https://cnb.cool/sduwcgg/roco-pvp/-/releases/download/v1.1.23/RocoPVP-Setup-1.1.23.exe",
+      "sha256": "24f42d5ab6e3e055ce63ffbaaf86111ada49cbf6219cd480cd0e0b6b06b9b34a"
+    }
+  ],
+  "anonymousChecks": [
+    "https://cnb.cool/sduwcgg/roco-pvp/-/git/raw/main/updates/android/latest.json",
+    "https://cnb.cool/sduwcgg/roco-pvp/-/git/raw/main/updates/windows/latest.yml"
+  ]
+}

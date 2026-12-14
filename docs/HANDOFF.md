@@ -20,16 +20,46 @@
 不要在日期目录另建项目副本。
 GitHub源码：<https://github.com/sduwcdd/RoCo-PVP>。
 主分支：`main`。
-本轮应用源码提交：`b32de20`。
-后续接力文档提交不改变应用代码。
+Windows 1.1.23 源码提交为 `38f6080`。
+安卓 0.18.0-internal 源码提交为 `b32de20`。
+安装版读取打包版本号。
+开发版版本字段在发布记录提交中同步。
 CNB用于国内安装包与更新清单。
 CNB地址：<https://cnb.cool/sduwcgg/roco-pvp>。
 CNB不是完整源码镜像。
 
-## 最新完成状态
+## 12月14日 Windows 正式发布
+
+Windows 1.1.23 已发布至 GitHub 和 CNB。
+未在本机安装本次更新。
+构建编号为 `20261214-panel`。
+[国内安装包](https://cnb.cool/sduwcgg/roco-pvp/-/releases/download/v1.1.23/RocoPVP-Setup-1.1.23.exe) · [GitHub 安装包](https://github.com/sduwcdd/RoCo-PVP/releases/download/v1.1.23/RocoPVP-Setup-1.1.23.exe)
+沿用原构建方式，未签名。
+面板调整了标题栏、六维、技能和回合记录。
+默认按 Ctrl+Shift 加 F8、F9、F10。
+依次切换穿透、恢复位置、关闭面板。
+打开面板时逐项注册，冲突时提示并试备用键。
+以控制台列出的实际按键为准。
+
+助手启动的中继由系统分配端口。
+先核对进程、实例与健康响应。
+后台只读取已确认的本机中继。
+中继断开时仍可停止自有采集。
+外部中继须支持新版身份标识。
+旧版无标识的中继不会被自动复用。
+
+86 项前端及 76 项后端定向检查通过。
+实测默认键可注册，占用 F8 组合后切换至 F5 组合。
+其他软件占用 8765 时，助手拒绝误连。
+包内服务接收了独立中继的模拟事件。
+控制台及三个悬浮窗口启动检查通过。
+未验证新包的提权采集或真实对局。
+安卓未重新构建。共享面板需后续实机核验。
+
+## 12月13日已发布版本
 
 Windows版本为`1.1.22`。
-本轮只发布，未安装到本机。
+该次仅发布，未在发布流程中安装。
 安卓版本为`0.18.0-internal`。
 安卓内部版本号为`26`。
 两端共用快照`20261207T231521+0800`。
@@ -72,21 +102,22 @@ Windows 已移除对战工作台。
 
 ## 构建产物与身份
 
-Windows构建身份：`20261213-hud`。
+Windows构建身份：`20261214-panel`。
 安卓构建身份：`mobile-20261213-018-hud`。
 
 |产物|相对项目根目录的路径|
 |---|---|
-|Windows安装包|`dist/RocoPVP-20261213-hud-installer/RocoPVP-Setup-1.1.22.exe`|
+|Windows安装包|`dist/RocoPVP-20261214-panel-installer/RocoPVP-Setup-1.1.23.exe`|
 |安卓APK|`mobile/build/roco-mobile-android-internal-0.18.0.apk`|
-|Windows构建记录|`artifacts/release_builds/20261213-hud/build-report.json`|
-|包内与窗口验证|`artifacts/publication-20261213/`|
+|Windows构建记录|`artifacts/release_builds/20261214-panel/build-report.json`|
+|Windows 发布验证|`artifacts/publication-20261214/`|
+|12月13日两端验证|`artifacts/publication-20261213/`|
 |更新记录|`docs/verification/hud-20261213.md`|
 
 安装包SHA256：
 
 ```text
-Windows: d3a7df63462f89014cc750bdc02dedb47441f2c49c605b56ae657f78660d4e8c
+Windows: 24f42d5ab6e3e055ce63ffbaaf86111ada49cbf6219cd480cd0e0b6b06b9b34a
 Android: 75eaf95b302452e972f17ab242754b6d2bd4afedb3689a3f32735a6ecb4bdc3f
 ```
 
@@ -100,42 +131,43 @@ b6a6896a62a5d84a377b064e745f4d492d551e89272db10b26894aa2289b19f2
 
 ## 发布与续作入口
 
-当前发布任务见`artifacts/publication-20261213/`。
+Windows 发布记录见 `artifacts/publication-20261214/`。
+安卓发布记录见 `artifacts/publication-20261213/`。
 两个平台已发布到GitHub和CNB。
 公开更新清单与下载链接均验证通过。
-最终记录为该目录的`publication-verification.json`。
+最终记录为各目录的`publication-verification.json`。
 下载检查读取了公开附件的开头部分。
-未再次完整下载四个大文件。
+本轮未完整重下两个站点的安装包。
 完整哈希已与两站附件元数据核对。
 旧记录中的`published:false`描述发布前状态。
 应以本次远程核对记录为准。
 
 GitHub下载：
 
-- Windows：<https://github.com/sduwcdd/RoCo-PVP/releases/tag/v1.1.22>。
+- Windows：<https://github.com/sduwcdd/RoCo-PVP/releases/tag/v1.1.23>。
 - 安卓：<https://github.com/sduwcdd/RoCo-PVP/releases/tag/android-v0.18.0-internal>。
 
 CNB国内下载：
 
-- Windows：<https://cnb.cool/sduwcgg/roco-pvp/-/releases/download/v1.1.22/RocoPVP-Setup-1.1.22.exe>。
+- Windows：<https://cnb.cool/sduwcgg/roco-pvp/-/releases/download/v1.1.23/RocoPVP-Setup-1.1.23.exe>。
 - 安卓：<https://cnb.cool/sduwcgg/roco-pvp/-/releases/download/android-v0.18.0-internal/roco-mobile-android-internal-0.18.0.apk>。
 
 两端优先读取CNB公开更新清单。
 GitHub提供备用更新源。
-Windows标签为`v1.1.22`。
+Windows标签为`v1.1.23`。
 安卓标签为`android-v0.18.0-internal`。
 安卓仍按内部测试版发布。
 
 发布脚本已存在，勿重复另写框架。
-从项目根目录运行：
+以下为已执行的命令，勿重复发布。
 
 ```powershell
 $env:PYTHONUTF8='1'
 $env:ANDROID_HOME='F:/Android/Sdk'
 $env:JAVA_HOME='F:/Android/jdk-21'
-.venv-release/Scripts/python.exe scripts/publish_app_update.py --build-id 20261213-hud --notes-file artifacts/publication-20261213/windows-notes.md
+.venv-release/Scripts/python.exe scripts/publish_app_update.py --build-id 20261214-panel --notes-file artifacts/publication-20261214/windows-notes.md
 .venv-release/Scripts/python.exe scripts/publish_mobile_update.py --apk mobile/build/roco-mobile-android-internal-0.18.0.apk --notes-file artifacts/publication-20261213/android-notes.md
-.venv-release/Scripts/python.exe scripts/publish_cnb_updates.py --desktop-build-id 20261213-hud --apk mobile/build/roco-mobile-android-internal-0.18.0.apk
+.venv-release/Scripts/python.exe scripts/publish_cnb_updates.py --desktop-build-id 20261214-panel
 ```
 
 先查远程记录，勿重复上传同一版本。

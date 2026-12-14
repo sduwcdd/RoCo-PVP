@@ -1,0 +1,40 @@
+{
+  "verified_at": "2026-12-14T14:52:31+08:00",
+  "version": "1.1.23",
+  "source_commit": "38f608046b22f286cb638e451377008ec28d49e7",
+  "build_id": "20261214-panel",
+  "platform": "windows",
+  "published": true,
+  "signed": false,
+  "local_sha256": {
+    "RocoPVP-Setup-1.1.23.exe": "24f42d5ab6e3e055ce63ffbaaf86111ada49cbf6219cd480cd0e0b6b06b9b34a",
+    "RocoPVP-Setup-1.1.23.exe.blockmap": "d2a22f845b116d04197753f329484e2fd5775e14bf897b26d47c119849cd0cc4",
+    "latest.yml": "1c2d5e15acea7a930253d3c00712e84b1f55fdabab2fc537f3a2110568b8f658"
+  },
+  "bytes": 280084984,
+  "sites": [
+    {
+      "site": "github",
+      "tag": "v1.1.23",
+      "url": "https://github.com/sduwcdd/RoCo-PVP/releases/download/v1.1.23/RocoPVP-Setup-1.1.23.exe",
+      "feed": "https://github.com/sduwcdd/RoCo-PVP/releases/download/v1.1.23/latest.yml",
+      "public_feed_matches": true,
+      "metadata_matches_local": true,
+      "public_blockmap_matches": true,
+      "public_installer_http": 206,
+      "verified_installer_prefix_bytes": 1024
+    },
+    {
+      "site": "cnb",
+      "tag": "v1.1.23",
+      "url": "https://cnb.cool/sduwcgg/roco-pvp/-/releases/download/v1.1.23/RocoPVP-Setup-1.1.23.exe",
+      "feed": "https://cnb.cool/sduwcgg/roco-pvp/-/git/raw/main/updates/windows/latest.yml",
+      "public_feed_matches": true,
+      "metadata_matches_local": true,
+      "public_blockmap_matches": true,
+      "public_installer_http": 206,
+      "verified_installer_prefix_bytes": 1024
+    }
+  ],
+  "android_unchanged": "0.18.0-internal"
+}
