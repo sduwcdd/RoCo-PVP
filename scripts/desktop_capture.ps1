@@ -55,7 +55,7 @@ try {
     $stamp = Get-Date -Format 'yyyyMMdd-HHmmss-ffff'
     $stdout = Join-Path $logs ('capture-' + $stamp + '.stdout.log')
     $stderr = Join-Path $logs ('capture-' + $stamp + '.stderr.log')
-    $arguments = '"' + $script + '" opencode-server --iface "' + $iface + '" --port 8195 --relay-host 127.0.0.1 --relay-port 8765'
+    $arguments = '"' + $script + '" opencode-server --iface "' + $iface + '" --port 8195 --relay-host 127.0.0.1 --relay-port 0'
     $keyPath = Join-Path $root 'vendor\rkpp\Key\latest.key'
     if (Test-Path -LiteralPath $keyPath) {
         $keyText = Get-Content -LiteralPath $keyPath -Raw -Encoding UTF8
@@ -68,6 +68,7 @@ try {
         }
     }
     $env:PYTHONUTF8 = '1'; $env:PYTHONIOENCODING = 'utf-8'
+    $env:ROCO_RELAY_READY = $stdout + '.relay.json'
     $child = Start-Process -FilePath $python -ArgumentList $arguments -WorkingDirectory (Join-Path $root 'vendor\rkpp') -WindowStyle Hidden -RedirectStandardOutput $stdout -RedirectStandardError $stderr -PassThru
     $started = Get-Process -Id $child.Id
     [IO.File]::WriteAllText($receiptFile, (@{pid=$child.Id;start_ticks=$started.StartTime.ToUniversalTime().Ticks.ToString();script=$script;stdout=$stdout;stderr=$stderr} | ConvertTo-Json), $utf8)

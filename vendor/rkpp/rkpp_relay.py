@@ -10,6 +10,7 @@ Endpoints:
 from __future__ import annotations
 
 import json
+import os
 import queue
 import sys
 import threading
@@ -55,6 +56,8 @@ class OpcodeRelayServer:
         self._event_cursor = 0
         self._requested_port = port
         self._httpd = self._make_server_with_fallback()
+        self.port = self._httpd.server_port
+        self.identity = f"roco-rkpp-v1:{os.getpid()}:{self._capture_integrity_epoch}"
         self._thread = threading.Thread(target=self._httpd.serve_forever, name="rkpp-opcode-relay", daemon=True)
 
     @property
@@ -62,10 +65,15 @@ class OpcodeRelayServer:
         return f"http://{self.host}:{self.port}"
 
     def start(self) -> None:
-        if self.port != self._requested_port:
+        if self._requested_port and self.port != self._requested_port:
             self.logger.log(
                 f"[relay] requested port {self._requested_port} unavailable, fallback port={self.port}"
             )
+        # Port zero lets the OS choose and bind in one step, even with wildcard listeners.
+        ready = os.environ.get("ROCO_RELAY_READY")
+        if ready and not self._requested_port:
+            with open(ready, "w", encoding="utf8") as out:
+                json.dump({"port": self.port, "identity": self.identity}, out)
         self._thread.start()
         self.logger.log(
             f"[relay] listening url={self.url} mode={self.mode} endpoints=/health,/latest,/events"
@@ -104,6 +112,7 @@ class OpcodeRelayServer:
         with self._lock:
             payload = {
                 "status": "ok",
+                "identity": self.identity,
                 "mode": self.mode,
                 "time": now_text(),
                 "events": self._event_count,
@@ -232,6 +241,8 @@ class OpcodeRelayServer:
         }
 
     def _make_server_with_fallback(self) -> ThreadingHTTPServer:
+        if self.port == 0:
+            return self._make_server()
         last_exc: OSError | None = None
         for candidate in range(self.port, self.port + 11):
             self.port = candidate
@@ -260,6 +271,7 @@ class OpcodeRelayServer:
                 self.send_header("Access-Control-Allow-Methods", "GET, OPTIONS")
                 self.send_header("Access-Control-Allow-Headers", "Content-Type")
                 self.send_header("Access-Control-Allow-Private-Network", "true")
+                self.send_header("X-Roco-Relay", relay.identity)
                 super().end_headers()
 
             def log_message(self, fmt: str, *args: Any) -> None:

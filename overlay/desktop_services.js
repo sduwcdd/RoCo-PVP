@@ -15,6 +15,7 @@ function electronEnv(overrides = {}) {
 function waitForHud(child, timeout = 15000) {
   return new Promise((resolve, reject) => {
     const sides = new Set()
+    const decoder = new StringDecoder('utf8')
     let output = ''
     const timer = setTimeout(() => finish(Error('HUD页面未能完成显示，请查看HUD日志')), timeout)
     function finish(error) {
@@ -22,7 +23,11 @@ function waitForHud(child, timeout = 15000) {
       if (error) reject(error); else resolve()
     }
     function onData(chunk) {
-      output = (output + chunk.toString()).slice(-8000)
+      output = (output + (typeof chunk === 'string' ? chunk : decoder.write(chunk))).slice(-8000)
+      const shortcuts = output.match(/^\[duel\] shortcuts (.+)\r?\n/m)
+      if (shortcuts && !child.shortcuts) {
+        try { child.shortcuts = JSON.parse(shortcuts[1]) } catch (_) { return finish(Error('无法读取面板快捷键状态')) }
+      }
       for (const match of output.matchAll(/\[duel\] ready (my|enemy|history)\b/g)) sides.add(match[1])
       if (sides.size === 3) finish()
     }
@@ -46,7 +51,7 @@ function tail(file) {
 }
 function fetchJson(url) {
   return new Promise((resolve, reject) => {
-    const req = http.get(url, { timeout: 2000 }, res => {
+    const req = http.get(url, { timeout: 2000, agent: false }, res => {
       let body = ''
       res.on('data', chunk => { body += chunk; if (body.length > 3000000) req.destroy(Error('Response too large')) })
       res.on('end', () => { try { if (res.statusCode !== 200) throw Error('HTTP ' + res.statusCode); resolve(JSON.parse(body)) } catch (e) { reject(e) } })
@@ -61,6 +66,7 @@ class DesktopServices {
     this.release = readJson(path.join(root, 'resources', 'release.json'))
     this.base = 'http://127.0.0.1:' + this.port
     this.logsDir = this.release ? path.join(process.env.LOCALAPPDATA, 'RocoPVP', 'artifacts', 'app') : path.join(root, 'artifacts', 'app'); fs.mkdirSync(this.logsDir, { recursive: true })
+    this.relayLink = path.join(this.logsDir, 'relay-link.json')
     this.python = this.release ? path.join(root, 'resources', 'backend', 'roco_backend.exe') : path.join(root, '.venv-rkpp', 'Scripts', 'python.exe')
     this.ps = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe')
     this.server = null; this.starting = null; this.stopping = null; this.capturePending = false; this.entries = []; this.lastError = ''
@@ -98,7 +104,7 @@ class DesktopServices {
     }
     const currentHash = this.release ? this.release.source_hash : hash.digest('hex')
     const resourceRoot = this.release ? path.join(this.root, 'resources', 'backend', '_internal') : this.root
-    const matches = status => status.mode === 'research' && status.desktop_support?.source_hash === currentHash &&
+    const matches = status => status.mode === 'research' && status.desktop_support?.managed_relay && status.desktop_support.source_hash === currentHash &&
       typeof status.desktop_support.workspace === 'string' && path.resolve(status.desktop_support.workspace).toLowerCase() === resourceRoot.toLowerCase()
     for (let attempt = 0; attempt < 15; attempt++) {
       let status
@@ -116,7 +122,7 @@ class DesktopServices {
     if (!fs.existsSync(this.python)) throw Error('项目Python环境缺失：' + this.python)
     if (this.server && this.server.exitCode === null) throw Error('服务正在启动，请稍候')
     const child = spawn(this.python, this.release ? ['server', '--port', String(this.port)] : ['-u', '-m', 'lab.server', '--port', String(this.port)], {
-      cwd: this.root, windowsHide: true, env: { ...process.env, PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1' }, stdio: ['ignore', 'pipe', 'pipe'] })
+      cwd: this.root, windowsHide: true, env: { ...process.env, ROCO_RELAY_LINK: this.relayLink, PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1' }, stdio: ['ignore', 'pipe', 'pipe'] })
     this.server = child; this.watch(child, '本地服务')
     child.on('exit', () => { if (this.server === child) this.server = null })
     for (let i = 0; i < 40; i++) {
@@ -189,6 +195,26 @@ class DesktopServices {
     })
   }
   captureOwned() { return Boolean(this.receipt()?.pid) }
+  async probeRelay() {
+    const owner = this.receipt()
+    const ready = owner?.stdout && readJson(owner.stdout + '.relay.json')
+    // Only standalone rkpp uses the legacy address. Never reuse another app's pooled socket.
+    const port = owner ? ready?.port : 8765
+    if (!Number.isInteger(port) || port < 1 || port > 65535) throw Error('等待采集进程提供中继端口')
+    const health = await fetchJson('http://127.0.0.1:' + port + '/health')
+    const identity = health?.identity
+    const match = typeof identity === 'string' && /^roco-rkpp-v1:(\d+):[a-f0-9-]{36}$/.exec(identity)
+    // In a source checkout the venv launcher owns a separate interpreter PID.
+    if (!match || health.status !== 'ok' || (owner && (identity !== ready.identity || (this.release && Number(match[1]) !== owner.pid)))) {
+      throw Error('中继身份不匹配')
+    }
+    if (owner?.pid !== this.receipt()?.pid) throw Error('采集进程已切换')
+    const link = readJson(this.relayLink)
+    if (link?.identity !== identity || link.port !== port) {
+      fs.writeFileSync(this.relayLink, JSON.stringify({ port, identity }))
+    }
+    return { port }
+  }
   capture(mode, iface = 'WLAN') {
     if (this.captureOperation) return Promise.reject(Error('正在等待管理员授权或进程启动，请稍候'))
     const operation = this._capture(mode, iface)
@@ -200,10 +226,11 @@ class DesktopServices {
     if (mode === 'Stop' && !this.captureOwned()) throw Error('没有APP启动的抓包进程；外部进程只显示状态')
     if (mode === 'Start') {
       try {
-        await fetchJson('http://127.0.0.1:8765/health')
+        await this.probeRelay()
         this.lastError = ''
         return { ok: true, reused: true }
       } catch (_) {}
+      if (this.captureOwned()) throw Error('请先停止现有采集，再重新启动')
     }
     if (typeof iface !== 'string' || !iface.trim() || iface.length > 128 || /[\r\n\0]/.test(iface)) throw Error('网卡名称无效')
     const resultFile = path.join(this.logsDir, 'capture-result.json')
@@ -223,7 +250,12 @@ class DesktopServices {
         this.capturePending = false
         const result = readJson(resultFile)
         if (code !== 0 || result?.ok !== true) reject(Error(result?.error || '采集助手未确认成功；请查看抓包控制日志。使用其他管理员账号授权时，请在同一Windows账号下运行APP。'))
-        else resolve({ ok: true })
+        else {
+          if (mode === 'Stop') {
+            try { fs.rmSync(this.relayLink, { force: true }) } catch (error) { reject(error); return }
+          }
+          resolve({ ok: true })
+        }
       })
     })
   }
@@ -231,13 +263,18 @@ class DesktopServices {
     const [service, live, relay] = await Promise.all([
       fetchJson(this.base + '/api/status').catch(e => ({ error: e.message })),
       fetchJson(this.base + '/api/live/battle?state=1').catch(e => ({ error: e.message })),
-      fetchJson('http://127.0.0.1:8765/health').catch(e => ({ error: e.message }))])
+      this.probeRelay().catch(e => ({ error: e.message }))])
     if (live.state) this.lastLiveState = live.state
     const state = live.state || this.lastLiveState || {}
     const receipt = this.receipt()
+    let running = false
+    if (Number.isSafeInteger(receipt?.pid) && receipt.pid > 0) {
+      try { process.kill(receipt.pid, 0); running = true } catch (e) { running = e.code === 'EPERM' }
+    }
     return { server: { available: service.mode === 'research', owned: Boolean(this.server), port: this.port, error: service.error, revision: service.engine_revision },
-      relay: { available: !relay.error, owned: this.captureOwned(), pending: this.capturePending, error: relay.error, result: readJson(path.join(this.logsDir, 'capture-result.json')) },
-      live: { hasBattle: state.has_battle, round: state.round, finished: state.finished, capture: state.capture || {}, keyMissing: state.key_missing,
+      relay: { available: !relay.error, port: relay.port, running, owned: Boolean(receipt?.pid), pending: this.capturePending, error: relay.error, result: readJson(path.join(this.logsDir, 'capture-result.json')) },
+      live: { linked: Boolean(state.relay_ok && state.relay === 'http://127.0.0.1:' + relay.port),
+        hasBattle: state.has_battle, round: state.round, finished: state.finished, capture: state.capture || {}, keyMissing: state.key_missing,
         hint: live.error ? '本地服务状态请求暂缓，正在重试；不是游戏重新建连。' : state.hint || '',
         error: live.error || state.last_error || '', statusStale: Boolean(live.error), events: state.events_seen || 0,
         processingMs: state.processing_ms, backlogPending: state.backlog_pending },

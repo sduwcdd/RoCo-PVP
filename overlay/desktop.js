@@ -59,7 +59,10 @@ if (process.argv.includes('--hud-only')) {
         try {
           if ((quitRequest || stoppingResources) && action !== 'status') throw Error('正在停止APP服务，请稍候')
           if (action !== 'status') controller.lastError = ''
-          if (action === 'status') return await controller.status([...huds].filter(child => child.hudReady).length)
+          if (action === 'status') {
+            const active = [...huds].find(child => child.hudReady)
+            return { ...await controller.status(active ? 1 : 0), shortcuts: active?.shortcuts }
+          }
           if (action === 'start-service') return await controller.ensureService()
           if (action === 'stop-service') { closeHud(); return controller.stopService() }
           if (action === 'capture-start') return await controller.capture('Start', payload)

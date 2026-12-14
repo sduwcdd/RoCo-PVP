@@ -159,8 +159,12 @@ class ReleaseCaptureControlTests(unittest.TestCase):
                     self.assertEqual(runtime._capture_control(['--mode', mode]), 0)
                 kernel.assert_not_called()
                 if mode == 'Start':
-                    self.assertEqual(json.loads(receipt.read_text(encoding='utf8'))['pid'], 4321)
+                    record = json.loads(receipt.read_text(encoding='utf8'))
+                    self.assertEqual(record['pid'], 4321)
                     spawn.assert_called_once()
+                    args = spawn.call_args.args[0]
+                    self.assertEqual(args[args.index('--relay-port') + 1], '0')
+                    self.assertEqual(spawn.call_args.kwargs['env']['ROCO_RELAY_READY'], record['stdout'] + '.relay.json')
                 else:
                     self.assertFalse(receipt.exists())
                     spawn.assert_not_called()

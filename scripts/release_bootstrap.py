@@ -196,7 +196,8 @@ def _capture_control(args):
         stdout, stderr = logs / ('capture-' + str(time.time_ns()) + '.stdout.log'), logs / ('capture-' + str(time.time_ns()) + '.stderr.log')
         with stdout.open('wb') as out, stderr.open('wb') as err:
             child = subprocess.Popen([sys.executable, 'capture', 'opencode-server', '--iface', iface,
-                '--port', '8195', '--relay-host', '127.0.0.1', '--relay-port', '8765', '--out-dir', str(output)],
+                '--port', '8195', '--relay-host', '127.0.0.1', '--relay-port', '0', '--out-dir', str(output)],
+                env={**os.environ, 'ROCO_RELAY_READY': str(stdout) + '.relay.json'},
                 cwd=str(_state()), stdout=out, stderr=err, creationflags=subprocess.CREATE_NO_WINDOW)
         identity = _process_identity(child.pid)
         if identity is None:

@@ -16,6 +16,8 @@ and is marked ``kind: "unknown"`` rather than being dropped or guessed at.
 from __future__ import annotations
 
 import json
+import os
+from pathlib import Path
 import re
 import urllib.error
 import urllib.request
@@ -27,6 +29,32 @@ DEFAULT_BASE = "http://127.0.0.1:8765"
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         return None
+
+
+def relay_target(base: str) -> tuple[str, str]:
+    link = os.environ.get("ROCO_RELAY_LINK")
+    if not link:
+        return base, ""
+    try:
+        data = json.loads(Path(link).read_text(encoding="utf8"))
+    except FileNotFoundError:
+        raise ValueError("等待桌面助手连接中继") from None
+    port = data.get("port") if isinstance(data, dict) else None
+    identity = data.get("identity") if isinstance(data, dict) else None
+    if (type(port) is not int or not 0 < port <= 65535 or not isinstance(identity, str)
+            or not re.fullmatch(r"roco-rkpp-v1:\d+:[a-f0-9-]{36}", identity)):
+        raise ValueError("中继连接记录无效")
+    return f"http://127.0.0.1:{port}", identity
+
+
+def read_relay(base: str, path: str, timeout: float, identity: str):
+    request = urllib.request.Request(base + path, headers={"Accept": "application/json"})
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect())
+    with opener.open(request, timeout=timeout) as response:
+        if identity and response.headers.get("X-Roco-Relay") != identity:
+            raise ValueError("中继身份已改变")
+        return json.loads(response.read().decode("utf-8"))
+
 
 _SIDE = re.compile(r"^(我方|敌方)")
 _SKILL = re.compile(r"技能=([^|(（]+)[(（](\d+)[)）]")
@@ -90,6 +118,7 @@ class LiveBridge:
 
     def __init__(self, base: str = DEFAULT_BASE, timeout: float = 3.0):
         self.base = base.rstrip("/")
+        self.identity = ""
         self.timeout = timeout
         self._last_row: int | None = None
         self._seen: set[int] = set()
@@ -97,11 +126,12 @@ class LiveBridge:
 
     # -- transport -------------------------------------------------------
     def _get(self, path: str) -> Any:
-        request = urllib.request.Request(self.base + path, headers={"Accept": "application/json"})
-        # A local relay must not redirect requests or route them through an environment proxy.
-        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect())
-        with opener.open(request, timeout=self.timeout) as response:
-            return json.loads(response.read().decode("utf-8"))
+        self.base, identity = relay_target(self.base)
+        if self.identity != identity:
+            self._seen.clear()
+            self._last_row = None
+            self.identity = identity
+        return read_relay(self.base, path, self.timeout, identity)
 
     def health(self) -> dict[str, Any] | None:
         try:
@@ -109,6 +139,7 @@ class LiveBridge:
         except (urllib.error.URLError, OSError, ValueError):
             self._last_error = "relay 未运行"
             return None
+        self._last_error = None
         return payload if isinstance(payload, dict) else None
 
     def _events(self, limit: int) -> list[dict[str, Any]]:
@@ -165,6 +196,6 @@ _SHARED: LiveBridge | None = None
 
 def shared(base: str = DEFAULT_BASE) -> LiveBridge:
     global _SHARED
-    if _SHARED is None or _SHARED.base != base.rstrip("/"):
+    if _SHARED is None or (not os.environ.get("ROCO_RELAY_LINK") and _SHARED.base != base.rstrip("/")):
         _SHARED = LiveBridge(base)
     return _SHARED

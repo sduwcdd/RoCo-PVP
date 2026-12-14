@@ -220,9 +220,9 @@ function applyOverlayChrome () {
       strip.innerHTML = '<span>洛克 PVP HUD · 拖动移动</span><span class="spacer"></span>' +
         '<button id="roco-split" title="左我方 / 右敌方 两栏（原版是上下两行）">分栏</button>' +
         '<button id="roco-fold" title="只留拖动条">折叠</button>' +
-        '<button id="roco-through" title="鼠标事件穿透到游戏（Ctrl+Alt+L）">穿透</button>' +
+        '<button id="roco-through" title="鼠标事件穿透到游戏">穿透</button>' +
         '<button id="roco-reload" title="重新加载">刷新</button>' +
-        '<button id="roco-close" title="关闭悬浮窗（Ctrl+Alt+Q）">× 关闭</button>';
+        '<button id="roco-close" title="关闭悬浮窗">× 关闭</button>';
       document.body.appendChild(strip);
       var splitBtn = strip.querySelector('#roco-split');
       if (splitBtn && ${state.split ? 'true' : 'false'}) splitBtn.classList.add('on');
@@ -409,12 +409,10 @@ app.whenReady().then(async function () {
   createWindow()
   createTray()
 
-  globalShortcut.register('Control+Alt+H', function () { toggleVisible() })
-  globalShortcut.register('Control+Alt+L', function () { setClickThrough(!clickThrough) })
-  globalShortcut.register('Control+Alt+F', function () { snapToTopCenter() })
-  globalShortcut.register('Control+Alt+S', function () { toggleSplit() })
-  // 最重要的一个：不管窗口被拖到哪、是否开过穿透，这个键都能彻底关掉悬浮窗。
-  globalShortcut.register('Control+Alt+Q', function () { console.log('[overlay] hotkey quit'); app.quit() })
+  registerPanelKeys({
+    through: () => setClickThrough(!clickThrough), reset: snapToTopCenter, close: () => app.quit(),
+    visible: toggleVisible, split: toggleSplit
+  })
 
   app.on('activate', function () {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
@@ -487,22 +485,26 @@ function duelBounds (side) {
 }
 
 function injectDuelChrome (target, side) {
-  const label = side === 'history' ? '回合记录' : side === 'my' ? '我方' : '敌方'
-  const accent = side === 'history' ? 'rgba(38,80,72,0.9)' : side === 'my' ? 'rgba(46,120,180,0.85)' : 'rgba(178,74,56,0.85)'
+  const label = side === 'history' ? '回合记录' : side === 'my' ? '我方阵容' : '敌方阵容'
+  const accent = side === 'history' ? '#f8d589' : side === 'my' ? '#71e5de' : '#ffac98'
+  const icon = side === 'history' ? 'M3 4h10M3 8h10M3 12h7' :
+    side === 'my' ? 'M8 1.5 14 4v4q0 4-6 6.5Q2 12 2 8V4zM5.5 8 7 9.5 10.5 6' :
+    'M2 2l3 1 8 10M14 2l-3 1-8 10M10 13l3-3M3 10l3 3'
   const css = [
     'html, body { background: transparent !important; }',
-    '#roco-duel-strip { position: fixed; top: 0; left: 0; right: 0; height: 14px;',
-    '  display: flex; align-items: center; gap: 4px; padding: 0 5px;',
-    '  box-sizing: border-box; background: ' + accent + ';',
-    '  border-top-left-radius: 8px; border-top-right-radius: 8px;',
-    '  color: #fff; font: 11px/1 "Microsoft YaHei", sans-serif;',
+    'html body { padding: 26px 3px 3px; }',
+    '#panel { border-radius: 0 0 12px 12px; border-top: 0; }',
+    '#roco-duel-strip { position: fixed; inset: 0 3px auto; height: 26px;',
+    '  display: flex; align-items: center; gap: 6px; padding: 0 3px 0 10px;',
+    '  background: #101f30f7; border: 1px solid #ffffff26; border-bottom-color: #ffffff12;',
+    '  border-radius: 12px 12px 0 0; color: ' + accent + '; font-size: 12px; font-weight: 600;',
     '  -webkit-app-region: no-drag; cursor: move; touch-action: none; z-index: 2147483000; user-select: none; }',
-    '#roco-duel-strip .spacer { flex: 1; }',
-    '#roco-duel-strip button { -webkit-app-region: no-drag; height: 12px; padding: 0 7px;',
-    '  border: none; border-radius: 3px; background: rgba(255,255,255,0.2);',
-    '  color: #fff; font: inherit; font-weight: 700; cursor: pointer; }',
-    '#roco-duel-strip button:hover { background: rgba(255,255,255,0.38); }',
-    '#roco-duel-strip #roco-duel-close { background: rgba(214,69,60,0.95); }'
+    '#roco-duel-strip .grip { position: absolute; left: 50%; transform: translateX(-50%); width: 26px; height: 8px;',
+    '  background: radial-gradient(circle, #a8bacc8a 1px, transparent 1.2px) center / 5px 4px; }',
+    '#roco-duel-strip button { margin-left: auto; display: grid; place-items: center; height: 22px; width: 26px;',
+    '  border: 0; background: none; border-radius: 7px; color: #b9cad8; cursor: pointer; }',
+    '#roco-duel-strip button:hover { background: #b53a48; color: white; }',
+    '#roco-duel-strip svg { width: 15px; height: 15px; stroke: currentColor; stroke-width: 1.6; fill: none; stroke-linecap: round; stroke-linejoin: round; }'
   ].join('\n')
 
   target.webContents.insertCSS(css).catch(() => {})
@@ -511,8 +513,9 @@ function injectDuelChrome (target, side) {
       if (document.getElementById('roco-duel-strip')) return 'exists';
       var strip = document.createElement('div');
       strip.id = 'roco-duel-strip';
-      strip.innerHTML = '<span>${label} · 拖动</span><span class="spacer"></span>' +
-        '<button id="roco-duel-close" title="关闭HUD（Ctrl+Alt+Q）">×</button>';
+      strip.title = '拖动调整位置';
+      strip.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${icon}"/></svg>${label}<span class="grip"></span>' +
+        '<button id="roco-duel-close" title="关闭悬浮面板" aria-label="关闭悬浮面板"><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>';
       document.body.appendChild(strip);
       var pointer = null;
       strip.addEventListener('pointerdown', function (e) {
@@ -594,6 +597,33 @@ function setDuelThrough (enabled) {
   })
 }
 
+function registerPanelKeys (callbacks) {
+  const labels = { through: '切换鼠标穿透', reset: '恢复面板位置', close: '关闭面板', visible: '显示或隐藏面板', split: '切换分栏' }
+  const result = {}
+  const warnings = []
+  const keys = { through: 8, reset: 9, close: 10, visible: 4, split: 3 }
+  for (const [action, callback] of Object.entries(callbacks)) {
+    const key = keys[action]
+    const options = ['Ctrl+Shift+F' + key, 'Ctrl+Shift+F' + (key > 4 ? key - 3 : key - 2), 'Ctrl+Alt+Shift+F' + key]
+    const active = options.find(accelerator => {
+      try { return globalShortcut.register(accelerator, callback) } catch (_) { return false }
+    })
+    result[action] = active || ''
+    if (active !== options[0]) {
+      warnings.push(labels[action] + '的 ' + options[0] + ' 被占用或不可用。' +
+        (active ? '已改用 ' + active + '。' : '备用键也不可用。'))
+    }
+  }
+  result.warning = warnings.join('\n')
+  console.log('[duel] shortcuts ' + JSON.stringify(result))
+  if (warnings.length) {
+    require('electron').dialog.showMessageBox({
+      type: 'warning', title: '洛克对战助手', message: '面板快捷键冲突或不可用',
+      detail: result.warning + '\n关闭并重新打开面板可重新检测。', buttons: ['知道了']
+    })
+  }
+}
+
 async function runDuel () {
   const ok = await serviceReady()
   if (!ok) console.log('[duel] 服务未就绪，先起 python -m lab.server --port ' + PORT)
@@ -616,8 +646,7 @@ async function runDuel () {
   }
   if (!process.argv.includes('--hud-only')) createTray()
 
-  globalShortcut.register('Control+Alt+L', function () { setDuelThrough(!duelThrough) })
-  globalShortcut.register('Control+Alt+F', function () {
+  function resetDuelPositions () {
     duelWins.forEach(function (w, index) {
       if (!w || w.isDestroyed()) return
       const bounds = duelBounds(w.duelSide || (index === 0 ? 'my' : 'enemy'))
@@ -625,8 +654,8 @@ async function runDuel () {
       w.setBounds(bounds)
       fitDuelWindow(w)
     })
-  })
-  globalShortcut.register('Control+Alt+Q', function () { console.log('[overlay] hotkey quit'); app.quit() })
+  }
+  registerPanelKeys({ through: () => setDuelThrough(!duelThrough), reset: resetDuelPositions, close: () => app.quit() })
 
   app.on('activate', function () {
     if (BrowserWindow.getAllWindows().length === 0) {

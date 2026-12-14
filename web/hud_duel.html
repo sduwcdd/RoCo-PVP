@@ -5,18 +5,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>洛克 PVP 对局面板</title>
 <style>
-  /* 一屏左右两条竖面板：?side=my 贴屏幕左侧，?side=enemy 贴右侧。
-     版式参照第三方原版：头像+名字+等级 → 血条 → 六维 → 状态 → 四个技能（竖排）。 */
   :root {
-    --my-a: rgba(21, 73, 91, 0.90);
-    --my-b: rgba(15, 42, 61, 0.92);
-    --enemy-a: rgba(100, 59, 53, 0.89);
-    --enemy-b: rgba(58, 39, 46, 0.92);
-    --line: rgba(255, 255, 255, 0.16);
-    --text: #eef6ff;
-    --muted: #cedce6;
-    --warm: #ffd88a;
+    --my-a: rgba(20, 53, 66, .96);
+    --my-b: rgba(15, 28, 44, .95);
+    --enemy-a: rgba(64, 43, 52, .96);
+    --enemy-b: rgba(24, 28, 45, .95);
+    --line: #d1e3fc24;
+    --text: #f5f9ff;
+    --muted: #bccbdc;
+    --warm: #ffda89;
     --frozen: #8edfff;
+    --accent: #71e5de;
+    font-variant-numeric: tabular-nums;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
@@ -35,15 +35,15 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
-    padding: 6px;
-    border-radius: 10px;
+    padding: 9px;
+    border-radius: 12px;
     border: 1px solid var(--line);
-    background: linear-gradient(160deg, var(--my-a), var(--my-b));
+    background: linear-gradient(170deg, var(--my-a), var(--my-b) 52%);
     box-shadow: 0 3px 12px rgba(0, 0, 0, 0.23);
     backdrop-filter: blur(2px);
   }
   .panel > * { flex-shrink: 0; }
-  .panel[data-side="enemy"] { background: linear-gradient(160deg, var(--enemy-a), var(--enemy-b)); }
+  .panel[data-side="enemy"] { --accent: #ffac98; background: linear-gradient(170deg, var(--enemy-a), var(--enemy-b) 52%); }
   .panel[data-side="my"], .panel[data-side="enemy"] { user-select: none; -webkit-user-select: none; }
   .panel input, .panel textarea { user-select: text; -webkit-user-select: text; }
   .panel img { -webkit-user-drag: none; }
@@ -51,28 +51,29 @@
   .panel[data-side="enemy"]::-webkit-scrollbar { display: none; }
   .panel[data-side="enemy"] .skill-query-list { max-height: none; overflow: visible; }
 
-  .head { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 6px; align-items: center; position: relative; }
+  .head { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 9px; align-items: center; position: relative; }
   .avatar {
-    width: 42px; height: 42px; border-radius: 9px;
+    width: 44px; height: 44px; border-radius: 12px;
     background: rgba(255, 255, 255, 0.1);
     border: 1px solid var(--line);
     object-fit: cover;
   }
+  .head > div { min-width: 0; }
   .name-row { display: flex; align-items: baseline; gap: 4px; min-width: 0; }
-  .name { font-size: 15px; font-weight: 900; letter-spacing: 0.5px; white-space: nowrap;
+  .name { font-size: 16px; font-weight: 700; white-space: nowrap;
           overflow: hidden; text-overflow: ellipsis; }
   .lv { color: var(--muted); font-weight: 700; font-size: 12px; white-space: nowrap; }
   .lv select { font-size: inherit; }
-  .types { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 2px; }
+  .types { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin-top: 2px; }
   .physical-info { display: flex; flex-wrap: wrap; gap: 2px 6px; margin-top: 2px; font-size: 11px; color: var(--muted); }
   .physical-medal { margin-left: 4px; color: var(--warm); font-weight: 700; }
   .type-chip {
-    padding: 1px 5px; border-radius: 999px; font-size: 11px; font-weight: 800;
-    background: rgba(255, 255, 255, 0.14); border: 1px solid var(--line);
+    padding: 0 5px; border-radius: 5px; font-size: 11px; font-weight: 600; color: var(--accent);
+    background: #ffffff12;
   }
 
-  .hp { margin-top: 1px; }
-  .hp-track { position: relative; height: 7px; border-radius: 999px; background: rgba(0, 0, 0, 0.45); overflow: hidden; }
+  .hp { margin: 1px 0 3px; display: flex; flex-direction: column-reverse; gap: 3px; }
+  .hp-track { position: relative; height: 6px; border-radius: 999px; background: #020b1c80; overflow: hidden; }
   .hp-frozen-fill { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #d8fbff, var(--frozen)); border-right: 1px solid #e6fcff; transition: width 120ms linear; }
   .hp-frozen { color: var(--frozen); }
   .hp-track.unknown { background: repeating-linear-gradient(120deg, rgba(160,175,190,.2) 0 5px, rgba(160,175,190,.08) 5px 10px); }
@@ -80,15 +81,15 @@
   .hp-fill.warn { background: linear-gradient(90deg, #fbbf24, #f59e0b); }
   .hp-fill.danger { background: linear-gradient(90deg, #fb7185, #e11d48); }
   .hp-text { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; margin-top: 2px; font-size: 12px; color: var(--muted); }
-  .hp-text b { color: var(--text); font-size: 13px; margin-left: auto; }
+  .hp-text b { color: var(--text); font-size: 14px; margin-left: auto; }
   .hp-text .hp-pct { font-style: normal; font-weight: 900; font-size: 13px; color: var(--warm); }
 
   .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
   .stats.stats-radar { display: block; padding: 0; background: none; }
-  .radar { display: block; width: 100%; height: auto; }
+  .radar { display: block; width: 100%; height: auto; max-height: 152px; }
   .radar-empty { font-size: 12px; color: var(--muted); padding: 6px 0; text-align: center; }
   .radar-note { font-size: 10px; color: var(--muted); text-align: center; margin-top: -2px; }
-  .dmg-note { font-size: 9.5px; line-height: 1.35; color: var(--muted); opacity: 0.85; margin-top: 2px; }
+  .dmg-note { font-size: 11px; line-height: 1.4; color: var(--muted); margin-top: 2px; }
   .stat {
     display: flex; justify-content: space-between; gap: 4px;
     padding: 2px 5px; border-radius: 5px;
@@ -97,7 +98,8 @@
   .stat span:first-child { color: var(--muted); }
   .stat span:last-child { font-weight: 800; }
 
-  .buffs { display: flex; flex-wrap: wrap; gap: 2px; min-height: 16px; }
+  .buffs { display: flex; flex-wrap: wrap; gap: 3px; }
+  .buffs:empty { display: none; }
   .buff {
     padding: 1px 4px; border-radius: 999px; font-size: 11px; font-weight: 800;
     background: rgba(255, 255, 255, 0.12); border: 1px solid var(--line);
@@ -106,15 +108,18 @@
   .buff.down { color: #fecaca; border-color: rgba(248, 113, 113, 0.5); }
   .buff.passive { color: var(--muted); border-color: rgba(255, 255, 255, 0.18); }
 
-  .skills { flex: 0 0 auto; display: flex; flex-direction: column; gap: 3px; }
+  .skills { display: flex; flex-direction: column; gap: 3px; counter-reset: slot; }
   .skill {
     display: grid; grid-template-columns: 30px minmax(0, 1fr) fit-content(calc(100% - 90px)) 18px; gap: 3px; align-items: center;
-    padding: 3px 5px; border-radius: 7px;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    counter-increment: slot;
+    padding: 4px 5px; border-radius: 7px;
+    background: #d3e2ff0e; border: 1px solid transparent;
+  }
+  .skill:not(.empty):hover, .skill:focus-within {
+    background: #d3e2ff1c; border-color: var(--line);
   }
   .skill-icon { width: 30px; height: 30px; border-radius: 7px; object-fit: cover; background: rgba(0, 0, 0, 0.35); }
-  .skill-main { min-width: 0; }
+  .skill-main { min-width: 0; padding-left: 3px; }
   .skill-name { font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .skill-tag { font-size: 10px; font-weight: 700; padding: 0 3px; margin-left: 4px; border-radius: 3px;
                border: 1px solid var(--line); vertical-align: middle; }
@@ -122,11 +127,14 @@
   .skill-tag.observed { color: #9fc4e0; border-color: rgba(159, 196, 224, 0.45); }
   .skill-meta { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .damage-reference { color: var(--text); text-decoration: underline dotted; text-underline-offset: 3px; }
-  .skill-dmg { font-size: 12px; font-weight: 900; color: var(--warm); text-align: right; }
+  .skill-dmg { min-width: 0; overflow-wrap: anywhere; font-size: 13px; font-weight: 700; color: var(--warm); text-align: right; }
   .skill-dmg .damage-reference { white-space: nowrap; }
+  .skill:has(.skill-dmg > div) .skill-meta { white-space: normal; }
   .ohko { margin-left: 4px; font-weight: 900; color: #ff4545; }
-  .skill.empty { border-style: dashed; background: transparent; grid-template-columns: minmax(0, 1fr); }
-  .skill.empty .skill-name { color: var(--muted); font-weight: 700; }
+  .skill.empty { min-height: 35px; grid-template-columns: 30px 1fr; background: #ffffff06; }
+  .skill.empty::before { content: counter(slot); justify-self: center; width: 21px; line-height: 19px;
+    text-align: center; border: 1px dashed #c5daf24a; border-radius: 6px; color: var(--muted); font-size: 11px; }
+  .skill.empty .skill-name { padding-left: 3px; color: var(--muted); font-size: 12px; font-weight: 400; }
 
   /* 萌化：精灵退化到上一阶，名字和种资质都变了，必须让玩家一眼看到为什么。 */
   .tag-cute { font-size: 10px; font-weight: 800; padding: 0 4px; margin-left: 4px; border-radius: 3px;
@@ -140,7 +148,7 @@
                background: rgba(240, 194, 224, 0.12); }
   .buff.more { color: var(--muted); }
 
-  .bench { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 3px; min-height: 24px; }
+  .bench { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 5px; min-height: 24px; border-top: 1px solid var(--line); margin-top: 3px; padding-top: 6px; }
   .bench-pet { min-width: 0; text-align: center; display: flex; flex-direction: column;
     background: transparent; color: inherit; font: inherit; padding: 0; border: 1px solid transparent; border-radius: 5px; }
   .bench-pet[data-bench-pet] { cursor: pointer; }
@@ -152,14 +160,15 @@
   .bench-skill-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .bench-quote { color: var(--warm); text-align: right; overflow-wrap: anywhere; font-size: 12px; }
   .bench-pet img { order: 1; align-self: center; }
-  .bench-pet .hp-track { order: 2; height: 5px; margin-top: 2px; }
-  .bench-energy { order: 4; margin-top: 2px; padding: 1px 2px; border-radius: 4px; background: #243d50; font-size: 10px; }
-  .bench-hp { order: 3; font-size: 10px; color: var(--text); }
+  .bench-pet .hp-track { order: 2; height: 3px; margin: 4px 1px 1px; }
+  .bench-energy { order: 4; font-size: 11px; color: var(--warm); }
+  .bench-hp { order: 3; font-size: 11px; color: var(--text); }
   .active-energy { color: var(--warm); font-size: 12px; text-align: right; }
-  .active-summary { display: flex; align-items: baseline; gap: 6px; }
+  .active-summary { display: flex; align-items: baseline; gap: 6px; border-top: 1px solid var(--line); margin-top: 2px; padding: 5px 1px 1px; }
+  .skill-label { color: var(--muted); font-size: 11px; }
   .active-summary .active-energy { margin-left: auto; white-space: nowrap; }
   .trait-damage { flex: 1; min-width: 0; color: var(--warm); font-size: 12px; line-height: 1.4; }
-  .target-toggle { width: 18px; padding: 2px 0; border: 1px solid var(--line); border-radius: 4px; color: var(--warm); background: transparent; cursor: pointer; font: inherit; }
+  .target-toggle { width: 18px; min-height: 30px; padding: 0; border: 0; border-radius: 4px; color: var(--muted); background: transparent; cursor: pointer; font-size: 18px; }
   .counter-toggle { padding: 3px 5px; border: 1px solid var(--line); border-radius: 4px; color: var(--warm); background: transparent; cursor: pointer; font: inherit; }
   .target-panel { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 3px; }
   .target-panel select { width: 100%; color: var(--text); background: #284252; border: 1px solid var(--line); border-radius: 4px; font: inherit; }
@@ -171,16 +180,18 @@
   .wish-scenarios td, .wish-scenarios th { padding: 1px 2px; text-align: right; }
   .wish-scenarios td:first-child { text-align: left; }
   .wish-scenarios th { color: var(--muted); font-weight: 400; }
-  .bench img { width: 24px; height: 24px; border-radius: 6px; object-fit: cover;
+  .bench img { width: 30px; height: 30px; background: #ffffff0e; border-radius: 8px; object-fit: cover;
                border: 1px solid var(--line); opacity: 0.9; }
   .bench .none { font-size: 11px; color: var(--muted); align-self: center; }
 
   .stale { position: absolute; left: 8px; right: 8px; bottom: 4px; font-size: 11px;
            color: #fbbf24; text-align: center; }
-  .offline { margin: auto; padding: 14px 12px; text-align: center; color: var(--muted); line-height: 1.45; }
-  .offline .hint { display: inline-block; margin-top: 4px; font-size: 12px; opacity: 0.85; }
+  .offline { margin: auto; padding: 11px 4px; text-align: center; font-size: 14px; font-weight: 600; line-height: 1.45; }
+  .offline::before { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 8px 2px 0;
+    background: var(--warm); border-radius: 50%; box-shadow: 0 0 0 4px #ffda8912; }
+  .offline .hint { display: inline-block; margin-top: 5px; color: var(--muted); font-size: 12px; font-weight: 400; }
   .skill-query { border-top: 1px solid var(--line); padding-top: 4px; }
-  .skill-query summary { cursor: pointer; color: var(--warm); }
+  .skill-query summary { cursor: pointer; color: var(--accent); font-size: 12px; padding: 3px 2px; }
   .skill-query input[data-pool-search] { width: 100%; margin: 4px 0; padding: 5px; border: 1px solid var(--line);
     border-radius: 5px; color: var(--text); background: rgba(0,0,0,.2); font: inherit; }
   .skill-query-list { max-height: 240px; overflow-y: auto; }
@@ -189,19 +200,33 @@
   .pool-select { color: var(--text); background: transparent; border: 1px solid var(--line); border-radius: 4px; padding: 3px 6px; font: inherit; cursor: pointer; }
   .pool-select[aria-pressed="true"] { color: var(--warm); border-color: var(--warm); }
   .pool-source { color: var(--muted); font-size: 10px; }
-  .panel[data-side="history"] { flex: 1; background: rgba(16,43,61,.91); gap: 2px; }
-  .history-head { position: sticky; top: 0; background: #193e54; padding: 4px; color: var(--warm); }
-  .history-line { padding: 2px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
-  .history-my { color: #a7d9ff; } .history-enemy { color: #ffbfab; }
-  .history-damage { color: var(--warm); font-weight: 800; }
-  .world-switch { display: flex; gap: 4px; }
-  .world-switch button, .world-select { font: inherit; color: var(--text); background: #243e4d; border: 1px solid var(--line); border-radius: 4px; padding: 3px 5px; }
-  .world-switch button { cursor: pointer; }
+  .panel[data-side="history"] { flex: 1; background: rgba(15,28,44,.95); padding: 0 10px 4px; gap: 0; }
+  .history-head { position: sticky; top: 0; z-index: 1; background: #152638; margin: 0 -10px; padding: 5px 11px;
+    font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--line); }
+  .history-line { padding: 4px 1px; display: grid; grid-template-columns: 64px 1fr; align-items: baseline; line-height: 1.45; overflow-wrap: anywhere; }
+  .history-line + .history-line { border-top: 1px solid #daeaff0d; }
+  .history-line > span:first-child { font-size: 12px; font-weight: 600; }
+  .history-my { color: #71e5de; } .history-enemy { color: #ffac98; }
+  .history-damage { color: var(--warm); }
+  .world-switch { display: flex; gap: 3px; padding: 2px; margin-bottom: 3px; border-radius: 8px; background: #060f204d; }
+  .world-switch button, .world-select { font: inherit; color: var(--text); background: #243e4d; border: 1px solid var(--line); border-radius: 6px; }
+  .world-switch button { flex: 1; border: 0; padding: 3px; background: transparent; color: var(--muted); cursor: pointer; font-size: 12px; }
   button:focus-visible, summary:focus-visible, select:focus-visible { outline: 2px solid var(--warm); outline-offset: 1px; }
   button:hover:enabled { background-color: #ffffff24; }
-  .world-switch button[aria-pressed="true"] { border-color: #9fe6dd; color: #9fe6dd; }
+  .world-switch button[aria-pressed="true"] { background: #ffffff1f; color: var(--text); font-weight: 600; }
   .panel { scrollbar-width: thin; scrollbar-color: #c7d9e060 transparent; }
-  .history-line { line-height: 1.5; }
+  .panel[data-side="history"]:has(.offline) { flex: 0 0 auto; }
+  @media (max-width: 250px) {
+    .panel { padding: 6px; }
+    .head { gap: 6px; }
+    .skill:not(.empty) { grid-template-columns: 25px minmax(0, 1fr) 18px; }
+    .skill-icon { width: 25px; height: 25px; }
+    .skill-dmg { grid-row: 2; grid-column: 1 / 3; text-align: left; }
+    .target-toggle { grid-column: 3; grid-row: 1 / 3; }
+    .skill-meta, .skill-name { white-space: normal; }
+    .radar text { font-size: 13px; }
+    .radar text tspan[font-size] { font-size: 14px; }
+  }
   .world-select { width: 100%; min-width: 0; }
   .world-card { border-top: 1px solid var(--line); padding: 5px 0; overflow-wrap: anywhere; }
   .world-card p { margin: 3px 0; }
@@ -258,20 +283,10 @@
   //   3) 一切正常只是还没进对局
   function offlineText() {
     if (diag && diag.fetch_error) return '本地服务连接暂缓，正在重试…';
-    if (!diag) return "等待对局数据…<br><span class=\"hint\">（还没连上本地服务）</span>";
-    if (!diag.relay_ok) {
-      return "中继没在运行<br><span class=\"hint\">请在 APP 中点击“启动抓包”</span>";
-    }
-    var cap = diag.capture || {};
-    if (diag.key_missing) {
-      return "抓到了 " + (cap.target_packets || 0) + " 个包，但没拿到本次会话密钥<br>" +
-        '<span class="hint">（key_hits=0，业务帧一条都解不开）<br>' +
-        "0x1002 密钥只在客户端建连时发一次。<br>" +
-        "请在游戏里退回登录界面重新进入，<br>或重启游戏客户端；密钥到手后会自动开始解码。</span>";
-    }
-    return "等待对局数据…<br><span class=\"hint\">已抓到 " + (cap.target_packets || 0) +
-      " 个包 / 解出 " + (cap.parsed_business_records || 0) + " 条业务记录<br>" +
-      "进对局后这里会自动填上</span>";
+    if (!diag) return '正在连接本地服务…';
+    if (!diag.relay_ok) return '等待抓包连接<br><span class="hint">请在助手中查看抓包状态</span>';
+    if (diag.key_missing) return '等待游戏重新登录<br><span class="hint">请退回登录界面，再进入游戏</span>';
+    return '等待对局开始<br><span class="hint">进入对局后自动同步</span>';
   }
 
   function esc(value) {
@@ -467,9 +482,9 @@
       dots += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="2.6" fill="' + dotColor + '"/>';
 
       var lp = pt(ax.angle, 1.30);
-      var anchor = Math.abs(lp[0] - cx) < 6 ? "middle" : (lp[0] > cx ? "start" : "end");
-      // 给侧边的数值区间和性格箭头留出空间。
-      var labelX = cx + (lp[0] - cx) * 0.75;
+      // Side labels occupy their own column so inferred ranges stay inside the chart.
+      var center = Math.abs(lp[0] - cx) < 6;
+      var labelX = center ? cx : (lp[0] > cx ? 204 : 32);
       var arrow = "";
       if (ax.key === upKey) arrow = '<tspan fill="#7ee787">↑</tspan>';
       else if (ax.key === downKey) arrow = '<tspan fill="#ff7b72">↓</tspan>';
@@ -487,16 +502,18 @@
       if (dim === 'spd' && info.used_speed_observations) {
         talentTitle += '；已结合' + info.used_speed_observations + '次同先手度出手顺序，保留同速候选';
       }
-      labels += '<text x="' + labelX.toFixed(1) + '" y="' + (lp[1] + 3).toFixed(1) +
-                '" text-anchor="' + anchor + '" font-size="10.5" fill="' + (hasTalent ? '#ffd75e' : '#c8d3e6') + '">' +
-                '<title>' + esc(talentTitle) + '</title>' + esc(ax.label) + arrow + " " + esc(shown) + "</text>";
+      labels += '<text x="' + labelX.toFixed(1) + '" y="' + (lp[1] + (center ? 3 : -3)).toFixed(1) +
+                '" text-anchor="middle" font-size="10.5" fill="' + (hasTalent ? '#ffd75e' : '#c8d3e6') + '">' +
+                '<title>' + esc(talentTitle) + '</title>' + esc(ax.label) + arrow +
+                '<tspan font-weight="600" font-size="12"' + (center ? ' dx="4"' : ' x="' + labelX + '" dy="15"') +
+                '>' + esc(shown) + '</tspan></text>';
     });
 
     var hasRanges = Object.keys(ranges).length > 0;
     var estNote = hasRanges
       ? '<div class="radar-note">橙色点与虚线为估计范围</div>' : "";
     var natureNote = entry.naturedStatsRange ? '<div class="radar-note">星级或性格方向未确认，保留相容面板范围</div>' : (upKey || downKey)
-      ? '<div class="radar-note">数值含性格加成，不含战斗内 buff</div>' : "";
+      ? '<div class="radar-note">已计入性格，未计入战斗效果</div>' : "";
 
     return '<svg class="radar" viewBox="0 0 236 148" preserveAspectRatio="xMidYMid meet">' +
              grid +
@@ -926,7 +943,7 @@
     var data = supplied || skillPoolCache[form];
     var query = skillPoolQueries[form] || '';
     return '<details class="skill-query" data-skill-query="' + esc(form) + '" data-inference-key="skill-pool">' +
-      '<summary>技能查询 · 图鉴可携带</summary><div class="dmg-note">可学习范围，非对方已携带技能；请留意学习条件。左键选择技能，假设携带并试算对我方在场精灵的伤害。</div>' +
+      '<summary>技能查询 · 可学习范围</summary><div class="dmg-note">可学习范围，非对方已携带技能；请留意学习条件。左键选择技能，假设携带并试算对我方在场精灵的伤害。</div>' +
       (battleMode === 'pvp' ? '<label class="pool-source"><input type="checkbox" data-pool-ranked' + (poolRankedOnly ? ' checked' : '') + '>仅看排位可携带</label>' : '') +
       '<input data-pool-search="' + esc(form) + '" aria-label="搜索可学习技能" placeholder="搜索名称、系别或效果" value="' + esc(query) + '">' +
       poolPreviewRows(entry) + '<div class="skill-query-list">' + poolResults(data, query) + '</div></details>';
@@ -1040,8 +1057,8 @@
     }).join('');
   }
 
-  function worldToolbar() {
-    return side === 'enemy' && worldData && !fixedView ? '<div class="world-switch"><button type="button" data-world-mode="battle">对战</button><button type="button" data-world-mode="world">大世界</button></div>' : '';
+  function worldToolbar(showWorld) {
+    return side === 'enemy' && worldData && !fixedView ? '<div class="world-switch"><button type="button" data-world-mode="battle" aria-pressed="' + !showWorld + '">对战</button><button type="button" data-world-mode="world" aria-pressed="' + !!showWorld + '">大世界</button></div>' : '';
   }
 
   function worldCard(pet) {
@@ -1086,7 +1103,7 @@
       else if (diag && diag.key_missing) notice = '未收到登录信息。请完全退出游戏后再打开。';
       else if (!worldData.positionKnown) notice = '等待角色位置。请进入大世界或切换场景。';
     }
-    panel.innerHTML = worldToolbar() + '<div class="bench-preview-head"><b>附近' + esc(worldData.radiusMeters || 50) + '米 · ' + pets.length + '只</b>' +
+    panel.innerHTML = worldToolbar(true) + '<div class="bench-preview-head"><b>附近' + esc(worldData.radiusMeters || 50) + '米 · ' + pets.length + '只</b>' +
       '<button type="button" class="pool-select" data-world-refresh' + (worldRefreshing ? ' disabled' : '') + '>' + (worldRefreshing ? '刷新中…' : '手动刷新') + '</button></div>' +
       (nearby.length && diag && (!diag.relay_ok || diag.fetch_error) ? '<div class="dmg-note">已断开连接，当前显示上次同步的场景。</div>' : '') +
       (nearby.length || worldFilter ? '<select class="world-select" data-world-filter aria-label="筛选精灵">' + filters + '</select>' : '') +
@@ -1279,11 +1296,10 @@
       (worldStarError ? '<div class="dmg-note" role="status">' + esc(worldStarError) + '</div>' : '') +
       '<div class="stats stats-radar">' + radarChart(entry) + "</div>" +
       '<div class="buffs">' + buffChips(entry) + "</div>" +
-      '<div class="active-summary">' + traitDamageRow(entry) +
+      '<div class="active-summary"><span class="skill-label">当前状态伤害估计</span>' + traitDamageRow(entry) +
       '<div class="active-energy">能量 <b>' + esc(entry.energy == null ? '?' : entry.energy) + ' / ' + esc(entry.maxEnergy == null ? '?' : entry.maxEnergy) + '</b></div></div>' +
       '<div class="skills">' + skillRows(entry) + "</div>" +
       extraDamageRows(entry) +
-      '<div class="dmg-note">当前状态伤害估计</div>' +
       benchRow(team, index) + benchPreviewRows() + (side === 'enemy' ? skillPoolRows(entry) : '');
     panel.dataset.inferenceView = viewKey;
     var starSelect = panel.querySelectorAll('[data-world-stars]')[0];

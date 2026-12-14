@@ -1,6 +1,7 @@
 'use strict'
 const $ = id => document.getElementById(id)
 let polling = false
+const defaultKeys = { through: 'Ctrl+Shift+F8', reset: 'Ctrl+Shift+F9', close: 'Ctrl+Shift+F10' }
 const sections = ['home', 'diagnostics', 'updates']
 for (const section of sections) {
   $(section + '-nav').addEventListener('click', () => {
@@ -25,30 +26,47 @@ async function refresh() {
     $('start-service').disabled = state.server.available
     $('stop-service').hidden = !state.server.owned
     $('stop-service').disabled = !state.server.owned
-    text('capture-state', state.relay.pending ? '正在处理抓包请求…' : state.relay.available ? '中继在线' : '中继未连接', state.relay.available ? 'good' : 'waiting')
-    text('capture-detail', state.relay.available ? (state.relay.owned ? '助手正在采集游戏数据。' : '复用外部抓包，无需再次管理员授权。') : state.relay.result?.error || '请选择游戏使用的网卡。首次抓包需要管理员权限。')
-    $('iface').disabled = state.relay.pending || state.relay.available
-    $('capture-start').hidden = state.relay.available && state.relay.owned
-    $('capture-stop').hidden = !state.relay.owned || !state.relay.available
-    $('capture-start').disabled = state.relay.pending || state.relay.available
-    $('capture-start').textContent = state.relay.available ? (state.relay.owned ? '抓包已启动' : '已复用现有抓包') : '开始抓包'
-    $('capture-start').title = state.relay.available ? '现有中继已连接，无需再次启动或管理员授权' : '启动新的采集进程，必要时请求管理员授权'
-    $('capture-stop').disabled = state.relay.pending || !state.relay.owned
-    const ready = state.server.available && state.relay.available && !state.live.statusStale && !state.live.keyMissing &&
+    const relay = state.relay
+    const disconnected = relay.owned && !relay.available
+    text('capture-state', relay.pending ? '正在处理抓包请求…' : relay.available ? '中继在线' :
+      disconnected ? (relay.running ? '进程运行中 · 中继未就绪' : '采集进程已退出') : '中继未连接', relay.available ? 'good' : 'waiting')
+    text('capture-detail', relay.available ? (relay.owned ? '采集进程运行中' : '复用外部抓包，无需再次管理员授权') + (relay.port ? ' · 端口 ' + relay.port : '') :
+      disconnected ? (relay.running ? '正在重试连接。长时间无响应时，可停止抓包后重试。' : '请停止抓包以清理旧记录，再重新启动。') :
+      relay.result?.error || '请选择游戏使用的网卡。首次抓包需要管理员权限。')
+    $('iface').disabled = relay.pending || relay.available || relay.owned
+    $('capture-start').hidden = Boolean(relay.owned)
+    $('capture-stop').hidden = !relay.owned
+    $('capture-start').disabled = relay.pending || relay.available || relay.owned
+    $('capture-start').textContent = relay.available ? (relay.owned ? '抓包已启动' : '已复用现有抓包') : '开始抓包'
+    $('capture-start').title = relay.available ? '现有中继已连接，无需再次启动或管理员授权' : '启动新的采集进程，必要时请求管理员授权'
+    $('capture-stop').disabled = relay.pending || !relay.owned
+    const syncing = relay.available && state.live.linked === false
+    const ready = state.server.available && relay.available && !syncing && !state.live.statusStale && !state.live.keyMissing &&
       (cap.key_hits > 0 || cap.parsed_business_records > 0 || state.live.hasBattle)
-    text('game-state', !state.relay.available ? '等待抓包连接' : state.live.statusStale ? '本地服务响应暂缓' : state.live.keyMissing ? '等待会话密钥' : state.live.hasBattle ? state.live.finished ? '上一局已结束' : '对局同步中' : ready ? '密钥就绪 · 等待对局' : '中继在线 · 等待对局数据', ready && !state.live.statusStale ? 'good' : 'waiting')
-    text('game-detail', !state.relay.available ? '抓包后重新登录游戏。统计显示最近一次采集数据。' :
+    text('game-state', !state.relay.available ? '等待抓包连接' : state.live.statusStale ? '本地服务响应暂缓' : syncing ? '等待本地服务同步' : state.live.keyMissing ? '等待会话密钥' : state.live.hasBattle ? state.live.finished ? '上一局已结束' : '对局同步中' : ready ? '密钥就绪 · 等待对局' : '中继在线 · 等待对局数据', ready && !state.live.statusStale ? 'good' : 'waiting')
+    text('game-detail', disconnected ? '中继就绪后再登录游戏。' :
+      !state.relay.available ? '抓包后重新登录游戏。统计显示最近一次采集数据。' :
+      syncing ? '中继已连接，等待本地服务读取数据。' :
       state.live.hint || (state.live.hasBattle ? '第 ' + state.live.round + ' 回合 · 已接收 ' + state.live.events + ' 条事件' : '进入对局后，助手将同步战况。'))
     text('packets', number(cap.target_packets)); text('records', number(cap.parsed_business_records)); text('keys', number(cap.key_hits))
-    text('hud-status', state.hudCount ? '已启动' : '未启动', state.hudCount ? 'good' : 'idle')
+    const shortcuts = state.shortcuts
+    const warning = shortcuts?.warning || ''
+    text('hud-status', warning ? '快捷键冲突' : state.hudCount ? '已启动' : '未启动', warning ? 'waiting' : state.hudCount ? 'good' : 'idle')
+    for (const action of Object.keys(defaultKeys)) {
+      text('key-' + action, shortcuts ? (shortcuts[action] || '不可用') : defaultKeys[action])
+    }
+    text('shortcut-warning', warning)
+    $('shortcut-warning').hidden = !warning
     $('hud-close').hidden = !state.hudCount
     $('hud-close').disabled = !state.hudCount
     text('overall', ready ? (state.live.hasBattle && !state.live.finished ? '对局同步中' : '实战连接已就绪') :
       !state.server.available ? '等待连接本地服务' : state.live.statusStale ? '正在重试连接' :
-      state.relay.available ? '等待游戏连接' : '准备连接游戏')
+      disconnected ? (relay.running ? '正在连接中继' : '采集进程已退出') : relay.available ? '等待游戏连接' : '准备连接游戏')
     text('next-step', !state.server.available ? '打开悬浮面板将自动连接本地服务。' :
       state.live.statusStale ? '暂时无法读取战况，请查看连接诊断。' :
       ready ? (state.hudCount ? '双方状态和技能伤害将在面板中同步。' : '打开悬浮面板，查看双方状态与技能伤害。') :
+      syncing ? '中继已连接，正在等待战况同步。' :
+      disconnected ? (relay.running ? '采集进程已启动，无需重复点击。' : '请先停止抓包，再重新启动。') :
       state.relay.available ? '请重新登录游戏，以同步当前会话。' : '选择游戏网卡，开始抓包后重新登录游戏。')
     text('log', [state.logs.map(row => '[' + row.at + '] ' + row.kind + ' · ' + row.message).join('\n'), state.captureOutput].filter(Boolean).join('\n') || '暂无错误；等待连接事件。')
     if (state.lastError) text('notice', state.lastError, 'bad')

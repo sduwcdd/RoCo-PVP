@@ -2412,6 +2412,7 @@ class LiveBattleFeed:
     def __init__(self, base: str = DEFAULT_RELAY, *, interval: float = 0.3,
                  on_snapshot=None, page: int = 200, archive=None) -> None:
         self.base = base.rstrip("/")
+        self._relay_identity = ""
         self.interval = max(0.3, float(interval))
         self.on_snapshot = on_snapshot
         self.page = max(20, min(int(page), 500))
@@ -2460,6 +2461,9 @@ class LiveBattleFeed:
 
     # -- 抓取 ---------------------------------------------------------
     def _get(self, path: str, timeout: float = 3.0):
+        if self._relay_identity:
+            from lab.live_bridge import read_relay
+            return read_relay(self.base, path, timeout, self._relay_identity)
         with _urlrequest.urlopen(self.base + path, timeout=timeout) as response:
             body = response.read()
         return _json.loads(body.decode("utf-8")) if body else None
@@ -2514,17 +2518,36 @@ class LiveBattleFeed:
         self._more_pending = False
         self.last_poll_at = _time.time()
         try:
+            if _os.environ.get("ROCO_RELAY_LINK"):
+                from lab.live_bridge import relay_target
+                self.base, identity = relay_target(self.base)
+                if identity != self._relay_identity:
+                    # A new capture starts again at event 1. Never merge its battle or world with the old one.
+                    if self._relay_identity:
+                        self.tracker = BattleTracker()
+                        world = type(self.world)()
+                        world.revision = self.world.revision + 1
+                        self.world = world
+                        self.cursor = self.events_seen = self.battle_events = 0
+                        self.unknown_opcodes.clear()
+                        self._world_star_requests = type(self._world_star_requests)()
+                        self._published_snapshot = None
+                        self.snapshot_at = 0.0
+                        self._capture_cache = (0.0, {})
+                        if self.on_snapshot:
+                            self.on_snapshot(None, {})
+                    self._relay_identity = identity
             # A service restart needs the retained entry, not just the last few mid-battle packets.
             limit = 5000 if self.cursor == 0 else self.page
             rows = self._get(f"/latest?limit={limit}&after={self.cursor}")
+            if not isinstance(rows, list):
+                raise ValueError("中继事件格式无效")
             self.relay_ok = True
             self.last_error = ""
         except (_urlerror.URLError, OSError, ValueError) as exc:
             self.relay_ok = False
             self.last_error = f"relay: {exc}"
             return None
-        if not isinstance(rows, list):
-            rows = []
         self._more_pending = len(rows) >= limit
         started = _time.perf_counter()
 

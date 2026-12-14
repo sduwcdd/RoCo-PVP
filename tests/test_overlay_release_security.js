@@ -6,7 +6,8 @@ const fs = require('node:fs')
 const path = require('node:path')
 const { EventEmitter } = require('node:events')
 
-function harness (packaged, env = {}) {
+function harness (packaged, env = {}, register = () => true) {
+  const warnings = [], output = []
   const windows = [], switches = [], writes = [], reads = [], directories = []
   const ipcMain = new EventEmitter()
   let ready, quits = 0
@@ -51,14 +52,14 @@ function harness (packaged, env = {}) {
     whenReady: () => ({ then: callback => { ready = callback } })
   })
   const electron = { app, BrowserWindow: Window, Tray, ipcMain, Menu: { buildFromTemplate: value => value },
-    globalShortcut: { register () {}, unregisterAll () {} },
+    globalShortcut: { register, unregisterAll () {} }, dialog: { showMessageBox: options => warnings.push(options) },
     screen: { getPrimaryDisplay: () => ({ workArea: { x: 0, y: 0, width: 1920, height: 1080 } }),
       getDisplayMatching: () => ({ workArea: { x: 0, y: 0, width: 1920, height: 1080 } }),
       getCursorScreenPoint: () => ({ x: 10, y: 20 }) },
     nativeImage: { createFromPath: () => ({ isEmpty: () => true }), createEmpty: () => ({}) }, shell: { openExternal () {} } }
   const filename = path.join(__dirname, '../overlay/main.js')
   const context = vm.createContext({ __dirname: path.dirname(filename), URL, setTimeout, clearTimeout,
-    console: { log () {}, error () {} },
+    console: { log: value => output.push(value), error () {} },
     process: { env: { LOCALAPPDATA: 'C:\\LocalFixture', ...env }, argv: ['--hud-only'], stdin: { setEncoding () {}, on () {} } },
     require (name) {
       if (name === 'electron') return electron
@@ -73,7 +74,7 @@ function harness (packaged, env = {}) {
     }
   })
   vm.runInContext(fs.readFileSync(filename, 'utf8'), context)
-  return { context, windows, switches, writes, reads, directories, ipcMain, ready: () => ready(), quits: () => quits }
+  return { context, windows, switches, writes, reads, directories, ipcMain, warnings, output, ready: () => ready(), quits: () => quits }
 }
 
 test('packaged duel keeps three local panes, sandbox, and disables debug environment entry points', async () => {
@@ -202,4 +203,25 @@ test('preload reports natural panel height after content changes and excludes th
   assert.equal(h.messages.at(-1)[1], 116)
   h.observers[0].callback(); h.frames.shift()(); assert.equal(h.messages.length, 3)
   assert.equal(preload('history').frames.length, 0)
+})
+
+test('HUD checks actual registration, falls back per action and reports every conflict once', async () => {
+  const registered = new Map()
+  const h = harness(true, { ROCO_HUD_MODE: 'duel' }, (key, fn) => {
+    if (key === 'Ctrl+Shift+F8') return false
+    if (key.endsWith('F9') || key === 'Ctrl+Shift+F6') throw Error('reserved')
+    registered.set(key, fn)
+    return true
+  })
+  await h.ready()
+  const row = h.output.find(s => s.startsWith('[duel] shortcuts '))
+  const keys = JSON.parse(row.slice('[duel] shortcuts '.length))
+  assert.equal(keys.through, 'Ctrl+Shift+F5')
+  assert.equal(keys.reset, '')
+  assert.equal(keys.close, 'Ctrl+Shift+F10')
+  assert.equal(h.warnings.length, 1)
+  assert.match(h.warnings[0].detail, /Ctrl\+Shift\+F8.*Ctrl\+Shift\+F5/)
+  assert.match(h.warnings[0].detail, /恢复面板位置.*备用键也不可用/)
+  registered.get(keys.close)()
+  assert.equal(h.quits(), 1)
 })

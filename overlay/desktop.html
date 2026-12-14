@@ -56,10 +56,11 @@
           <section class="sheet hud">
             <h2>面板快捷键 <span id="hud-status"></span></h2>
             <ul class="shortcuts">
-              <li>切换鼠标穿透 <kbd>Ctrl + Alt + L</kbd></li>
-              <li>恢复面板位置 <kbd>Ctrl + Alt + F</kbd></li>
-              <li>关闭面板 <kbd>Ctrl + Alt + Q</kbd></li>
+              <li>切换鼠标穿透 <kbd id="key-through">—</kbd></li>
+              <li>恢复面板位置 <kbd id="key-reset">—</kbd></li>
+              <li>关闭面板 <kbd id="key-close">—</kbd></li>
             </ul>
+            <p id="shortcut-warning" class="waiting" role="status" hidden></p>
           </section>
           <section class="sheet stats">
             <h2>采集统计</h2>

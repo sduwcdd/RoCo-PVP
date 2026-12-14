@@ -198,7 +198,7 @@ test('connecting clears old errors and automatically restarts an owned stale ser
   fs.mkdirSync(path.join(root, 'lab')); fs.writeFileSync(path.join(root, 'lab', 'server.py'), '# fixture')
   const hash = require('node:crypto').createHash('sha256').update('server.py\0').update('# fixture').digest('hex')
   let sourceHash = hash
-  const server = http.createServer((req, res) => { res.end(JSON.stringify({ mode: 'research', desktop_support: { source_hash: sourceHash, workspace: root } })) })
+  const server = http.createServer((req, res) => { res.end(JSON.stringify({ mode: 'research', desktop_support: { managed_relay: true, source_hash: sourceHash, workspace: root } })) })
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
   t.after(() => new Promise(resolve => server.close(resolve)))
   const service = new DesktopServices(root); service.base = 'http://127.0.0.1:' + server.address().port
@@ -224,6 +224,17 @@ test('desktop renderer shows offline, key-missing, and connected states and invo
   await new Promise(resolve => setImmediate(resolve))
   assert.equal(get('capture-state').textContent, '中继未连接')
   assert.equal(get('stop-service').disabled, true)
+  state.relay = { owned: true, running: true, available: false, pending: false }
+  await context.refresh()
+  assert.match(get('capture-state').textContent, /运行中.*未就绪/)
+  assert.equal(get('capture-stop').hidden, false)
+  assert.equal(get('capture-stop').disabled, false)
+  assert.equal(get('capture-start').hidden, true)
+  assert.doesNotMatch(get('next-step').textContent, /开始抓包/)
+  state.relay.running = false
+  await context.refresh()
+  assert.match(get('capture-state').textContent, /已退出/)
+  assert.equal(get('capture-stop').disabled, false)
   state = { ...state, relay: { available: true }, live: { capture: { target_packets: 12, key_hits: 0 }, keyMissing: true, hint: '请重新登录游戏' } }
   await context.refresh()
   assert.equal(get('game-state').textContent, '等待会话密钥')
@@ -235,6 +246,11 @@ test('desktop renderer shows offline, key-missing, and connected states and invo
   state.live.capture.key_hits = 1; state.live.keyMissing = false; state.live.hasBattle = true; state.live.round = 3
   await context.refresh()
   assert.equal(get('game-state').textContent, '对局同步中')
+  state.live.linked = false
+  await context.refresh()
+  assert.equal(get('game-state').textContent, '等待本地服务同步')
+  assert.doesNotMatch(get('overall').textContent, /就绪|对局同步中/)
+  state.live.linked = true
   state.live.statusStale=true; state.live.hint='本地服务状态请求暂缓，正在重试；不是游戏重新建连。'
   await context.refresh();assert.equal(get('game-state').textContent,'本地服务响应暂缓');assert.equal(get('keys').textContent,'1')
   state.live.statusStale=false;state.live.hint=''
@@ -249,7 +265,15 @@ test('desktop renderer shows offline, key-missing, and connected states and invo
   await get('hud-open').click()
   assert.ok(calls.some(row => row[0] === 'hud-open'))
   state.hudCount=1
+  state.shortcuts = { through: 'Ctrl+Shift+F5', reset: 'Ctrl+Shift+F9', close: '', warning: '被占用' }
   await context.refresh()
+  assert.equal(get('key-through').textContent, 'Ctrl+Shift+F5')
+  assert.equal(get('key-close').textContent, '不可用')
+  assert.equal(get('shortcut-warning').hidden, false)
+  assert.equal(get('hud-status').textContent, '快捷键冲突')
+  state.shortcuts = undefined
+  await context.refresh()
+  assert.equal(get('shortcut-warning').hidden, true)
   assert.equal(get('hud-close').hidden,false)
   await get('hud-close').click()
   assert.ok(calls.some(row => row[0] === 'hud-close'))
@@ -345,4 +369,17 @@ test('environment button renders unknown capability, partial query errors and re
   assert.equal(get('environment-check').disabled, false)
   assert.equal(get('environment-report').disabled, true)
   assert.equal(get('environment-result').hidden, true)
+})
+
+test('HUD startup reports actual shortcuts even across split UTF-8 chunks', async () => {
+  const child = new EventEmitter()
+  child.stdout = new EventEmitter()
+  const pending = waitForHud(child)
+  const keys = { through: 'Ctrl+Shift+F5', warning: '发生冲突' }
+  const bytes = Buffer.from('[duel] shortcuts ' + JSON.stringify(keys) + '\n[duel] ready my\n[duel] ready enemy\n[duel] ready history\n')
+  const split = bytes.indexOf('冲') + 1
+  child.stdout.emit('data', bytes.subarray(0, split))
+  child.stdout.emit('data', bytes.subarray(split))
+  await pending
+  assert.deepEqual(child.shortcuts, keys)
 })

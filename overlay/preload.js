@@ -7,7 +7,7 @@ contextBridge.exposeInMainWorld('rocoOverlay', {
   reload: () => ipcRenderer.send('overlay:reload'),
   split: () => ipcRenderer.send('overlay:split'),
   drag: phase => { if (['start', 'move', 'end'].includes(phase)) ipcRenderer.send('overlay:drag', phase) },
-  // 关闭是用户最基本的需求：顶部条的 × 和 Ctrl+Alt+Q 都走这里。
+  // 关闭是用户最基本的需求：顶部条的 × 走这里。
   close: () => ipcRenderer.send('overlay:close')
 })
 

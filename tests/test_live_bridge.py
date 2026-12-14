@@ -2,7 +2,11 @@
 from __future__ import annotations
 
 import json
+import os
+from pathlib import Path
+import tempfile
 import threading
+from unittest.mock import patch
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -22,6 +26,56 @@ SAMPLE = {
     "summary_text": "我方行动 | 技能=火焰箭(7040370) | 能量变化=-2 -> 1 | 伤害=211",
     "content": {"primary_skill": {"skill_id": 7040370}},
 }
+
+
+class ManagedRelayTests(unittest.TestCase):
+    def test_desktop_feed_validates_instance_and_resets_its_cursor(self):
+        from lab.live_battle import LiveBattleFeed
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                self.send_response(200)
+                self.send_header('X-Roco-Relay', self.server.identity)
+                self.end_headers()
+                self.wfile.write(b'[{"_relay_event_id": 1, "opencode": "0x0000"}]' if 'after=0' in self.path else b'[]')
+
+            def log_message(self, *args):
+                pass
+
+        with tempfile.TemporaryDirectory() as folder, ThreadingHTTPServer(('127.0.0.1', 0), Handler) as server:
+            link = Path(folder) / 'relay-link.json'
+            server.identity = 'roco-rkpp-v1:42:2c5cc007-ff84-4718-83d9-92dc67fb17b8'
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                with patch.dict(os.environ, ROCO_RELAY_LINK=str(link)):
+                    feed, bridge = LiveBattleFeed(), LiveBridge()
+                    feed.poll_once()
+                    self.assertFalse(feed.relay_ok)
+                    def announce(port):
+                        link.write_text(json.dumps({'port': port, 'identity': server.identity}), encoding='utf8')
+                    announce(70000)
+                    feed.poll_once()
+                    self.assertFalse(feed.relay_ok)
+                    announce(server.server_port)
+                    feed.poll_once()
+                    self.assertTrue(feed.relay_ok, feed.last_error)
+                    self.assertEqual(feed.cursor, 1)
+                    self.assertTrue(bridge.poll()['relay_available'])
+                    previous = feed.tracker
+                    server.identity = server.identity.replace('42:', '43:')
+                    feed.poll_once()
+                    self.assertFalse(feed.relay_ok)
+                    self.assertFalse(bridge.poll()['relay_available'])
+                    self.assertIs(feed.tracker, previous)
+                    announce(server.server_port)
+                    feed.poll_once()
+                    self.assertTrue(feed.relay_ok)
+                    self.assertIsNot(feed.tracker, previous)
+                    self.assertEqual((feed.cursor, feed.events_seen), (1, 1))
+            finally:
+                server.shutdown()
+                thread.join()
 
 
 class ParseTests(unittest.TestCase):

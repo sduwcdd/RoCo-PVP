@@ -110,8 +110,9 @@ p, label, footer { color: var(--muted); font-size: 13px; overflow-wrap: anywhere
 .item .actions button { font-size: 13px; min-width: 94px }
 input { margin-left: 10px; width: 120px; padding: 4px 9px; background: #f7fafb; color: var(--ink) }
 .shortcuts { display: grid; gap: 9px; margin: 12px 0 0; padding: 0; list-style: none }
-.shortcuts li { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px }
-kbd { padding: 3px 9px; border-radius: 6px; background: #eef5f7; font: 600 12px/1.4 "Segoe UI", sans-serif; color: #254d5c }
+.shortcuts li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px }
+#shortcut-warning { white-space: pre-line; margin: 8px 0 0; font-size: 12px; line-height: 1.5 }
+kbd { white-space: nowrap; padding: 3px 9px; border-radius: 6px; background: #eef5f7; font: 600 12px/1.4 "Segoe UI", sans-serif; color: #254d5c }
 .stats { display: flex; flex-direction: column }
 dl { display: grid; grid-template-columns: repeat(3,1fr); flex: 1; margin-top: 16px; align-items: center }
 dt { color: var(--muted); font-size: 13px }

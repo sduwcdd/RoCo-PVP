@@ -570,6 +570,10 @@ test("both HUD drag strips use a move cursor and captured pointer dragging witho
     const context={console,document:{getElementById:()=>null,createElement:()=>strip,body:{appendChild(){}}},window:{addEventListener(){},rocoOverlay:{drag:p=>calls.push(p)}}};
     vm.runInNewContext(code,context);
     context.injectDuelChrome({webContents:{insertCSS:c=>{css=c;return Promise.resolve()},executeJavaScript:s=>{injected=s;return Promise.resolve()}}},side);
+    const headerHeight=css.match(/#roco-duel-strip \{[^}]*height: (\d+)px/);
+    assert.ok(headerHeight);
+    assert.match(css,new RegExp('html body \\{ padding: '+headerHeight[1]+'px'));
+    assert.doesNotMatch(injected,/Ctrl\+Alt\+Q/);
     assert.match(css,/no-drag; cursor: move;/);
     assert.match(css,/cursor: pointer/);
     vm.runInNewContext(injected,context);

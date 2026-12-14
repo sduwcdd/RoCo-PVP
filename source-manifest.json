@@ -1,9 +1,9 @@
 {
-  "version": "1.1.22",
+  "version": "1.1.23",
   "root": ".",
   "snapshot_id": "20261207T231521+0800",
   "file_count": 5711,
-  "bytes": 572981395,
+  "bytes": 573000040,
   "files": [
     {
       "path": ".gitattributes",
@@ -27,8 +27,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 4184,
-      "sha256": "5c83b435053949f67d39c9cd4f41f62d38b4cf81586393cd19bfd96c1266901c"
+      "bytes": 4532,
+      "sha256": "9ed7235973831c50dcfcb7b515c68474014b017e77440460cd07b9815796bd30"
     },
     {
       "path": "artifacts/action_mechanics_20261025/random_skill_pools.json",
@@ -4257,13 +4257,13 @@
     },
     {
       "path": "lab/live_battle.py",
-      "bytes": 143963,
-      "sha256": "d5ca8a85b0ce8e62a6e8af8e2f81e3da0f698c5af84626ae775070a448ecf2f0"
+      "bytes": 145348,
+      "sha256": "41ba608b2248ecf9b634924001573a7f58df3f3b358511e1abf6082cabc603dd"
     },
     {
       "path": "lab/live_bridge.py",
-      "bytes": 6635,
-      "sha256": "d3b43fc98ce26eec3b6eb7ff2a4f13c6c25d9632bada7b6a97fe0ff8e2e791cc"
+      "bytes": 7826,
+      "sha256": "b1a8bfbe75c9263ca165a1e89f90b5b440a8d7af33d36c29a573b95ff8b8d3fb"
     },
     {
       "path": "lab/live_damage.py",
@@ -4457,8 +4457,8 @@
     },
     {
       "path": "lab/server.py",
-      "bytes": 38996,
-      "sha256": "ebb4f591787c3f2940f0155865d82b491ed0e9971fa189de1694cfe769a36831"
+      "bytes": 39086,
+      "sha256": "cb796750fed1c83ea8ed2291090c217099b6308762114d752faeee1e0f473c93"
     },
     {
       "path": "lab/simulation.py",
@@ -4907,18 +4907,18 @@
     },
     {
       "path": "overlay/desktop.css",
-      "bytes": 6554,
-      "sha256": "b43537dd644b5cec2e83e0d9aef6cf0723838f1a83a6dab949574f4f7d4c314c"
+      "bytes": 6688,
+      "sha256": "fe2052ae5a611b142fb7401246b318706b9de31bcb2875b8d4bdcb5fad0eaa96"
     },
     {
       "path": "overlay/desktop.html",
-      "bytes": 6062,
-      "sha256": "8252f6726c1289b7a98ea9bc8852409667573b054cdceb4216a80559bac1ffdd"
+      "bytes": 6155,
+      "sha256": "360c32df45b8b6aab5c3f0d34aa0c25962e2e89eee9da833689d8ccdc3560401"
     },
     {
       "path": "overlay/desktop.js",
-      "bytes": 10884,
-      "sha256": "6e7e4add5068f20ef02898decbc07d055ea89006295c4800311803d91faa0f83"
+      "bytes": 10983,
+      "sha256": "900d1103d45d8be1de2260281376762265352a1881c88c8ee7944ad579c04a26"
     },
     {
       "path": "overlay/desktop_preload.js",
@@ -4927,13 +4927,13 @@
     },
     {
       "path": "overlay/desktop_renderer.js",
-      "bytes": 10915,
-      "sha256": "432661bc7770a11e865e64e68593160c7698e6b2f45995e5b0178e7c154aa2fe"
+      "bytes": 12197,
+      "sha256": "e3786886915ebc8861da7f581b73a6ec2ac00fdd345d1a53d4c9707c33290b4b"
     },
     {
       "path": "overlay/desktop_services.js",
-      "bytes": 14591,
-      "sha256": "e269db94c02696405f3b9a65a2ec7c38d1d9e2862df3c648493e9aa2be8fb816"
+      "bytes": 16766,
+      "sha256": "cbad104d67e4921ac6c578095a46539b28d7bd82773889acc22b6081c8b8c496"
     },
     {
       "path": "overlay/desktop_updater.js",
@@ -4952,8 +4952,8 @@
     },
     {
       "path": "overlay/main.js",
-      "bytes": 28946,
-      "sha256": "0b2007b20ab43e3ef465ed06c12a3efddbc78f4793b16d6e63085853d38b4f10"
+      "bytes": 30441,
+      "sha256": "b81fc0e71bb4d2156209990ef4c0112684b772211ce16a14b80e9b66a6877ecf"
     },
     {
       "path": "overlay/offline.html",
@@ -4972,8 +4972,8 @@
     },
     {
       "path": "overlay/preload.js",
-      "bytes": 1809,
-      "sha256": "7fc2d23fd1cb4a56945c5b8832163d84a299de673c91526a5ab141cadd8766b7"
+      "bytes": 1791,
+      "sha256": "cfc890b0539334a7b6f797439df5a0229c5e22ea3f2672f2ea7200320a0f2a8f"
     },
     {
       "path": "overlay/update_config.json",
@@ -5102,8 +5102,8 @@
     },
     {
       "path": "scripts/desktop_capture.ps1",
-      "bytes": 5063,
-      "sha256": "262ae874f8c054f2ce9b011344709e1bd41ce9c793d6609e8562d566eebccbaa"
+      "bytes": 5112,
+      "sha256": "c2d9817218a1c38070663ffff9c4ebe8dfbed5cb6614f18a3bb35a21f2546f3c"
     },
     {
       "path": "scripts/electron-builder.cjs",
@@ -5147,8 +5147,8 @@
     },
     {
       "path": "scripts/release_bootstrap.py",
-      "bytes": 14576,
-      "sha256": "78fb1ca15a714ed4f2da041d7e71726394ed19fdc88ceab00d07448614a02286"
+      "bytes": 14659,
+      "sha256": "6d04ec73574e7915733e2f10f768fa36bace988b6c022f9aa0e0ac99bcbabcb0"
     },
     {
       "path": "scripts/release_common.py",
@@ -5357,8 +5357,8 @@
     },
     {
       "path": "tests/test_capture_service.js",
-      "bytes": 3801,
-      "sha256": "3114fd763c0fd804bf947edaddcbed3316988b27b5a99742102b522872c9ab05"
+      "bytes": 5879,
+      "sha256": "6b0d98aa80799851f9dbbba193cb2335e1890c7c0bf012b3d275993a93b384ac"
     },
     {
       "path": "tests/test_carried_skill_history.py",
@@ -5427,8 +5427,8 @@
     },
     {
       "path": "tests/test_desktop_app.js",
-      "bytes": 19943,
-      "sha256": "f284a43f21aa1b61fca5a0ca8cd81cceeefecf5b3463e34c35e0d9203f8caeb0"
+      "bytes": 21833,
+      "sha256": "10a6255129bcc2c5cf8b25bfa7d09d9820865fe12819595072fc23b28da07f52"
     },
     {
       "path": "tests/test_desktop_updater.js",
@@ -5527,8 +5527,8 @@
     },
     {
       "path": "tests/test_hud_duel.js",
-      "bytes": 51327,
-      "sha256": "6c55ac767c9cb0eaf865ff6aed8f46ff8492fe28ffefc4ec14297f71046719f4"
+      "bytes": 51565,
+      "sha256": "ce61fb847f4efad75f6599815e86e80aa03297e01d475eb33ca265ef5640e94e"
     },
     {
       "path": "tests/test_hud_render.js",
@@ -5562,8 +5562,8 @@
     },
     {
       "path": "tests/test_live_bridge.py",
-      "bytes": 4856,
-      "sha256": "a359ad9834d13a2734d466ae1e9aae0d8e2245a9bdda2c332cf02b3bd097d8d1"
+      "bytes": 7375,
+      "sha256": "2c41650ebd5cc46bb49290cf03696a507ac9b7e1c97e688903ae7d81c18e5519"
     },
     {
       "path": "tests/test_live_damage.py",
@@ -5717,8 +5717,8 @@
     },
     {
       "path": "tests/test_overlay_release_security.js",
-      "bytes": 11320,
-      "sha256": "8c8803581dfcad77ff14c28e68524753392a3f1b4576537340c4ac555bbb9dcf"
+      "bytes": 12386,
+      "sha256": "2d02846a2a29b479f268e60330eed2cb5fba472a07ec01ccaeb26da29a20bc69"
     },
     {
       "path": "tests/test_party_fainted_live.py",
@@ -5777,8 +5777,8 @@
     },
     {
       "path": "tests/test_release_capture_control.py",
-      "bytes": 10902,
-      "sha256": "fea3b4768b505d887193ab4d74f2fb2e7b5339599ddfae3560563089a8d2dc99"
+      "bytes": 11191,
+      "sha256": "a337f5caf29077e043034d60beb44ed87d99a8094f898bee02885f442d9e27f7"
     },
     {
       "path": "tests/test_release_resources.py",
@@ -6147,8 +6147,8 @@
     },
     {
       "path": "vendor/rkpp/rkpp_relay.py",
-      "bytes": 14655,
-      "sha256": "8a50e662434866cc4d0de7cd78021e4c312a2c7819b9589588dcb45b2b412db9"
+      "bytes": 15333,
+      "sha256": "9545160d04c59c625215fcfdcccb3615f0f6e1d979dda3b7242fc2d8ada96bcd"
     },
     {
       "path": "vendor/rkpp/rkpp_reporter.py",
@@ -28527,8 +28527,8 @@
     },
     {
       "path": "web/hud_duel.html",
-      "bytes": 93545,
-      "sha256": "fe232353d7759e3d57d7b4e0decb64f26656433b08dcc68b94535872ac030ab7"
+      "bytes": 95026,
+      "sha256": "b39956d78250bb620bf61f72da5dbe87023de8d4d0d83416b11fdcb180e068a7"
     },
     {
       "path": "web/lab.html",
@@ -28568,7 +28568,7 @@
     }
   ],
   "privacy": "No credentials, personal captures, replay DB, teams, signing material, environments or build outputs. Regression fixtures are anonymized.",
-  "release_build_id": "20261213-hud",
+  "release_build_id": "20261214-panel",
   "android_build_id": "mobile-20261213-018-hud",
   "android_version_name": "0.18.0-internal",
   "android_version_code": 26

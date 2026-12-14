@@ -170,7 +170,7 @@ def status(data_root=DATA):
     from lab.simulation import ENGINE_REVISION
     result["engine_revision"] = ENGINE_REVISION
     result["progress_document"] = "docs/PROJECT_STATUS.md"
-    result["desktop_support"] = {"protocol": 1, "workspace": str(ROOT), "source_hash": _DESKTOP_SOURCE_HASH}
+    result["desktop_support"] = {"protocol": 1, "managed_relay": bool(os.environ.get("ROCO_RELAY_LINK")), "workspace": str(ROOT), "source_hash": _DESKTOP_SOURCE_HASH}
     result["calibration_scope"] = "Partial real packet/panel checks exist; no complete battle calibration report accepted by RL gate."
     try:
         catalog, digest, path = load_catalog(data_root)
@@ -680,7 +680,7 @@ def _start_live_battle_feed(relay: str = "") -> None:
 
     def publish(payload, meta) -> None:
         with HUD_LOCK:
-            HUD_SNAPSHOT["at"] = time.time()
+            HUD_SNAPSHOT["at"] = time.time() if payload is not None else 0.0
             HUD_SNAPSHOT["payload"] = hud_payload(payload)
             HUD_SNAPSHOT["source"] = "rkpp-live"
             HUD_SNAPSHOT["battle"] = {
