@@ -21,12 +21,42 @@
 GitHub源码：<https://github.com/sduwcdd/RoCo-PVP>。
 主分支：`main`。
 Windows 1.1.23 源码提交为 `38f6080`。
-安卓 0.18.0-internal 源码提交为 `b32de20`。
+安卓 0.18.1-internal 源码提交为 `732a2ec`。
 安装版读取打包版本号。
 开发版版本字段在发布记录提交中同步。
 CNB用于国内安装包与更新清单。
 CNB地址：<https://cnb.cool/sduwcgg/roco-pvp>。
 CNB不是完整源码镜像。
+
+## 12月21日 安卓连续对局修复
+
+已发布 0.18.1-internal，版本号 27。
+构建编号为 `mobile-20261221-0181-pvp`。
+[安卓安装包](../mobile/build/roco-mobile-android-internal-0.18.1.apk)
+沿用原签名，含12月14日的共享技能修复。
+CNB 和 GitHub 均已发布安卓内测版。
+[国内下载](https://cnb.cool/sduwcgg/roco-pvp/-/releases/download/android-v0.18.1-internal/roco-mobile-android-internal-0.18.1.apk) · [GitHub 下载](https://github.com/sduwcdd/RoCo-PVP/releases/download/android-v0.18.1-internal/roco-mobile-android-internal-0.18.1.apk)
+两站安装包大小及哈希均与本地一致。
+公开更新清单与下载开头1024字节已核对。
+两份清单换行符不同，字段内容一致。
+[发布验证记录](../artifacts/publication-20261221/publication-verification.json)
+未安装，未改动 Windows 发布。
+
+模拟结算含未知字段时，旧版拒收次局。
+现将完整消息的解析异常隔离到本局。
+清掉失效面板和待显示的旧出招。
+收到下一局有效开场后自动恢复。
+旧连接的迟到结算和关闭不再清空新局。
+失去数据边界、解密失败或队列溢出仍暂停。
+未取得用户当次报错的具体分类。
+
+后端36项和界面75项定向检查通过。
+用安装包内模块回放三局合成事件。
+已核查面板接口、页面和安装包签名。
+真实对局与安卓手机仍待验证。
+构建临时输入留在 `.tmp/private-android-0181/`。
+旧版构建缓存位于 `.tmp/generated-before-0181/`。
+两者均不提交，也不随安装包分发。
 
 ## 12月14日 Windows 正式发布
 
@@ -103,12 +133,12 @@ Windows 已移除对战工作台。
 ## 构建产物与身份
 
 Windows构建身份：`20261214-panel`。
-安卓构建身份：`mobile-20261213-018-hud`。
+安卓构建身份：`mobile-20261221-0181-pvp`。
 
 |产物|相对项目根目录的路径|
 |---|---|
 |Windows安装包|`dist/RocoPVP-20261214-panel-installer/RocoPVP-Setup-1.1.23.exe`|
-|安卓APK|`mobile/build/roco-mobile-android-internal-0.18.0.apk`|
+|安卓APK|`mobile/build/roco-mobile-android-internal-0.18.1.apk`|
 |Windows构建记录|`artifacts/release_builds/20261214-panel/build-report.json`|
 |Windows 发布验证|`artifacts/publication-20261214/`|
 |12月13日两端验证|`artifacts/publication-20261213/`|
@@ -118,7 +148,7 @@ Windows构建身份：`20261214-panel`。
 
 ```text
 Windows: 24f42d5ab6e3e055ce63ffbaaf86111ada49cbf6219cd480cd0e0b6b06b9b34a
-Android: 75eaf95b302452e972f17ab242754b6d2bd4afedb3689a3f32735a6ecb4bdc3f
+Android: b90ff3c84dc5cbfbd8995207c513e0207706d28b721aa3e93d2c84449e33a2dc
 ```
 
 安卓包名为`cn.roco.mobile`。
@@ -132,7 +162,7 @@ b6a6896a62a5d84a377b064e745f4d492d551e89272db10b26894aa2289b19f2
 ## 发布与续作入口
 
 Windows 发布记录见 `artifacts/publication-20261214/`。
-安卓发布记录见 `artifacts/publication-20261213/`。
+安卓发布记录见 `artifacts/publication-20261221/`。
 两个平台已发布到GitHub和CNB。
 公开更新清单与下载链接均验证通过。
 最终记录为各目录的`publication-verification.json`。
@@ -145,17 +175,17 @@ Windows 发布记录见 `artifacts/publication-20261214/`。
 GitHub下载：
 
 - Windows：<https://github.com/sduwcdd/RoCo-PVP/releases/tag/v1.1.23>。
-- 安卓：<https://github.com/sduwcdd/RoCo-PVP/releases/tag/android-v0.18.0-internal>。
+- 安卓：<https://github.com/sduwcdd/RoCo-PVP/releases/tag/android-v0.18.1-internal>。
 
 CNB国内下载：
 
 - Windows：<https://cnb.cool/sduwcgg/roco-pvp/-/releases/download/v1.1.23/RocoPVP-Setup-1.1.23.exe>。
-- 安卓：<https://cnb.cool/sduwcgg/roco-pvp/-/releases/download/android-v0.18.0-internal/roco-mobile-android-internal-0.18.0.apk>。
+- 安卓：<https://cnb.cool/sduwcgg/roco-pvp/-/releases/download/android-v0.18.1-internal/roco-mobile-android-internal-0.18.1.apk>。
 
 两端优先读取CNB公开更新清单。
 GitHub提供备用更新源。
 Windows标签为`v1.1.23`。
-安卓标签为`android-v0.18.0-internal`。
+安卓标签为`android-v0.18.1-internal`。
 安卓仍按内部测试版发布。
 
 发布脚本已存在，勿重复另写框架。
@@ -166,8 +196,9 @@ $env:PYTHONUTF8='1'
 $env:ANDROID_HOME='F:/Android/Sdk'
 $env:JAVA_HOME='F:/Android/jdk-21'
 .venv-release/Scripts/python.exe scripts/publish_app_update.py --build-id 20261214-panel --notes-file artifacts/publication-20261214/windows-notes.md
-.venv-release/Scripts/python.exe scripts/publish_mobile_update.py --apk mobile/build/roco-mobile-android-internal-0.18.0.apk --notes-file artifacts/publication-20261213/android-notes.md
+.venv-release/Scripts/python.exe scripts/publish_mobile_update.py --apk mobile/build/roco-mobile-android-internal-0.18.1.apk --notes-file artifacts/publication-20261221/android-notes.md
 .venv-release/Scripts/python.exe scripts/publish_cnb_updates.py --desktop-build-id 20261214-panel
+.venv-release/Scripts/python.exe scripts/publish_cnb_updates.py --apk mobile/build/roco-mobile-android-internal-0.18.1.apk
 ```
 
 先查远程记录，勿重复上传同一版本。

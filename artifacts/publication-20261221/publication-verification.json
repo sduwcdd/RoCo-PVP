@@ -1,0 +1,42 @@
+{
+  "verified_at_utc": "2026-12-21T14:02:14.163939+00:00",
+  "build_id": "mobile-20261221-0181-pvp",
+  "source_commit": "732a2ec477dd4f640c139bd5cab4a5a93e948897",
+  "version": "0.18.1-internal",
+  "versionCode": 27,
+  "original_signer_verified": true,
+  "size": 191449370,
+  "apk_sha256": "b90ff3c84dc5cbfbd8995207c513e0207706d28b721aa3e93d2c84449e33a2dc",
+  "github": {
+    "tag": "android-v0.18.1-internal",
+    "manifest_url": "https://github.com/sduwcdd/RoCo-PVP/releases/download/android-v0.18.1-internal/android-update.json",
+    "apk_url": "https://github.com/sduwcdd/RoCo-PVP/releases/download/android-v0.18.1-internal/roco-mobile-android-internal-0.18.1.apk",
+    "source_commit": "732a2ec477dd4f640c139bd5cab4a5a93e948897",
+    "download_status": 206,
+    "download_bytes_checked": 1024,
+    "prerelease": true,
+    "manifest_matches": true,
+    "asset_hashes_verified": true,
+    "manifest_sha256": "699dea2519a5096920abb96e89c6e24d48a2a48487db25d0fc1fa7d07285fde0"
+  },
+  "cnb": {
+    "tag": "android-v0.18.1-internal",
+    "manifest_url": "https://cnb.cool/sduwcgg/roco-pvp/-/releases/download/android-v0.18.1-internal/android-update.json",
+    "apk_url": "https://cnb.cool/sduwcgg/roco-pvp/-/releases/download/android-v0.18.1-internal/roco-mobile-android-internal-0.18.1.apk",
+    "release_metadata_authenticated": true,
+    "feed": "https://cnb.cool/sduwcgg/roco-pvp/-/git/raw/main/updates/android/latest.json",
+    "manifest_sha256": "59527b4ef493b2060a739d1f72dfe394b97ba8b59d3524e12e6339b9bdc59f7f",
+    "download_status": 206,
+    "download_bytes_checked": 1024,
+    "prerelease": true,
+    "manifest_matches": true,
+    "asset_hashes_verified": true
+  },
+  "full_public_redownload": false,
+  "real_device_verified": false,
+  "manifest_fields_match": true,
+  "manifest_line_endings": {
+    "github": "CRLF",
+    "cnb": "LF"
+  }
+}
