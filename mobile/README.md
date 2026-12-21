@@ -1,14 +1,19 @@
 # 手机版开发入口
 
-安卓内测版为 0.18.0-internal。
-版本号为 26，沿用原签名。
+安卓内测版为 0.18.1-internal。
+版本号为 27，沿用原签名。
+修复部分结算消息导致次局停止分析的问题。
+缺失数据时清除本局估算，等待下次开场。
+旧连接迟到的结算不会清空新局。
 底部仅保留连接、对战和附近。
 手机端移除了图鉴入口。
 对战页可切换我方、敌方、双方与回合。
 附近页可独立刷新和选择目标。
 安卓实机和真实对局仍待验证。
 
-[本地安装包](build/roco-mobile-android-internal-0.18.0.apk) · [本轮验证](../docs/verification/hud-20261213.md)
+[本地安装包](build/roco-mobile-android-internal-0.18.1.apk) · [更新说明](../artifacts/publication-20261221/android-notes.md)
+
+0.18.0 的[界面验证](../docs/verification/hud-20261213.md)对应版本号 26。
 
 此前发布版为 0.17.1，版本号为 25。
 本轮同步12月7日BWIKI数据。

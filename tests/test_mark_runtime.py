@@ -103,11 +103,11 @@ class MarkRuntimeTests(unittest.TestCase):
         for skill_id in (7130200, 7130320, 7130360, 7130370, 7190450, 7070060, 7070220, 7050420):
             self.assertNotIn(skill_id, self.programs)
         blocked = marks.blocked_mark_programs(self.catalog)
-        self.assertEqual(len(self.programs), 33)
-        self.assertEqual(len(blocked), 10)
+        self.assertEqual(set(self.programs), {int(k) for k in marks.rules()['skills']})
+        self.assertFalse(blocked)
         for skill_id in (7190280, 7190260, 7190310):
-            self.assertNotIn(skill_id, self.programs)
-            self.assertTrue(blocked[skill_id]["mark_component_blockers"])
+            self.assertIn(skill_id, self.programs)
+            self.assertTrue(self.programs[skill_id]['mark_components'])
 
     def test_add_cap_replacement_source_consume_and_no_input_mutation(self):
         initial = deepcopy(marks.EMPTY)
@@ -149,7 +149,7 @@ class MarkRuntimeTests(unittest.TestCase):
         self.assertEqual(burn["state"]["opponent"]["field_marks"], marks.EMPTY)
         attack = self.run_skill(7040470, state)
         self.assertEqual(attack["status"], "applied", attack["blockers"])
-        self.assertEqual(attack["state"]["self"]["stat_modifiers"]["patk"], [{"numerator": 80, "denominator": 100}])
+        self.assertEqual(attack["state"]["self"]["stat_modifiers"]["matk"], [{"numerator": 80, "denominator": 100}])
         heal = self.run_skill(7130310, state)
         self.assertEqual(heal["state"]["self"]["hp"], 180)
         self.assertEqual(state, original)

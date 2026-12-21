@@ -10,6 +10,42 @@ from lab.ruleset import BwikiRuleset
 
 
 class LocalServiceTests(unittest.TestCase):
+    def test_hud_delays_each_distinct_move_without_delaying_live_feed(self):
+        from unittest.mock import patch
+        from lab import server
+        from lab.live_battle import LiveBattleFeed
+        from tests.test_live_battle import enter
+        feed = LiveBattleFeed(on_snapshot=server._publish_hud)
+        enter(feed.tracker, 7)
+        def cast(pid, **extra):
+            return {'skill_cast': {'caster_id': pid, 'skill_id': 704037000, 'skill_name': '火焰箭'}, **extra}
+        cmd = {'round': 1, 'seq_num': 5, 'perform_info': [cast(1), cast(1, group_ref=1), cast(401)]}
+        rows = [{'opencode': '0x1324', '_relay_event_id': i, 'content': {'perform_cmd': cmd}} for i in (1, 2)]
+        feed._get = lambda path: rows
+        feed._capture = lambda: {}
+        hud = {'at': 0, 'payload': None}
+        with patch.object(server, 'HUD_SNAPSHOT', hud), patch.object(server.time, 'monotonic', return_value=10):
+            final = feed.poll_once()
+            self.assertIs(feed.snapshot(), final)
+            self.assertEqual(final['runtime']['moveSerial'], 2)
+            first = hud['payload']['runtime']
+            self.assertEqual(first['moveSerial'], 1)
+            self.assertNotEqual(first['snapshotToken'], final['runtime']['snapshotToken'])
+            self.assertEqual(server._preview_snapshot(feed)['runtime']['snapshotToken'], first['snapshotToken'])
+            self.assertFalse(any(e.get('side') == 1 and e['kind'] == 'skill_cast' for e in first['battleHistory']))
+            server._publish_hud({**final, 'refresh': True}, {})
+            server._advance_hud(10.999)
+            self.assertEqual(hud['payload']['runtime']['moveSerial'], 1)
+            server._advance_hud(11)
+            self.assertEqual(hud['payload']['runtime']['moveSerial'], 2)
+            self.assertTrue(hud['payload']['refresh'])
+            server._publish_hud({'runtime': {'sessionId': '7', 'moveSerial': 3}}, {})
+            server._publish_hud({'runtime': {'sessionId': '8', 'moveSerial': 0}}, {})
+            server._advance_hud(15)
+            self.assertEqual(hud['payload']['runtime']['sessionId'], '8')
+            server._publish_hud(None, {})
+            self.assertIsNone(hud['payload'])
+
     def test_hud_projection_hides_diagnostics_without_deleting_backend_evidence(self):
         from lab.server import hud_payload
         info={"status":"conditional","known_talents":{"hp":{"selected":True,"values":[10]}},

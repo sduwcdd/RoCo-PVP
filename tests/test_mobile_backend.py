@@ -206,6 +206,82 @@ class MobileStreamTests(unittest.TestCase):
         self.assertIsNone(backend.feed._published_snapshot)
         self.assertIsNone(backend.server_module.HUD_SNAPSHOT["payload"])
 
+    def test_pvp_bad_settlement_waits_for_entry_and_late_socket_cannot_erase_next_battle(self):
+        import json
+        import os
+        from lab import server
+        from lab.catalog_store import runtime_catalog
+        from rkpp_analyzer import RkppAnalyzer
+        from tests.test_live_battle import pet_record
+
+        def entry(battle):
+            return {'init_info': {'battle_id': battle,
+                    'player_team': [{'pets': [pet_record(1, 3463)]}],
+                    'enemy_team': [{'pets': [pet_record(401, 3001, enemy=True)]}]}}
+
+        # Inject only the decoded record. The real queue, listener, tracker and HUD
+        # must handle a failed settlement and a new entry even in a single read.
+        records = {}
+        def record(code, content, quality='ok'):
+            seq = len(records) + 1
+            data = {'opcode_hex': f'0x{code:04X}', 'decoded_json': json.dumps(content), 'decrypt_status': 'ok'}
+            info = {'record': {'opcode': code, '_schema_decoded': True, '_schema_found': True,
+                               'payload_schema_status': quality}}
+            if quality == 'parse_error':
+                data, info = {'decrypt_status': 'parse_error:fixture'}, None
+            records[seq] = (data, info)
+            return frame(0x4013, body=b'fixture', seq=seq)
+
+        def decoded(analyzer, flow, packet, *args):
+            return records[packet.seq]
+
+        def send(flow, data):
+            self.assertTrue(backend.mirror.submit(flow, '192.0.2.1', 8195, 's2c', data))
+            backend.mirror.pending.join()
+            self.assertTrue(backend.mirror.accepting, backend.mirror.error)
+
+        catalog = runtime_catalog()
+        backend = object.__new__(_Backend)
+        backend.root, backend.release_id = ROOT, 'test'
+        backend.mount = SimpleNamespace(uninstall=lambda: None)
+        with (tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {'ROCO_RELAY_LINK': ''}),
+              patch.object(sys, 'path', list(sys.path)), patch.object(server, 'HUD_SNAPSHOT', {'payload': None}),
+              patch('lab.catalog_store.runtime_catalog', return_value=catalog),
+              patch.object(RkppAnalyzer, '_decode_be21_core', decoded)):
+            backend.files_root = Path(tmp)
+            backend._initialize(backend.files_root)
+            try:
+                backend.capture_running = True
+                send('a', record(0x1316, entry(101)))
+                self.assertEqual(server.HUD_SNAPSHOT['payload']['runtime']['sessionId'], '101')
+                finish = {'settle_info': {'battle_id': 101, 'result': 1}}
+                send('a', record(0x132C, finish, 'unknown_fields'))
+                self.assertTrue(backend.diagnostics()['waiting_for_battle'])
+                self.assertEqual(backend.decode_issues[-1]['category'], 'battle_schema_incomplete')
+                self.assertIsNone(server.HUD_SNAPSHOT['payload'])
+                self.assertFalse(server.HUD_SNAPSHOT.get('frames'))
+                send('a', record(0x131A, {'state_info': {'round': 8}}))
+                self.assertIsNone(backend.feed.snapshot())
+                send('a', record(0x1316, entry(202)))
+                self.assertFalse(backend.diagnostics()['waiting_for_battle'])
+                self.assertEqual(server.HUD_SNAPSHOT['payload']['runtime']['sessionId'], '202')
+                send('a', record(0x132C, {}, 'parse_error') + record(0x1316, entry(303)))
+                self.assertEqual(backend.feed.tracker.battle_id, 303)
+                send('b', record(0x1316, entry(404)))
+                send('a', record(0x132C, finish) + record(0x132C, finish, 'unknown_fields'))
+                backend.mirror.close_flow('a')
+                backend.mirror.pending.join()
+                send('b', record(0x131A, {'state_info': {'battle_id': 404, 'round': 2}}))
+                runtime = server.HUD_SNAPSHOT['payload']['runtime']
+                self.assertEqual((runtime['sessionId'], runtime['round'], runtime['finished']), ('404', 2, False))
+                send('b', record(0x132C, {'settle_info': {'battle_id': 404, 'result': 1}}))
+                self.assertTrue(backend.feed.tracker.finished)
+                send('b', record(0x1316, entry(505)))
+                self.assertFalse(backend.feed.tracker.finished)
+                self.assertEqual(backend.feed.tracker.battle_id, 505)
+            finally:
+                backend.stop()
+
     def test_parser_error_clears_publication_and_stops_accepting(self):
         cleared = threading.Event()
         class Flow:

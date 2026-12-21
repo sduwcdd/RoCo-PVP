@@ -6,6 +6,7 @@ here. Response variants are scenarios, not an assumed opponent action or probabi
 from fractions import Fraction
 from functools import lru_cache
 import json
+import math
 from pathlib import Path
 
 from . import battle_data
@@ -188,25 +189,41 @@ def _stacks(pet, selector):
     return total
 
 
+@lru_cache(maxsize=640)
+def _mechanism_program(sid, stamp):
+    from . import mechanism_runtime as mechanisms
+    from .live_damage import _rules
+    row = next((r for r in mechanisms._configuration(stamp)['skills'] if r['skill_id'] == sid), None)
+    if not row or not any(c['op'].startswith('damage.') or c['op'] == 'hits.flat'
+                          or c.get('when') == 'opponent.switched_this_turn' for c in row['components']):
+        return None
+    record = _rules()[1].skill(sid)
+    if canonical_hash(record) != row['record_hash'] or ('raw' in row and row['raw'] != record):
+        raise ValueError('技能机制来源与当前图鉴不一致')
+    return {'game_id': sid, 'mechanism_components': row['components'],
+            'operations': mechanisms._operations(record, row)}
+
+
+def _mechanism(sid):
+    from . import mechanism_runtime as mechanisms
+    return _mechanism_program(sid, mechanisms.CONFIG.stat().st_mtime_ns)
+
+
 def entry_burst_powers(attacker, sid, profile):
     """Shared HUD/execution query for reviewed first-entry-action power additions."""
     from . import mechanism_runtime as mechanisms
-    from .live_damage import _rules
-    config = mechanisms._configuration(mechanisms.CONFIG.stat().st_mtime_ns)
-    row = next((row for row in config['skills'] if row['skill_id'] == sid), None)
-    components = (row or {}).get('components', [])
-    if (len(components) != 1 or components[0].get('op') != 'damage.power.add'
-            or components[0].get('when') != 'entry.first_action'
-            or components[0].get('target') != 'self'):
+    program = _mechanism(sid)
+    if not program:
         return None
-    record = _rules()[1].skill(sid)
-    if (canonical_hash(record) != row['record_hash'] or row.get('raw') != record
-            or profile['power'] != record['power'] or type(components[0].get('amount')) is not int):
-        raise ValueError('HUD entry-burst mechanism source changed')
-    program = {'game_id': sid, 'mechanism_components': components,
-               'operations': mechanisms._operations(record, row)}
-    if len(program['operations']) != 1 or program['operations'][0]['op'] != 'damage':
-        raise ValueError('HUD entry-burst requires one reviewed direct damage operation')
+    terms = [c for c in program['mechanism_components'] if c['op'] == 'damage.power.add'
+             and c.get('when') == 'entry.first_action' and c['target'] == 'self']
+    if not terms:
+        return None
+    ops = program['operations']
+    if (len(terms) != 1 or len(ops) != 1 or ops[0]['op'] not in ('damage', 'damage.sequence')
+            or ops[0]['params']['power'] != profile['power'] or type(terms[0]['amount']) is not int):
+        raise ValueError('迸发技能基础威力或来源已变化')
+    program = {**program, 'mechanism_components': terms}
     first = attacker.get('_resolved_first_action')
     if '_simulation_actor' in attacker and type(first) is not bool:
         raise ValueError('Entry-burst execution requires explicit owned first-action state')
@@ -222,17 +239,12 @@ def entry_burst_powers(attacker, sid, profile):
 
 @lru_cache(maxsize=128)
 def _order_condition_spec(sid, stamp):
-    from . import mechanism_runtime as mechanisms
-    from .live_damage import _rules
-    config = mechanisms._configuration(stamp)
-    row = next((r for r in config['skills'] if r['skill_id'] == sid), None)
-    components = (row or {}).get('components', [])
+    program = _mechanism_program(sid, stamp)
+    components = (program or {}).get('mechanism_components', [])
     if (len(components) != 1 or components[0].get('op') not in ('damage.power', 'damage.hits')
             or components[0].get('when') not in ('action.first_attack', 'action.later_attack')):
         return None
-    record = _rules()[1].skill(sid)
-    if canonical_hash(record) != row['record_hash'] or row.get('raw') != record:
-        raise ValueError('先手威力来源已变化，需重新核对')
+    record = program['operations'][0]['params']
     term = components[0]
     if term['op'] == 'damage.power' and (term.get('target') != 'self' or type(term.get('factor')) is not int
             or type(term.get('denominator')) is not int or term['denominator'] <= 0):
@@ -261,17 +273,411 @@ def order_condition_spec(sid):
     return None
 
 
+def switch_condition(sid):
+    program = _mechanism(sid)
+    terms = [c for c in (program or {}).get('mechanism_components', [])
+             if c.get('when') == 'opponent.switched_this_turn' and c['op'].startswith('damage.')]
+    if terms:
+        return {'flag': '_preview_switch', 'labels': ('未换宠', '换宠'), 'condition': '敌方本回合更换精灵',
+                'program': {**program, 'mechanism_components': terms}}
+
+
+def switch_profile(profile, condition, active):
+    from . import mechanism_runtime as mechanisms
+    resolved = mechanisms._base(condition['program'], {}, {'opponent_switched_this_turn': active})
+    params = resolved['operations'][0]['params']
+    result = {**profile, 'power': params['power'], 'hits': params.get('hits', 1)}
+    if params.get('ignore_type_resistance') and 0 < profile['multiplier'] < 1:
+        result.update(ignoreResistance=True, multiplier=1, combined=profile['stab'])
+    return result
+
+
+def response_hits(variant, base_hits):
+    # The native response can repeat the base count even when the reviewed action replaces it.
+    from . import mechanism_runtime as mechanisms
+    sid = battle_data.canonical_skill(variant).get('skill_id')
+    program = _mechanism(sid)
+    if program and any(c['op'] == 'damage.hits' and c.get('when') == 'response.success'
+                       for c in program['mechanism_components']):
+        resolved = mechanisms._base(program, {}, {'response_success': True})
+        return resolved['operations'][0]['params']['hits']
+    return base_hits
+
+
+@lru_cache(maxsize=2)
+def _charged_response(stamp):
+    from . import charge_runtime
+    from .live_damage import _rules
+    data = charge_runtime._configuration()
+    row = next(r for r in data['skills'] if r['skill_id'] == 7100130)
+    catalog, rules = _rules()
+    if data['snapshot_id'] != catalog['snapshot_id'] or row['record_hash'] != canonical_hash(rules.skill(7100130)):
+        raise ValueError('蓄力应对来源与当前图鉴不一致')
+    term = next(c for c in row['components'] if c['op'] == 'damage.power.multiply' and c['when'] == 'response.success')
+    return term['factor']
+
+
+def response_profile(profile):
+    if profile['skillId'] == 7100130:
+        from . import charge_runtime
+        return {**profile, 'power': profile['power'] * _charged_response(charge_runtime.CONFIG.stat().st_mtime_ns)}
+
+
+def _slot_rule(data, sid):
+    from .live_damage import _rules
+    catalog, rules = _rules()
+    row = data['skills'][str(sid)]
+    if data['snapshot_id'] != catalog['snapshot_id'] or row['record_hash'] != canonical_hash(rules.skill(sid)):
+        raise ValueError('技能规则与当前图鉴不匹配')
+    return row
+
+
+def _slot_bonus(sid):
+    if not isinstance(sid, int) or sid // 10000 != 707:
+        return None
+    from . import mark_runtime as marks
+    row = marks._configuration(marks.CONFIG.stat().st_mtime_ns)['skills'].get(str(sid))
+    if row:
+        for op in row['components']:
+            if op['op'] == 'attack' and op.get('slot_bonus'):
+                _slot_rule(marks._data(), sid)
+                return op['slot_bonus']
+    return None
+
+
+def _slot_active(profile, bonus):
+    slot = profile.get('selectedSlot')
+    if type(slot) is int and 1 <= slot <= 4:
+        return slot - 1 in bonus['slots']
+    return None
+
+
+def hit_slot_condition(profile):
+    if profile.get('selectedSlot') in (1, 2, 3, 4):
+        return None
+    bonus = _slot_bonus(profile['skillId'])
+    if bonus and bonus['hits']:
+        labels = tuple('/'.join(str(i + 1) for i in range(4) if (i in bonus['slots']) == flag) + '号位'
+                       for flag in (False, True))
+        return {'flag': '_preview_slot_hits', 'labels': labels, 'condition': '技能位于' + labels[1]}
+
+
+def _carried_slots(attacker, sid, profile):
+    ids = attacker.get('carriedSkillIds')
+    slot = profile.get('selectedSlot')
+    if (attacker.get('side') == 1 or not isinstance(ids, list) or len(ids) != 4
+            or type(slot) is not int or not 1 <= slot <= 4 or ids[slot - 1] != sid):
+        return None
+    return ids
+
+
+def adjacent_bonus(attacker, sid, profile):
+    from . import adjacent_power_aura_runtime as aura
+    slots = _carried_slots(attacker, sid, profile)
+    if not slots:
+        return 0
+    index = profile['selectedSlot'] - 1
+    amount = 0
+    if 7070250 in slots:
+        _slot_rule(aura._data(), 7070250)
+        amount = aura.modify_power({'skill_slots': slots}, 0, index)
+    if 7070070 in slots:
+        if attacker.get('skillUseHistoryComplete') is not True:
+            raise _missing_history(attacker, '联动装置')
+        grant = _slot_rule(aura._data(), 7070070)['components']['neighbor_grant']
+        counts = attacker.get('neighborGrantCounts', {}).get(str(sid), [0, 0])
+        amount += counts[0] * grant['amount'] + counts[1] * grant['response_amount']
+    return amount
+
+
+# Reviewed tables outside the original native power adapter. A changed BWIKI row must be rechecked.
+_EXTRA_ROWS = {
+    7060130: '850709371e81ceea9409c3f19c48823d2859ab52e93344b232aa11728f965f0d',
+    7110240: '7cc1a70745b25a3cda55696851a9b011cf667c497dcc1b8ac681c1cc2b27a54d',
+    7110350: 'a61737d8fa350e4a0cf52bf91e951a57ebb0f5320281e568c360491246273183',
+    7140180: '2ef8aa19d18807fc5822ff6d9507f9008218659130b7a7f2bd44b59377a8ffde',
+    7160150: '1c8d3cc0da6e25edf8802cdbc6bab8d991caa2cf43cff11c9cf899993ba968a2',
+}
+
+
+def _extra_skill(sid):
+    from .live_damage import _rules
+    catalog, rules = _rules()
+    record = rules.skill(sid)
+    if catalog['snapshot_id'] != '20261207T231521+0800' or canonical_hash(record) != _EXTRA_ROWS[sid]:
+        raise ValueError('当前图鉴与技能补充规则来源不一致')
+    return record
+
+
+def cast_label(attacker, sid):
+    if sid == 7110350:
+        _extra_skill(sid)
+        count = attacker.get('entryActionCount')
+        return '每次（迸发两次）' if count is None else '每次（两次）' if count == 0 else '单次'
+    if sid == 7110380:
+        from . import user_skill_extensions as extensions
+        _slot_rule(extensions.rules(), sid)
+        count = attacker.get('departureCount')
+        if type(count) is not int or count < 0 or not attacker.get('skillUseHistoryComplete'):
+            return '每次（离场次数未知）'
+        return f'每次（{extensions.releases_after_departures(count)}次）'
+    if sid == 7100390:
+        return '蓄力后'
+    if sid == 7180140:
+        if not _mechanism(sid):
+            raise ValueError('灾厄的目标规则缺失')
+        return '自伤'
+
+
+def conditional_release(sid):
+    if sid == 7110470:
+        return ('未聚能', '已聚能', '自己已聚能至少一次', 30, 0)
+    if sid == 7160440:
+        return ('未触发', '已触发', '使敌方获得至少三次减益', 30, 0)
+    if sid == 7170380:
+        return ('未偷能', '已偷能', '偷取敌方能量至少一次', 0, 1)
+
+
+def counter_skill(sid):
+    if sid == 7140180:
+        _extra_skill(sid)
+        if (battle_data._response_bases().get(7140181) != {sid}
+                or canonical_hash(battle_data._skills().get('7140181')) !=
+                '53ce7102177319b3f6f9f52fa18fbac7f8cea577b8140bec7dc3b88f050dde8e'):
+            raise ValueError('硬门应对伤害的原始来源已变化')
+        return 7140181
+
+
+def _refraction(attacker, profile):
+    from .live_damage import _rules
+    data = _extra_skill(7060130)
+    slots = _carried_slots(attacker, 7060130, profile)
+    if slots is None or not all(slots):
+        raise ValueError('折射缺少完整的己方四槽系别')
+    types = {_rules()[1].skill(mid)['type'] for mid in slots if mid != 7060130}
+    values = {}
+    for row in data['effect_details']['rows']:
+        if row['label'] in types:
+            for effect in row['effects']:
+                if effect['target'] == '自身' and effect['label'] in ('技能威力', '连击次数'):
+                    values[effect['label']] = int(effect['value'])
+    return data['power'] + values.get('技能威力', 0), 1 + values.get('连击次数', 0)
+
+
+def _weight_powers(attacker, defender):
+    rows = _extra_skill(7160150)['effect_details']['rows']
+    weights = [((p.get('physical') or {}).get('weight') or {}).get('raw') for p in (attacker, defender)]
+    if any(type(w) is not int or w <= 0 for w in weights):
+        raise ValueError('砂糖弹球缺少双方实测体重')
+    diff = abs(weights[0] - weights[1])
+    # BWIKI lists overlapping endpoints. Do not pick one bucket at an exact boundary.
+    thresholds = (4000, 14000, 30000, 60000, 120000)
+    indices = {sum(diff > n for n in thresholds), sum(diff >= n for n in thresholds)}
+    return sorted(int(rows[i]['effects'][0]['value']) for i in indices)
+
+
+def _cost_powers(attacker, sid, profile):
+    from .live_damage import _rules
+    costs = attacker.get('carriedSkillCosts')
+    cost = None
+    if _carried_slots(attacker, sid, profile) and isinstance(costs, list) and len(costs) == 4:
+        cost = costs[profile['selectedSlot'] - 1]
+    if cost is not None and (type(cost) is not int or cost < 0):
+        raise ValueError('当前技能能耗无效')
+    if sid == 7020440:
+        params = _rules()[1].program(sid)['operations'][0]['params']
+        if (params['condition'] != {'attribute': 'energy', 'comparison': 'eq', 'source_timing': 'after_use',
+                                    'target': 'self', 'value': 0} or params['modifier']['kind'] != 'power_add'):
+            raise ValueError('触底强击的剩余能量规则已变化')
+        base, extra = params['power'], params['modifier']['amount']
+        if cost is None or attacker.get('energy') is None:
+            return [base, base + extra]
+        return [base + extra if _energy(attacker) == cost else base]
+    if cost is None:
+        raise ValueError('技能威力取决于当前能耗，缺少对应槽位的实际能耗')
+    from . import derived_power_runtime as derived
+    row = _slot_rule(derived.rules(), sid)
+    return [derived.power_at_cost(row, cost)]
+
+
+def _history_count(attacker, sid, field):
+    if attacker.get('skillUseHistoryComplete') is not True:
+        raise _missing_history(attacker, '技能累计')
+    slots = attacker.get('carriedSkillIds')
+    if slots is not None and slots.count(sid) != 1:
+        raise ValueError('累计技能缺少唯一的原始槽位')
+    value = attacker.get(field)
+    if isinstance(value, dict):
+        value = value.get(str(sid), 0)
+    if type(value) is not int or value < 0:
+        raise _missing_history(attacker, '技能累计')
+    return value
+
+
+def _choice_growth(attacker, sid):
+    from . import skill_history_runtime as history
+    from .live_modifiers import _raw_buffs, _buff_bases
+    terms = _slot_rule(history._data(), sid)['components']
+    if not attacker.get('skillUseHistoryComplete') or not isinstance(attacker.get('skillUseCounts'), dict):
+        raise _missing_history(attacker, '选择技能的累计威力或连击')
+    uses = _history_count(attacker, sid, 'skillUseCounts')
+    # Only positive, source-matched permanent buffs prove which upgrades were chosen.
+    upgrades = {'power.add': 0, 'hits.add': 0}
+    seen = 0
+    for term in terms:
+        bid = {(7021230, 'power.add'): 20641710, (7150360, 'power.add'): 20641690,
+               (7150360, 'hits.add'): 20641700}[sid, term['op']]
+        amount = _stacks(attacker, {'id': bid})
+        if not amount:
+            continue
+        raw = _raw_buffs()[str(bid)]
+        base = _buff_bases()[str(bid // 10)]
+        params = [p['params'] for p in base['buffbase_param']]
+        expected = [[1], [1], [term['amount']]] if term['op'] == 'power.add' else [[3], [0], [21080050]]
+        if (raw['buff_base_ids'] != [bid // 10] or base['buffbase_order'] != 64
+                or params[:5] != [[7], [sid], *expected] or amount > raw['add_max']):
+            raise ValueError('选择技能的强化来源与当前图鉴不匹配')
+        upgrades[term['op']] += amount * term['amount']
+        seen += amount
+    if seen > uses or (uses and not seen) or (sid == 7150360 and seen != uses):
+        raise ValueError('选择技能的历史与强化层数不完整，不能按初始值代算')
+    return upgrades
+
+
+def _history_power(attacker, sid, profile):
+    from . import skill_history_runtime as history
+    terms = _slot_rule(history._data(), sid)['components']
+    term = next(t for t in terms if t['op'] in ('power.multiply', 'power.add'))
+    if term['when'] == 'carried.other_type.use' and term['op'] == 'power.multiply':
+        if attacker.get('skillUseHistoryComplete') is not True:
+            raise _missing_history(attacker, '其他火系技能')
+        types = attacker.get('skillTypeUseCounts')
+        if not isinstance(types, dict):
+            raise _missing_history(attacker, '其他火系技能')
+        counts = [v.get(term['type'], 0) for k, v in types.items() if k != str(term['excluded_skill_id'])]
+        if any(type(n) is not int or n < 0 for n in counts):
+            raise ValueError('火系技能使用记录无效')
+        count = sum(counts)
+    else:
+        field = {'carried.direct_defeat': 'directDefeats', 'this_skill.direct_defeat': 'skillDefeats',
+                 'round.end.armed': 'waterWaveRounds', 'carried.other_type.use': 'fireUsesSinceWarm',
+                 'carried.received_attack': 'resistedAttacks'}[term['when']]
+        count = _history_count(attacker, sid, field)
+    power = profile['power']
+    if term['op'] == 'power.multiply':
+        try:
+            value = power * float(term['factor']) ** count
+        except OverflowError as error:
+            raise ValueError('累计威力超出可计算范围') from error
+        if not math.isfinite(value):
+            raise ValueError('累计威力超出可计算范围')
+        return value
+    return power + term['amount'] * count
+
+
+def _adjacent_power(attacker, defender, sid, profile):
+    from . import adjacent_power_runtime as adjacent
+    from .live_damage import _effective_base, _skill_damage_profile, _rules
+    from .live_modifiers import damage_profile
+    slots = _carried_slots(attacker, sid, profile)
+    slot = profile.get('selectedSlot')
+    if not slots or slot not in (2, 3):
+        raise ValueError('缺少已确认的左右技能，不能假定首尾相邻')
+    data = adjacent._data(adjacent.CONFIG.stat().st_mtime_ns)
+    spec = _slot_rule(data, sid)['component']
+    powers = []
+    for pos in (slot - 1, slot + 1):
+        mid = slots[pos - 1]
+        record = _rules()[1].skill(mid) if mid else None
+        if not record or str(mid) in data['skills'] or choice_specification(mid):
+            raise ValueError('相邻技能威力未知、相互依赖或尚未选择分支')
+        if record['kind'] in ('status', 'defense'):
+            powers.append(0)
+            continue
+        neighbor = _skill_damage_profile(mid, _effective_base(attacker), _effective_base(defender))
+        if neighbor.get('reason'):
+            raise ValueError(neighbor['reason'])
+        low, high = damage_profile(attacker, defender, mid, {**neighbor, 'skillId': mid, 'selectedSlot': pos})['powerRange']
+        if low != high:
+            raise ValueError('相邻技能当前威力尚未确定')
+        powers.append(low)
+    return adjacent._intrinsic(spec, *powers)
+
+
 def source_power(attacker, defender, sid, profile):
     """Return possible intrinsic powers and final damage factors without mutation."""
     spec = specification(sid)
     components = (spec or {}).get("components", [])
     rule = profile.get("damageRule")
+    live = '_simulation_actor' not in attacker
+    if live and sid == 7110240:
+        _extra_skill(sid)
+        if attacker.get('entryActionCount') in (None, 0):
+            raise ValueError('雷暴首次行动需要确认继承的迸发种类及效果')
+    if live and sid == 7100140:
+        raise ValueError('怨力打击需确认蓄力期间是否受击及对方当时的有效威力')
+    if live and sid in (7100390, 7110470, 7160440, 7170380) and profile.get('_release_projection'):
+        return [profile['power']], [1]
+    if live and sid in (7130100, 7130130):
+        from . import mark_runtime, random_devotion_runtime
+        term = _slot_rule(mark_runtime._data(), sid)['components'][0]
+        pool = random_devotion_runtime.rules()['pool']
+        bid = next(row['enhancement_buff_id'] for row in pool if row['enhancement'] == 'power')
+        if not term.get('devotion_consumer'):
+            raise ValueError('奉献目标与技能不匹配')
+        return [profile['power'] + mark_runtime.devotion_power(_stacks(attacker, {'id': bid}))], [1]
+    if live and sid == 7160150:
+        return _weight_powers(attacker, defender), [1]
+    if live and sid == 7060130:
+        return [_refraction(attacker, profile)[0]], [1]
+    if live and sid in (7040210, 7040250, 7040620, 7040690, 7050300, 7070280):
+        return [_history_power(attacker, sid, profile)], [1]
+    if live and sid == 7170120:
+        from . import mechanism_runtime as mechanisms
+        state = {'opponent': {'energy': _energy(defender)}}
+        resolved = mechanisms._base(_mechanism(sid), state, {})
+        return [resolved['operations'][0]['params']['power']], [1]
+    if live and sid in (7020440, 7021150, 7050390, 7050480):
+        return _cost_powers(attacker, sid, profile), [1]
+    if live and sid in (7020430, 7020580):
+        from . import action_field_runtime
+        term = _slot_rule(action_field_runtime.rules(), sid)['component']
+        last = attacker.get('lastMoveRound')
+        turn = attacker.get('liveContext', {}).get('turn')
+        if type(turn) is not int or not attacker.get('skillUseHistoryComplete'):
+            raise _missing_history(attacker, '上回合行动')
+        previous = turn if last == turn else turn - 1
+        field = 'statusRounds' if term['previous_turn'] == 'status' else 'responseRounds'
+        if previous > 0 and not isinstance(attacker.get(field), list):
+            raise _missing_history(attacker, '上回合行动')
+        return [profile['power'] + (term['power_add'] if previous in attacker.get(field, []) else 0)], [1]
+    if live and sid == 7030610:
+        # Its switch condition restores energy only. It does not change attack power.
+        if any(c['op'] != 'energy.restore' for c in _mechanism(sid)['mechanism_components']):
+            raise ValueError('针刺射击的换宠效果已变化')
+        return [profile['power']], [1]
+    if live and rule == 24 and sid in (7070030, 7070200):
+        return [_adjacent_power(attacker, defender, sid, profile)], [1]
     if rule == 35 and not components:
         raise ValueError("体重/体重差威力的单位及分档阈值尚未核对，不能按实验档宽估计")
     if rule not in (None, 0, 15, 38) and not components:
         raise ValueError(f"动态伤害规则 {rule} 缺少可核对的当前参数，不能按首项威力代算")
     powers, factors = entry_burst_powers(attacker, sid, profile) or [profile["power"]], [1]
-    order = order_condition_spec(sid) if '_simulation_actor' not in attacker else None
+    if live and not any(c['op'] == 'slot' for c in components):
+        bonus = _slot_bonus(sid)
+        if bonus and bonus['power']:
+            active = _slot_active(profile, bonus)
+            additions = [0, bonus['power']] if active is None else [bonus['power'] if active else 0]
+            powers = sorted({p + add for p in powers for add in additions})
+    if live and sid == 7070020:
+        from . import skill_history_runtime as history
+        moves = attacker.get('gearMoveCount')
+        if type(moves) is not int or moves < 0 or attacker.get('skillUseHistoryComplete') is not True:
+            raise _missing_history(attacker, '齿轮扭矩换位')
+        terms = _slot_rule(history._data(), sid)['components']
+        growth = next(t for t in terms if t['when'] == 'slot.moved.armed' and t['op'] == 'power.add')
+        powers = [p + moves * growth['amount'] for p in powers]
+    order = order_condition_spec(sid) if live else None
     if order and order['op'] == 'damage.power':
         if profile['power'] != order['base_power']:
             raise ValueError('先手威力必须从已核对的基础威力开始')
@@ -299,11 +705,12 @@ def source_power(attacker, defender, sid, profile):
     if choices is not None:
         from . import skill_history_runtime as history
         canonical = battle_data.canonical_skill(sid).get('skill_id', sid)
-        if '_simulation_actor' not in attacker and history._data()['skills'].get(str(canonical), {}).get('components'):
-            raise ValueError('该选择技能的累计威力或连击历史尚未完整接入，不能按初始值代算')
+        bonus = 0
+        if live and history._data()['skills'].get(str(canonical), {}).get('components'):
+            bonus = _choice_growth(attacker, canonical)['power.add']
         if any(p['kind'] != profile['kind'] or p['type'] != profile['skillType'] for p in choices):
             raise ValueError('选择分支的伤害类型与当前技能不符')
-        powers = sorted({p['power'] for p in choices})
+        powers = sorted({p['power'] + bonus for p in choices})
     for component in components:
         op = component["op"]
         pet = attacker if component.get("target") == "self" else defender
@@ -524,8 +931,48 @@ def source_power(attacker, defender, sid, profile):
     return powers, factors
 
 
-def resolved_hits(attacker, profile):
-    """Shared Moonlight count: living active and reserve members on both sides."""
+def resolved_hits(attacker, profile, defender=None):
+    hits = _intrinsic_hits(attacker, profile, defender)
+    if '_simulation_actor' in attacker:
+        return hits
+    from .live_modifiers import captured_buffs, _buff_bases, _raw_buffs
+    from .mechanism_runtime import scaled_hits
+    from .live_damage import _rules
+    sid = battle_data.canonical_skill(profile.get('skillId')).get('skill_id')
+    flat = percent = 0
+    for buff in captured_buffs(attacker):
+        for base_id in _raw_buffs().get(str(buff.get('id')), {}).get('buff_base_ids', []):
+            base = _buff_bases().get(str(base_id), {})
+            if base.get('buffbase_order') != 45:
+                continue
+            amount, targets, scaling, fixed = [p['params'] for p in base['buffbase_param']]
+            # Skill-specific listeners (e.g. 乘胜追击) are already replayed from cast history.
+            if targets != [0] and not (sid in (7130100, 7130130) and sid in targets):
+                continue
+            if hits == 1 and sid != 7060130:
+                from .skill_hits import base_hits, SOURCE_PARSED
+                if base_hits(_rules()[0], sid)[1] != SOURCE_PARSED and sid != 7130160:
+                    continue
+            layers = buff.get('layers')
+            if type(layers) is not int or layers < 0:
+                raise ValueError('连击修正层数未确认')
+            if not layers:
+                continue
+            if fixed != [0]:
+                if buff.get('id') == 28930003 and amount == [2]:
+                    return 2
+                raise ValueError('固定连击修正尚未核对')
+            if scaling == [1]:
+                percent += amount[0] * layers
+            elif scaling == [0]:
+                flat += amount[0] * layers
+            else:
+                raise ValueError('连击修正方式未确认')
+    return scaled_hits(hits, flat, percent)
+
+
+def _intrinsic_hits(attacker, profile, defender):
+    """Dynamic hits are counted before scaling per-hit estimates and references."""
     sid = battle_data.canonical_skill(profile.get("skillId")).get("skill_id", profile.get("skillId"))
     order = order_condition_spec(sid) if '_simulation_actor' not in attacker else None
     if order and order['op'] == 'damage.hits':
@@ -533,6 +980,56 @@ def resolved_hits(attacker, profile):
         if type(flag) is not bool:
             raise ValueError('连击数依赖出手顺序，请分别试算')
         return order['amount'] if flag else profile['hits']
+    if '_simulation_actor' not in attacker:
+        bonus = _slot_bonus(sid)
+        if bonus and bonus['hits']:
+            active = _slot_active(profile, bonus)
+            if active is None:
+                active = attacker.get('_preview_slot_hits')
+            if type(active) is not bool:
+                raise ValueError('连击数依赖技能位置，请分别试算')
+            return profile['hits'] + (bonus['hits'] if active else 0)
+        if sid in (7020510, 7030450, 7140270, 7180340):
+            if sid == 7140270:
+                from . import skill_history_runtime as history
+                term = _slot_rule(history._data(), sid)['components'][0]
+                count = _history_count(attacker, sid, 'responseSuccessCount')
+            else:
+                term = _mechanism(sid)['mechanism_components'][0]
+                count = _history_count(attacker, sid, 'skillDefeats' if sid == 7180340 else 'skillUseCounts')
+            return profile['hits'] + term['amount'] * count
+        if sid in (7180110, 7120280):
+            from . import mechanism_runtime as mechanisms
+            if sid == 7180110:
+                ratios = _hp_ratios(attacker)
+                if len({ratio < Fraction(1, 2) for ratio in ratios}) != 1:
+                    raise ValueError('当前生命区间跨越半血条件')
+                state = {'self': {'hp': ratios[0], 'max_hp': 1}}
+            else:
+                from .modifier_ledger import status_info
+                poison = _stacks(defender or {}, {'id': status_info('poison')['buff_id']})
+                state = {'opponent': {'statuses': {'poison': poison}}}
+            resolved = mechanisms._base(_mechanism(sid), state, {})
+            return resolved['operations'][0]['params']['hits']
+        if sid == 7150360:
+            return profile['hits'] + _choice_growth(attacker, sid)['hits.add']
+        if sid == 7060130:
+            return _refraction(attacker, profile)[1]
+        if sid == 7190260:
+            from . import mark_runtime
+            from .live_modifiers import _mark_specs
+            term = _slot_rule(mark_runtime._data(), sid)['components'][0]
+            if not defender or ('battleBuffs' not in defender and 'buffs' not in defender):
+                raise ValueError('多维击打缺少敌方当前印记')
+            layers = sum(n for n, spec in _mark_specs(defender).values() if spec['mark_id'] == 1035)
+            return term['hits'] + term['hits_per_star_layer'] * layers
+        if sid == 7130160:
+            if not _mechanism(sid):
+                raise ValueError('虫鸣的队伍规则缺失')
+            count = attacker.get('liveContext', {}).get('chorusCount')
+            if attacker.get('side') == 1 or type(count) is not int or count < 1:
+                raise ValueError('虫鸣需要已确认的己方全队携带数')
+            return count
     if sid != 7160280:
         return profile["hits"]
     from lab.cute_runtime import _data, alive_party_layers

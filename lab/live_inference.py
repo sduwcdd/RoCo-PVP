@@ -85,6 +85,14 @@ def damage_observation(caster, target, skill_id, damage, critical, turn, resolve
                 and battle_data.canonical_skill(m.get("skillId")).get("skill_id") ==
                 battle_data.canonical_skill(profile["skillId"]).get("skill_id")]
     profile["selectedSlot"] = selected[0] if len(selected) == 1 else None
+    if profile['skillId'] in (7070030, 7070200):
+        event["blocker"] = "相邻威力公式待实战校准，不能据此排除面板"
+        return enemy.pet_id, event
+    from .live_power import switch_condition
+    canonical = battle_data.canonical_skill(profile['skillId']).get('skill_id')
+    if switch_condition(canonical) or canonical in (7100130, 7100140, 7110240, 7180140):
+        event['blocker'] = '未确认本次换宠、蓄力、迸发或应对分支，不能据此排除面板'
+        return enemy.pet_id, event
     if critical:
         profile["combined"] *= 2
     event.update(dimension=dim, fixed_values=fixed_values, fixed_source=fixed_source,

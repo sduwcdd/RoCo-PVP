@@ -368,10 +368,14 @@ def repeat_release(member, *, turn, token):
     return [{'op': 'skill.repeat_release', 'target_member_id': member['member_id'], **deepcopy(event)}]
 
 
+def releases_after_departures(count):
+    return 1 + min(10, count)
+
+
 def repeat_count(member):
     row = _repeat_history(member)
     departures = [event for event in row['departures'] if event['carried']]
-    return 1 + min(10, len(departures))
+    return releases_after_departures(len(departures))
 
 
 def _random_row(program):

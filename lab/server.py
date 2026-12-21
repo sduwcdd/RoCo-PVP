@@ -109,6 +109,51 @@ BLOCKERS = [
 _SKILL_ICON_ALIAS = None
 
 
+def _advance_hud(now, *, refresh=False):
+    # The mobile backend also clears payload directly on a mode or stream change.
+    frames = HUD_SNAPSHOT.get("frames")
+    if not HUD_SNAPSHOT.get("payload"):
+        HUD_SNAPSHOT.pop("frames", None)
+    elif frames:
+        while len(frames) > 1 and frames[1][0] <= now:
+            frames.pop(0)
+            refresh = True
+        if refresh:
+            HUD_SNAPSHOT.update(at=time.time(), payload=hud_payload(frames[0][2]))
+
+
+def _publish_hud(payload, meta):
+    runtime = (payload or {}).get("runtime", {})
+    serial = runtime.get("moveSerial", 0)
+    with HUD_LOCK:
+        now = time.monotonic()
+        _advance_hud(now)
+        current = (HUD_SNAPSHOT.get("payload") or {}).get("runtime", {})
+        frames = HUD_SNAPSHOT.get("frames")
+        if not frames or not serial or current.get("sessionId") != runtime.get("sessionId") or serial < frames[-1][1]:
+            HUD_SNAPSHOT["frames"] = [(now, serial, payload)] if payload else []
+            HUD_SNAPSHOT.update(at=time.time() if payload else 0.0, payload=hud_payload(payload))
+        else:
+            due, previous, _ = frames[-1]
+            if previous == serial:
+                frames[-1] = (due, serial, payload)
+            else:
+                frames.append((max(now, due + 1.0) if previous else now, serial, payload))
+            _advance_hud(now, refresh=len(frames) == 1)
+        HUD_SNAPSHOT.update(source="rkpp-live", battle={
+            key: meta.get(key) for key in ("battle_id", "round", "finished")})
+
+
+def _preview_snapshot(feed):
+    # Preview the same state the player sees, with the original solver evidence.
+    with HUD_LOCK:
+        _advance_hud(time.monotonic())
+        frames = HUD_SNAPSHOT.get("frames")
+        if frames:
+            return frames[0][2]
+    return feed.snapshot()
+
+
 def hud_payload(payload):
     """Keep solver diagnostics server-side; the HUD only needs established results."""
     if not isinstance(payload, dict):
@@ -480,6 +525,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_body(200, status())
         elif path == "/api/hud/snapshot":
             with HUD_LOCK:
+                _advance_hud(time.monotonic())
                 at = HUD_SNAPSHOT["at"]
                 payload = HUD_SNAPSHOT["payload"]
             from lab.live_battle import shared_feed
@@ -648,7 +694,7 @@ class Handler(BaseHTTPRequestHandler):
                 from lab.live_damage import preview_bench
                 from lab.trait_runtime import query_scope
                 with query_scope():
-                    result = preview_bench(shared_feed().snapshot(), payload)
+                    result = preview_bench(_preview_snapshot(shared_feed()), payload)
                 self.send_body(200, result)
                 return
             if path == '/api/hud/preview-target':
@@ -658,7 +704,7 @@ class Handler(BaseHTTPRequestHandler):
                 if not isinstance(payload, dict):
                     raise ValueError('请求应为对象')
                 with query_scope():
-                    result = preview_target(shared_feed().snapshot(), payload)
+                    result = preview_target(_preview_snapshot(shared_feed()), payload)
                 self.send_body(200, result)
                 return
             self.send_body(200, update_belief(payload) if path == "/api/belief" else import_request(path, payload))
@@ -678,17 +724,7 @@ def _start_live_battle_feed(relay: str = "") -> None:
     except ImportError:
         return
 
-    def publish(payload, meta) -> None:
-        with HUD_LOCK:
-            HUD_SNAPSHOT["at"] = time.time() if payload is not None else 0.0
-            HUD_SNAPSHOT["payload"] = hud_payload(payload)
-            HUD_SNAPSHOT["source"] = "rkpp-live"
-            HUD_SNAPSHOT["battle"] = {
-                "battle_id": meta.get("battle_id"), "round": meta.get("round"),
-                "finished": meta.get("finished"),
-            }
-
-    shared_feed(on_snapshot=publish, base=relay).start()
+    shared_feed(on_snapshot=_publish_hud, base=relay).start()
 
 
 def main():

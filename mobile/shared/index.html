@@ -242,6 +242,7 @@ function describeConnection(data,device){
  if(data.error||['error','denied','revoked'].includes(device.state))return {title:'连接需要处理',detail:data.error||device.message||'请检查系统授权。',kind:'error'};
  if(!data.capture_running)return {title:device.state==='starting'?'正在建立本机采集':'准备好了，连接游戏吧',detail:device.state==='starting'?'等待系统完成网络授权。':'选择洛克王国：世界，开启采集后重新打开游戏。',kind:'idle'};
  if(mode==='pve')return {title:data.pve&&data.pve.ready?'当前敌方精灵已识别':'等待当前敌方精灵',detail:data.pve&&data.pve.notice||'进入 PVE 对战后，当前敌方精灵信息会自动更新。',kind:data.pve&&data.pve.ready?'ready':'waiting'};
+ if(data.waiting_for_battle)return {title:'正在等待下一局',detail:'本局数据不完整，已清除估算。采集仍在运行，下一局开场后自动恢复。',kind:'waiting'};
  if(data.battle_detected)return {title:data.battle_finished?'本局对战已结束':'对局已识别',detail:data.battle_finished?'可以切换查看本局精灵状态和回合记录。':'打开「对战」即可查看双方状态和技能。',kind:'ready'};
  if(data.active_key_flows)return {title:'握手已识别，等待对局',detail:'进入游戏对战后，精灵和技能信息会自动显示。',kind:'ready'};
  if(data.missing_key_records)return {title:'收到游戏流量，缺少登录握手',detail:'请完全退出游戏，再从助手打开游戏。仅切换到后台或直接进入对战，可能收不到握手。',kind:'waiting'};

@@ -16,6 +16,22 @@ function hud(side = "my", overrides = {}) {
   return context.hudTest;
 }
 
+test('mobile battle gaps explain why the next entry is required', async () => {
+  const state = {relay_ok:true, capture:{waiting_for_battle:true}};
+  const panel = hud('my', {fetch:async () => ({ok:true, json:async () => ({at:1, state, payload:null})})});
+  await panel.poll();
+  assert.match(panel.panel.innerHTML, /本局数据不完整.*等待下一局开场/);
+});
+
+test('reported slots stay in place when other moves have only observation order', () => {
+  const html = hud('enemy').skillRows({moves:[
+    {slot:3, skillId:7070110, skillName:'离子震荡'},
+    {slot:2, skillId:7070120, skillName:'传感器', observedOnly:true}
+  ]})
+  assert.equal((html.split('离子震荡')[0].match(/class="skill empty"/g) || []).length, 1)
+  assert.ok(html.indexOf('传感器') < html.indexOf('离子震荡'))
+})
+
 test('mobile title descriptions open on tap and preserve interactive controls',()=>{
   const clicks=[],dialogs=[];
   function node(tag){return {tag,style:{},events:{},children:[],setAttribute(){},
@@ -506,6 +522,19 @@ test("response estimates share one skill row, keep ranges and hit counts, and ne
   assert.match(rendered,/150–180\)×3/);assert.match(rendered,/秒！/);
   assert.doesNotMatch(rendered,/暴击|>200</);
   assert.match(api.skillRows({moves:[{name:"测试",damageNormal:10,damageResponse:{reason:"缺少能量"}}]}),/待核实/);
+});
+
+test("self-damage, release damage and defense counters keep their branch labels",()=>{
+  const api=hud();
+  const counter={perHitMin:162,perHitMax:162,hits:1};
+  const rendered=api.skillRows({moves:[
+    {slot:1,skillName:"硬门",damageNonDamaging:true,damageResponse:counter},
+    {slot:2,skillName:"灾厄",damageNormal:108,damageLabel:"自伤",damageResponse:counter},
+    {slot:3,skillName:"龙之爪牙",damageNormal:225,damageLabel:"蓄力后",damageHits:5,damagePerHitMin:45,damagePerHitMax:45}
+  ]});
+  assert.match(rendered,/未应对[^]*无伤害[^]*应对[^]*162/);
+  assert.match(rendered,/自伤[^]*108/);
+  assert.match(rendered,/蓄力后[^]*45[^]*×5/);
 });
 
 test("compact core preview shows response and actual matchup types with empty impossible rows",()=>{

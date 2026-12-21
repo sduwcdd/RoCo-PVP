@@ -133,6 +133,21 @@ test("overlay uses the shared HUD and unloads inactive panels", async () => {
   assert.deepEqual(app.calls, ["overlay"]);
 });
 
+test("a rejected battle waits for a new entry without pausing capture", async () => {
+  const app = mobile(true);
+  await app.run("refresh()");
+  Object.assign(app.status, {battle_detected:false, waiting_for_battle:true, active_key_flows:1});
+  await app.run("refresh()");
+  assert.equal(app.nodes.get("connection-summary").textContent, "正在等待下一局");
+  assert.equal(app.nodes.get("start-label").textContent, "停止采集");
+  assert.equal(app.pages[1].frames[0].src, undefined);
+  Object.assign(app.status, {battle_detected:true, waiting_for_battle:false, battle_round:1});
+  await app.run("refresh()");
+  assert.equal(app.nodes.get("connection-summary").textContent, "对局已识别");
+  assert.equal(app.pages[1].frames[0].src, "/hud-duel?side=my&touch=1");
+  assert.deepEqual(app.calls, []);
+});
+
 test("analysis pause stays distinct from VPN forwarding and clears stale battle panels", async () => {
   const app = mobile(true);
   await app.run("refresh()");

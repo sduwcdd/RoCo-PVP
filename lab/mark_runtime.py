@@ -146,6 +146,10 @@ def layer_count(member, mark_id=None):
                if m is not None and (mark_id is None or m["id"] == mark_id))
 
 
+def devotion_power(layers):
+    return 20 * layers
+
+
 def _devotion(member):
     values = member.get("team_devotion", {})
     if not isinstance(values, dict) or set(values) - DEVOTIONS:
@@ -554,7 +558,7 @@ def execute_mark_skill(program, state, context, *, damage_resolver=None, mark_da
                     power += bonus["power"]
                     hits += bonus["hits"]
                 devotion = deepcopy(_devotion(current["self"])) if component.get("devotion_consumer") else {}
-                power += 20 * devotion.get("power", 0)
+                power += devotion_power(devotion.get("power", 0))
                 hits += devotion.get("hits", 0)
                 params = {"kind": component["kind"], "type": component["type"], "power": power}
                 if hits > 1:

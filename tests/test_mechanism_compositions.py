@@ -79,12 +79,17 @@ class MechanismCompositionTests(unittest.TestCase):
             mechanisms.execute(program, self.actors(), {**_fragment(program), 'turn': 1})
 
     def test_public_action_path_resolves_status_response_and_four_hits(self):
-        from tests.test_mechanism_integration import MechanismIntegrationTests
-        fixture = MechanismIntegrationTests()
-        fixture.catalog = self.catalog
-        fixture.normal_form = next(row['id'] for row in self.catalog['forms'] if row['types'] == ['普通系'])
-        state = fixture.prepare([7020460], [7020620])
-        out = fixture.act(state, fixture.skill(), fixture.skill())
+        from lab.simulation import DEFAULT_SETTINGS, simulation_request
+        form = next(row['id'] for row in self.catalog['forms'] if row['types'] == ['普通系'])
+        teams = {side: [{'form_id': form, 'move_ids': [sid]} for _ in range(6)]
+                 for side, sid in [('my', 7020460), ('opponent', 7020620)]}
+        def request(operation, **payload):
+            return simulation_request('/api/simulation/' + operation, {'settings': DEFAULT_SETTINGS, **payload}, self.catalog)
+        state = request('prepare', teams=teams)['state']
+        for team in state['teams'].values():
+            team['members'][0].update(hp=10000, max_hp=10000)
+        out = request('act', state=state, actions={side: {'kind': 'skill', 'slot': 0} for side in ('a', 'b')})
+        self.assertEqual(out['status'], 'applied', out['blockers'])
         self.assertEqual(len([e for e in out['events'] if e['op'] == 'damage' and e.get('skill_id') == 7020460]), 4)
         self.assertEqual(out['state']['turn'], state['turn'] + 1)
         self.assertFalse(out['training_eligible'])

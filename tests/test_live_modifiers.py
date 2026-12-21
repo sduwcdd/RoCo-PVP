@@ -224,9 +224,13 @@ class CurrentEffectPreviewTests(unittest.TestCase):
 
     def test_snow_bear_combines_existing_stars_once_and_checks_freeze_conditions(self):
         bear = pet(petBaseId=3457, effectiveTraitId=200205)
-        target = pet(battleBuffs=[{"id": 28910337, "layers": 3}, {"id": 20940011, "layers": 98}])
+        target = pet(battleBuffs=[{"id": 28910337, "layers": 3}, {"id": 20940010, "layers": 98}])
         row = snow_bear_trait_damage(bear, target)
         self.assertEqual((row["freezeLayers"], row["addedStarLayers"], row["totalStarLayers"]), (3, 1, 99))
+        # The independent 星陨 occupies its own instance and does not cap the normal stack.
+        independent = pet(battleBuffs=[{"id": 28910337, "layers": 3}, {"id": 20940011, "layers": 98}])
+        separate = snow_bear_trait_damage(bear, independent)
+        self.assertEqual((separate["addedStarLayers"], separate["totalStarLayers"]), (3, 3))
         self.assertIsNone(snow_bear_trait_damage(pet(), target))
         self.assertIsNone(snow_bear_trait_damage({**bear, "effectiveTraitId": 0}, target))
         self.assertIsNone(snow_bear_trait_damage(bear, pet(battleBuffs=[])))

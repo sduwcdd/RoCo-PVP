@@ -343,6 +343,93 @@ class LivePowerTests(unittest.TestCase):
         self.assertFalse(bounded["exact"])
         self.assertIn("当前生命", quote(7040460, defender=pet(currentHp=None))["reason"])
 
+    def test_move_bonuses_follow_reported_slots_and_bound_observation_order(self):
+        for mid, slot, low, high in [(7070010, 1, 45, 105), (7070040, 1, 70, 160),
+                                     (7070110, 3, 90, 130), (7070140, 3, 70, 100)]:
+            with self.subTest(skill=mid):
+                self.assertEqual(quote(mid, slot=slot)['normal'], nominal(mid, high))
+                self.assertEqual(quote(mid, slot=2)['normal'], nominal(mid, low))
+                hidden = quote(mid, slot=slot, observedOnly=True)
+                self.assertEqual([hidden['normalMin'], hidden['normalMax']], [nominal(mid, low), nominal(mid, high)])
+        for slot in range(1, 5):
+            hits = 3 if slot in (1, 3) else 2
+            row = quote(7070120, slot=slot)
+            self.assertEqual((row['hits'], row['normal']), (hits, nominal(7070120, 20) * hits))
+        unknown = quote(7070120, observedOnly=True)
+        self.assertEqual(unknown['hitCountRange'], [2, 3])
+        self.assertEqual([b['hits'] for b in unknown['conditionScenarios']], [2, 3])
+
+    def test_adjacent_uses_current_powers_without_wrap_or_hidden_slots(self):
+        for mid, expected in [(7070030, 78), (7070200, 36)]:
+            actor = pet(side=0, carriedSkillIds=[7070010, mid, 7070110, 0])
+            self.assertEqual(quote(mid, actor, slot=2)['normal'], nominal(mid, expected))
+            self.assertIn('reason', quote(mid, {**actor, 'side': 1}, slot=2))
+            self.assertIn('reason', quote(mid, actor, observedOnly=True))
+            self.assertIn('reason', quote(mid, pet(carriedSkillIds=[mid, 7070010, 7070110, 0])))
+            self.assertIn('reason', quote(mid, pet(carriedSkillIds=[7070010, mid, 7070030, 0]), slot=2))
+        actor = pet(carriedSkillIds=[7070010, 7070250, 7070110, 7070140])
+        self.assertEqual(quote(7070010, actor)['normal'], nominal(7070010, 115))
+        self.assertEqual(quote(7070140, actor, slot=4)['normal'], nominal(7070140, 70))
+        self.assertEqual(quote(7070010, {**actor, 'side': 1})['normal'], nominal(7070010, 105))
+
+    def test_tracker_requotes_all_four_slots_and_keeps_unknown_sensor_hits_separate(self):
+        from lab.live_battle import BattleTracker
+        from tests.test_live_battle import cast
+        def record(pid, ids):
+            return {'battle_inside_pet_info': {'pet_id': pid, 'base_conf_id': 3001, 'pos': 1,
+                'battle_attr': [0, 400, 200, 200, 100, 100, 200],
+                'skill_round_data': [{'pos': i, 'skill_id': mid} for i, mid in enumerate(ids, 1)]},
+                'battle_common_pet_info': {'level': 60}}
+        tracker = BattleTracker()
+        initial = [7070010, 7070040, 7070110, 7070120]
+        shifted = [7070040, 7070010, 7070120, 7070110]
+        tracker.handle_event('0x1316', {'init_info': {'battle_id': 1, 'player_team': [{'pets': [record(1, initial)]}],
+                                                       'enemy_team': [{'pets': [record(401, [])]}]}})
+        cast(tracker, 401, 707012000, '传感器')
+        for ids, damage in [(initial, [189, 126, 234, 72]), (shifted, [288, 81, 108, 162])]:
+            tracker._refresh_pet(tracker.teams[0][0], record(1, ids)['battle_inside_pet_info'], {})
+            runtime = tracker.snapshot()['runtime']
+            moves = runtime['myTeam'][0]['moves']
+            self.assertEqual([m['skillId'] for m in moves], ids)
+            self.assertEqual([m['damageNormal'] for m in moves], damage)
+            enemy = runtime['enemyTeam'][0]['moves']
+            self.assertEqual(len(enemy), 1)
+            self.assertEqual([b['hits'] for b in enemy[0]['damageConditionScenarios']], [2, 3])
+
+    def test_transmission_tracks_only_actual_permutations_once_per_turn(self):
+        from lab.live_battle import BattleTracker
+        from tests.test_live_battle import enter
+        tracker = BattleTracker()
+        enter(tracker, 32)
+        member = tracker.teams[0][0]
+        ids = [7070020, 7070070, 7070010, 7070110]
+        def update(order):
+            tracker._refresh_pet(member, {'skill_round_data': [
+                {'pos': pos, 'skill_id': ids[i]} for pos, i in enumerate(order, 1)]}, {})
+        update([0, 1, 2, 3])
+        self.assertFalse(member.skill_use_history_complete)
+        member.skill_use_history_complete = True
+        update([2, 1, 0, 3])
+        self.assertFalse(member.gear_move_rounds)
+        for mid in (7070020, 7070070):
+            tracker._apply_perform_item({'skill_cast': {'caster_id': 1, 'skill_id': mid * 100}})
+        update([0, 1, 2, 3])
+        update([2, 1, 0, 3])
+        self.assertEqual(member.gear_move_rounds, {1})
+        tracker._set_round(2)
+        update([2, 1, 3, 0])
+        payload = member.to_payload(hide_unobserved=False, observed={})
+        self.assertEqual(payload['carriedSkillIds'], [ids[i] for i in [2, 1, 3, 0]])
+        self.assertTrue(payload['skillUseHistoryComplete'])
+        self.assertEqual(payload['gearMoveCount'], 2)
+        self.assertEqual(quote(7070020, {**pet(), **{k:payload[k] for k in (
+            'carriedSkillIds', 'gearMoveCount', 'skillUseHistoryComplete', 'neighborGrantCounts')}}, slot=4)['normal'],
+            nominal(7070020, 120))
+        self.assertNotIn('gearMoveCount', member.to_payload(hide_unobserved=True, observed={}))
+        self.assertIn('reason', quote(7070020, pet(skillUseHistoryComplete=False)))
+        update([1, 1, 3, 0])
+        self.assertFalse(member.skill_use_history_complete)
+
     def test_magnetic_burst_reads_real_slot_not_opponent_observation_order(self):
         self.assertEqual(quote(7070140, slot=1)["normal"], nominal(7070140, 100))
         self.assertEqual(quote(7070140, slot=2)["normal"], nominal(7070140, 70))

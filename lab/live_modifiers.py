@@ -51,7 +51,13 @@ def validate_damage_support(attacker, defender, skill_id, profile):
     row = gates["moves"].get(str(sid))
     if row:
         verify("moves", sid, row)
-        raise ValueError(f"{row['name']}：{row['reason']}；暂不用于伤害估计或伤害反推")
+        # Only the HUD's explicitly labelled release cases can use these source-bound values.
+        # Inversion and simulations still require observed trigger/charge evidence.
+        from .live_power import conditional_release
+        release = conditional_release(sid)
+        if not (profile.get('_release_projection') is True and '_simulation_actor' not in attacker
+                and (release or sid == 7100390) and profile.get('skillId') == sid):
+            raise ValueError(f"{row['name']}：{row['reason']}；暂不用于伤害估计或伤害反推")
     levels = {}
     for role, pet in (("attacker", attacker), ("defender", defender)):
         if "_simulation_actor" in pet:
@@ -620,12 +626,9 @@ def _base_damage_profile(attacker, defender, skill_id, profile):
         skill_type = profile.get("skillType")
     info = battle_data.skill_info(skill_id)
     skill = {"id": skill_id, "type": skill_type, "kind": profile["kind"], "energy": info.get("energy")}
-    from .live_power import source_power, choice_damage_parameters
+    from .live_power import source_power, choice_damage_parameters, adjacent_bonus
     source_powers, intrinsic_factors = source_power(attacker, defender, skill_id, profile)
-    if '_simulation_actor' not in attacker:
-        from .user_skill_extensions import native_per_type_power_bounds
-        bonuses = native_per_type_power_bounds(attacker)
-        source_powers = sorted({power + bonus for power in source_powers for bonus in bonuses})
+    neighbor_power = 0 if '_simulation_actor' in attacker else adjacent_bonus(attacker, skill_id, profile)
     choice_params = choice_damage_parameters(attacker, defender, skill_id, profile)
     choice_factors = sorted({factor for p in (choice_params or []) for factor in p['preview_power_factors']}) or [1]
     if profile.get("damageRule") == 38:
@@ -639,6 +642,10 @@ def _base_damage_profile(attacker, defender, skill_id, profile):
         defense_values, _ = panel_candidates(defender, key, attacker)
         source_powers = sorted({rule_power({stat: a}, {stat: d}, skill_id, profile["power"])
                                 for a in attack_values for d in defense_values})
+    if '_simulation_actor' not in attacker:
+        from .user_skill_extensions import native_per_type_power_bounds
+        bonuses = native_per_type_power_bounds(attacker)
+        source_powers = sorted({power + bonus for power in source_powers for bonus in bonuses})
     skip = _represented_trait_buffs(owner, attacker, ["powerPercent", "flatPowerBonus"])
     observed_power_buff = None
     if (weather is None and attacker.get("liveContext", {}).get("weatherId") is None
@@ -673,7 +680,7 @@ def _base_damage_profile(attacker, defender, skill_id, profile):
             from .user_skill_extensions import bound_skill_power
             source_power = bound_skill_power(owner, skill_id,
                 attacker.get("_execution_context", {}).get("selected_skill_slot"), source_power)
-        power = (source_power + flat) * (1 + percent / 100)
+        power = (source_power + flat) * (1 + percent / 100) + neighbor_power
         if "_simulation_actor" in attacker:
             from . import pressure_runtime, adjacent_power_aura_runtime, mechanism_runtime
             execution = attacker.get("_execution_context", {})
@@ -732,6 +739,12 @@ def _base_damage_profile(attacker, defender, skill_id, profile):
         and str(m["trait_id"]) not in weather_runtime.rules().get("trait_modifiers", {})]
     from .live_power import specification
     power_spec = specification(skill_id) or {}
+    if neighbor_power:
+        result['effects']['adjacent_power'] = neighbor_power
+    if skill_id in (7070030, 7070200):
+        from .adjacent_power_runtime import POLICY
+        result['effects'].update(intrinsic_power_source=POLICY,
+            intrinsic_power_uncertainty='按左右技能当前威力估算，差值取绝对值，向下取整，待实战校准')
     if profile.get('damageRule') == 38:
         from .power_rule_runtime import stat_difference_candidate
         candidate = stat_difference_candidate()

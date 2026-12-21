@@ -360,8 +360,19 @@ class _Pet:
         self.power_history_inference = {}
         self.power_history_issues = {}
         self.skill_use_counts = {}
+        self.skill_defeats = {}
+        self.departure_count = 0
+        self.water_wave_armed = False
+        self.water_wave_rounds = 0
+        self.fire_uses_since_warm = 0
+        self.resisted_attacks = 0
+        self.gear_armed = False
+        self.gear_move_rounds = set()
+        self.neighbor_grants = {}
         self.skill_type_use_counts = {}
         self.attack_rounds = set()
+        self.status_rounds = set()
+        self.response_rounds = set()
         self.last_move_round = None
         self.conditional_power_counts = {}
         self.response_success_count = 0
@@ -479,7 +490,23 @@ class _Pet:
                     fields.pop(key, None)
         return changed
 
-    def refresh_stats(self, inside: dict, common: dict) -> None:
+    def record_position_effect(self, skill_id, response_success):
+        if self.side != 0 or skill_id not in (7070020, 7070070):
+            return
+        slots = {s['slot']: s.get('skill_id') for s in self.skills}
+        positions = [pos for pos, mid in slots.items() if mid == skill_id]
+        if len(positions) != 1:
+            return
+        if skill_id == 7070020:
+            self.gear_armed = True
+            return
+        from .adjacent_power_aura_runtime import neighbours
+        for index in neighbours(positions[0] - 1):
+            mid = slots.get(index + 1)
+            if mid:
+                self.neighbor_grants.setdefault(str(mid), [0, 0])[int(response_success)] += 1
+
+    def refresh_stats(self, inside: dict, common: dict, *, round_no=None) -> None:
         self.apply_kill_info(inside)
         base_id = inside.get("base_conf_id")
         form_changed = type(base_id) is int and base_id > 0 and base_id != self.base_conf_id
@@ -537,12 +564,19 @@ class _Pet:
             slots = {s["slot"]: s for s in self.skills}
             slots.update({s["slot"]: s for s in _skill_slots(inside)})
             if [(s["slot"], s.get("skill_id")) for s in self.skills] != [(pos, slots[pos].get("skill_id")) for pos in sorted(slots)]:
-                # Copied/exchanged slots may carry a different growth history.
-                self.entry_count = None
-                self.skill_use_history_complete = False
-                self.history_incomplete_reason = '技能槽发生变化，无法确认新技能携带前的累计历史'
                 old_ids = [battle_data.canonical_skill(s.get('skill_id')).get('skill_id') for s in self.skills]
-                new_ids = [battle_data.canonical_skill(s.get('skill_id')).get('skill_id') for s in slots.values()]
+                new_ids = [battle_data.canonical_skill(slots[i].get('skill_id')).get('skill_id') for i in sorted(slots)]
+                # A permutation preserves skill histories. Copies and ambiguous exchanges do not.
+                if (len(set(old_ids)) == len(old_ids) == len(new_ids) and all(old_ids)
+                        and set(old_ids) == set(new_ids) and {s['slot'] for s in self.skills} == slots.keys()):
+                    if (self.gear_armed and 7070020 in old_ids and old_ids.index(7070020) != new_ids.index(7070020)
+                            and type(round_no) is int and round_no >= 1):
+                        self.gear_move_rounds.add(round_no)
+                else:
+                    self.entry_count = None
+                    self.skill_use_history_complete = False
+                    self.gear_armed = False
+                    self.history_incomplete_reason = '技能槽发生变化，无法确认新技能携带前的累计历史'
                 self.power_history_inference = {mid: row for mid, row in self.power_history_inference.items()
                     if old_ids.count(int(mid)) == new_ids.count(int(mid)) == 1}
             self.skills = [slots[pos] for pos in sorted(slots)]
@@ -777,14 +811,24 @@ class _Pet:
             "enteredTurn": self.entered_turn,
             "entryActionCount": self.entry_action_count,
             "entryCount": self.entry_count,
+            "departureCount": self.departure_count if self.entry_count is not None else None,
             "observedEntryCount": self.observed_entry_count,
             "observedFirstActions": list(self.observed_first_actions),
             "powerHistoryInference": deepcopy(self.power_history_inference),
             "powerHistoryIssues": dict(self.power_history_issues),
             "entryHistoryComplete": self.entry_count is not None,
             "skillUseCounts": dict(self.skill_use_counts),
+            "skillDefeats": dict(self.skill_defeats),
+            "directDefeats": sum(self.skill_defeats.values()),
+            "fireUsesSinceWarm": self.fire_uses_since_warm,
+            "waterWaveRounds": self.water_wave_rounds,
+            "resistedAttacks": self.resisted_attacks,
+            **({"gearMoveCount": len(self.gear_move_rounds),
+                "neighborGrantCounts": deepcopy(self.neighbor_grants)} if self.side == 0 and not hide_unobserved else {}),
             "conditionalPowerCounts": dict(self.conditional_power_counts),
             "observedAttackRounds": sorted(self.attack_rounds),
+            "statusRounds": sorted(self.status_rounds),
+            "responseRounds": sorted(self.response_rounds),
             "lastMoveRound": self.last_move_round,
             "skillTypeUseCounts": deepcopy(self.skill_type_use_counts),
             "skillUseHistoryComplete": self.skill_use_history_complete,
@@ -850,10 +894,14 @@ class BattleTracker:
     """按顺序吃战斗消息，随时能吐出一份对局快照。"""
 
     def __init__(self) -> None:
+        self.before_move = None
         self.reset()
 
     def reset(self) -> None:
         self.battle_id: Any = None
+        self.move_serial = 0
+        self._warm_before = {}
+        self._resisted_targets = set()
         self.round: int | None = None
         self.max_round: int | None = None
         self.weather_id: Any = None
@@ -1378,7 +1426,6 @@ class BattleTracker:
                 del self.pending_pets[:-20]
         cast = _as_dict(item.get("skill_cast"))
         if cast:
-            self.speed_order.cast(self, item)
             caster = self._pet_by_id.get(str(cast.get("caster_id")))
             skill_id = cast.get("skill_id")
             skill_name = cast.get("skill_name") or ""
@@ -1395,6 +1442,13 @@ class BattleTracker:
             elif signature in self._pre_casts:
                 self._pre_casts.discard(signature)
                 duplicate = True
+            if (caster is not None and is_move and not duplicate and not item.get("group_ref")
+                    and item.get("is_group_head", True) and not item.get("cast_moment")):
+                if self.before_move is not None:
+                    self.before_move()
+                self.move_serial += 1
+                self._resisted_targets.clear()
+            self.speed_order.cast(self, item)
             if caster is not None:
                 if is_move and not duplicate:
                     self._remember_power_context(caster, cast, skill_info['skill_id'])
@@ -1422,6 +1476,7 @@ class BattleTracker:
                         self._cast_response_before[(str(caster.pet_id), history_id)] = caster.response_success_count
                         if response_success:
                             caster.response_success_count += 1
+                            caster.response_rounds.add(self.round)
                     if not duplicate:
                         from lab import live_power
                         spec = live_power.specification(skill_info["skill_id"])
@@ -1432,15 +1487,25 @@ class BattleTracker:
                                 caster.conditional_power_counts[history_id] = previous_count + 1
                         if skill_info.get("kind") in ("physical", "magical", "higher"):
                             caster.attack_rounds.add(self.round)
-                        elif skill_info.get("kind") not in ("status", "defense"):
+                        elif skill_info.get("kind") == "status":
+                            caster.status_rounds.add(self.round)
+                        elif skill_info.get("kind") != "defense":
                             caster.skill_use_history_complete = False
                         caster.last_move_round = self.round
                         caster.skill_use_counts[history_id] = count + 1
+                        caster.record_position_effect(skill_info["skill_id"], response_success)
+                        if history_id == '7050300':
+                            caster.water_wave_armed = True
                         from lab import weather_runtime
                         skill_type = next((name + '系' for name, code in battle_data.TYPE_CODES.items()
                                            if code == skill_info.get('type_code')), None)
                         skill_type = weather_runtime.resolved_skill_type(self.live_weather, skill_info['skill_id'], skill_type)
                         if skill_type:
+                            if history_id == '7040690':
+                                self._warm_before[str(caster.pet_id)] = caster.fire_uses_since_warm
+                                caster.fire_uses_since_warm = 0
+                            elif skill_type == '火系':
+                                caster.fire_uses_since_warm += 1
                             types = caster.skill_type_use_counts.setdefault(history_id, {})
                             types[skill_type] = types.get(skill_type, 0) + 1
                         else:
@@ -1524,6 +1589,10 @@ class BattleTracker:
                         payload["entryActionCount"] = max(0, payload["entryActionCount"] - 1)
                     if label == "attacker":
                         source_id = str(battle_data.canonical_skill(damage.get("source_id")).get("skill_id", damage.get("source_id")))
+                        if source_id == '7040690':
+                            payload['fireUsesSinceWarm'] = self._warm_before.get(str(member.pet_id))
+                        if source_id in ('7020430', '7020580'):
+                            payload['lastMoveRound'] = None
                         before = self._cast_use_before.get((str(member.pet_id), source_id))
                         if before is not None:
                             payload["skillUseCounts"][source_id] = before
@@ -1609,6 +1678,7 @@ class BattleTracker:
                     changed = True
             if _pos_is_field(entry.get("pos")):
                 changed = self._confirm_active(pet) or changed
+            previous_hp = pet.hp
             hp_result = entry.get("hp_result")
             if hp_result is not None:
                 pet.apply_hp(hp_result)
@@ -1641,6 +1711,13 @@ class BattleTracker:
             if item.get("type") == 4 and damage_event is not None and str(pet.pet_id) == str(damage.get("target_id")):
                 if entry.get("damage_result") is not None:
                     damage_event["damageFinal"] = _signed(entry["damage_result"])
+                    if (caster is not None and caster.side != pet.side and source_info.get('category') == 1
+                            and (damage_event["damageFinal"] or 0) > 0 and damage.get('is_hit') is not False):
+                        mid = battle_data.canonical_skill(source_id).get('skill_id')
+                        if previous_hp and previous_hp > 0 and pet.hp == 0 and mid:
+                            key = str(mid)
+                            caster.skill_defeats[key] = caster.skill_defeats.get(key, 0) + 1
+                        self._record_resisted(caster, pet, source_id)
                 if entry.get("original_damage") is None:
                     continue
                 damage_event["damage"] = _signed(entry["original_damage"])
@@ -1670,8 +1747,25 @@ class BattleTracker:
                 changed = self._update_party_life(side, _as_dict(update["role_simple"])) or changed
         return changed
 
+    def _record_resisted(self, caster, pet, source_id):
+        # Count a skill once, never one resistance per segment.
+        key = (str(caster.pet_id), str(pet.pet_id), source_id)
+        if key in self._resisted_targets or pet.resisted_attacks is None:
+            return
+        self._resisted_targets.add(key)
+        from . import live_damage, weather_runtime
+        try:
+            info = live_damage.skill_math(source_id, caster.base_conf_id, pet.base_conf_id)
+            skill_type = weather_runtime.resolved_skill_type(self.live_weather, source_id, info.get('skillType'))
+            if (info.get('reason') or skill_type != info.get('skillType') or not self.move_serial):
+                pet.resisted_attacks = None
+            elif 0 < info['multiplier'] < 1:
+                pet.resisted_attacks += 1
+        except (ValueError, TypeError, KeyError, OSError):
+            pet.resisted_attacks = None
+
     def _refresh_pet(self, pet, inside, common):
-        pet.refresh_stats(inside, common)
+        pet.refresh_stats(inside, common, round_no=self.round)
         self._clear_stale_panels(pet.pet_id)
 
     def _set_history_origin(self, pet: _Pet) -> None:
@@ -1690,6 +1784,18 @@ class BattleTracker:
             pet.observed_entry_count += 1
         if self.active[pet.side] == pet.roster_index:
             return False
+        previous = self.active[pet.side]
+        if previous is not None and 0 <= previous < len(self.teams[pet.side]):
+            outgoing = self.teams[pet.side][previous]
+            outgoing.gear_armed = outgoing.water_wave_armed = False
+            # Replacements after a defeat do not count as a departure for 感电.
+            if was_confirmed and outgoing.departure_count is not None:
+                dead = self._party_dead_status.get(str(outgoing.pet_id))
+                if dead is not True and outgoing.hp != 0:
+                    if outgoing.hp is None:
+                        outgoing.departure_count = None
+                    else:
+                        outgoing.departure_count += 1
         self.active[pet.side] = pet.roster_index
         self.timeline.append({"round": self.round, "kind": "switch", "side": pet.side,
                               "petId": pet.pet_id, "petName": pet.display_name(),
@@ -1722,6 +1828,10 @@ class BattleTracker:
         return True
 
     def _set_round(self, round_no):
+        if isinstance(self.round, int) and round_no > self.round:
+            for member in self._pet_by_id.values():
+                if member.water_wave_armed:
+                    member.water_wave_rounds += round_no - self.round
         if isinstance(self.round, int) and round_no > self.round and self.live_weather:
             from lab.weather_runtime import advance_weather
             for turn in range(self.round, round_no):
@@ -1786,6 +1896,8 @@ class BattleTracker:
             if event not in bucket:
                 bucket.append(event)
                 self._configuration_cache.pop(str(pet_id), None)
+        if caster.side == target.side or event.get('blocker'):
+            return
         if self.is_npc_battle or caster.base_conf_id in _LEVEL_FORMS or target.base_conf_id in _LEVEL_FORMS:
             # The shortcut below cannot invert level traits. Their constraints use the shared forward query above.
             return
@@ -1795,6 +1907,13 @@ class BattleTracker:
         except (OSError, ValueError, KeyError, ImportError):   # 规则不可用就不学
             return
         if mathinfo.get("reason") or mathinfo.get("damageRule") not in (None, 0, 15):
+            return
+        # The legacy shortcut only knows base power. Dynamic skills use the shared query above.
+        sid = battle_data.canonical_skill(skill_id).get("skill_id")
+        if (sid in (7020430, 7020440, 7020580, 7020980, 7021150, 7040210, 7040250, 7040620, 7040690,
+                    7050300, 7050390, 7050480, 7060130, 7070010, 7070020, 7070040, 7070110, 7070140,
+                    7070220, 7070280, 7110180, 7110210, 7130100, 7130130, 7150360, 7160150, 7170120, 7021230)
+                or caster.side == 0 and any(s.get("skill_id") in (7070070, 7070250) for s in caster.skills)):
             return
         kind = mathinfo.get("kind")
         if kind == "physical":
@@ -1980,6 +2099,8 @@ class BattleTracker:
             side = 0 if team is my_team else 1
             context = {"turn": self.round, "weather": self.live_weather, "weatherId": self.weather_id, "rosters": {"self": roster(team), "opponent": roster(other)},
                        **self._party_counts_context(side)}
+            if side == 0 and all(len(p.skills) == 4 for p in self.teams[0]):
+                context['chorusCount'] = sum(p['carriedSkillIds'].count(7130160) for p in team)
             for entry in team:
                 entry["liveContext"] = context
                 entry["coreMagicSkillId"] = self.core_magic_skill_ids[entry["side"]]
@@ -2124,6 +2245,8 @@ class BattleTracker:
                 move = by_slot.get(item.get("slot"))
                 if not move:
                     continue
+                move['damageLabel'] = item.get('damageLabel')
+                move['damageResponse'] = item.get('response')
                 move['damageChoices'] = item.get('choices')
                 move['damageTraitScenarios'] = item.get('traitScenarios')
                 move['damageConditionScenarios'] = item.get('conditionScenarios')
@@ -2139,8 +2262,6 @@ class BattleTracker:
                     # 不是随机浮动，新前端不要把它当区间渲染。
                     move["damageRange"] = [item["normal"], item.get("critical", item["normal"])]
                     move["damagePct"] = [item.get("normalPct"), item.get("criticalPct")]
-                    if item.get("hits", 1) > 1:
-                        move["damageHits"] = item["hits"]
                     if item.get("lethal"):
                         move["lethal"] = True
                 else:
@@ -2150,12 +2271,10 @@ class BattleTracker:
                     move["damageNormalRange"] = True
                     move["damageCriticalMin"] = item.get("criticalMin")
                     move["damageCriticalMax"] = item.get("criticalMax")
-                    move["damageHits"] = item.get("hits", 1)
                     move["lethal"] = item.get("lethal", False)
                 if not item.get("reason"):
                     move.update(damagePerHitMin=item["perHitMin"], damagePerHitMax=item["perHitMax"],
                                 damageHits=item["hits"], damageEffects=item.get("effects"), oneShot=item.get("oneShot", False),
-                                damageResponse=item.get("response"),
                                 damageReferenceMin=item.get("referenceMin"), damageReferenceMax=item.get("referenceMax"),
                                 damageReferencePerHitMin=item.get("referencePerHitMin"),
                                 damageReferencePerHitMax=item.get("referencePerHitMax"),
@@ -2182,6 +2301,8 @@ class BattleTracker:
                 move = by_skill.get(item.get("skillId"))
                 if not move:
                     continue
+                move['damageLabel'] = item.get('damageLabel')
+                move['damageResponse'] = item.get('response')
                 move['damageChoices'] = item.get('choices')
                 move['damageTraitScenarios'] = item.get('traitScenarios')
                 move['damageConditionScenarios'] = item.get('conditionScenarios')
@@ -2204,13 +2325,10 @@ class BattleTracker:
                     move["damageCriticalMax"] = item.get("criticalMax")
                     if item.get("atkRange"):
                         move["damageAtkRange"] = item["atkRange"]
-                if item.get("hits", 1) > 1:
-                    move["damageHits"] = item["hits"]
                 if item.get("lethal"):
                     move["lethal"] = True
                 move.update(damagePerHitMin=item["perHitMin"], damagePerHitMax=item["perHitMax"],
                             damageHits=item["hits"], damageEffects=item.get("effects"), oneShot=item.get("oneShot", False),
-                            damageResponse=item.get("response"),
                                 damageReferenceMin=item.get("referenceMin"), damageReferenceMax=item.get("referenceMax"),
                                 damageReferencePerHitMin=item.get("referencePerHitMin"),
                                 damageReferencePerHitMax=item.get("referencePerHitMax"),
@@ -2248,6 +2366,7 @@ class BattleTracker:
             "source": "rkpp-live",
             "runtime": {
                 "sessionId": str(self.battle_id or ""),
+                "moveSerial": self.move_serial,
                 "battleId": self.battle_id,
                 # PVP 不触发暴击；野外/NPC 才有。前端据此决定要不要摆出暴击值。
                 "mode": "world" if self.is_npc_battle else "pvp",
@@ -2472,7 +2591,10 @@ class LiveBattleFeed:
         self._more_pending = False
         from lab.trait_runtime import query_scope
         with query_scope():
-            return self._poll_once()
+            try:
+                return self._poll_once()
+            finally:
+                self.tracker.before_move = None
 
     def set_world_stars(self, request):
         """Queue a user assumption; only the feed thread mutates its tracker."""
@@ -2551,6 +2673,22 @@ class LiveBattleFeed:
         self._more_pending = len(rows) >= limit
         started = _time.perf_counter()
 
+        # Several casts (and their damage packets) can arrive in a single relay read.
+        # Retain only intermediate HUD views. The live feed and archive never wait.
+        frames = []
+        start = (self.tracker.battle_id, self.tracker.move_serial)
+
+        def before_move():
+            if self.tracker.move_serial and start != (self.tracker.battle_id, self.tracker.move_serial):
+                try:
+                    frame = deepcopy(self.tracker.snapshot())
+                    if frame:
+                        frames.append(frame)
+                except Exception as exc:
+                    self.last_error = f"HUD frame: {exc}"
+
+        if self.on_snapshot and not self._more_pending and (self.cursor or len(rows) < self.page):
+            self.tracker.before_move = before_move
         changed = False
         for row in rows:
             if not isinstance(row, dict):
@@ -2591,7 +2729,13 @@ class LiveBattleFeed:
         self.processing_ms = round((_time.perf_counter() - started) * 1000, 2)
         if self.on_snapshot is not None:
             try:
-                self.on_snapshot(payload, self.state())
+                meta = self.state()
+                for frame in frames:
+                    runtime = frame['runtime']
+                    if runtime['sessionId'] == payload['runtime']['sessionId']:
+                        runtime['snapshotToken'] = f"{self.snapshot_at}/{runtime['moveSerial']}"
+                        self.on_snapshot(frame, meta)
+                self.on_snapshot(payload, meta)
             except Exception as exc:
                 self.last_error = f"on_snapshot: {exc}"
         return payload

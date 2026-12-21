@@ -39,6 +39,11 @@ def programs(catalog):
     return result
 
 
+def power_at_cost(row, cost):
+    delta = max(0, (cost - row['record']['energy']) * row['direction'])
+    return row['record']['power'] + delta * row['power_per_cost']
+
+
 def resolve(program, context):
     config = rules()
     row = config['skills'].get(str(program.get('game_id')))
@@ -58,8 +63,7 @@ def resolve(program, context):
     cost = context.get('health_payment', {}).get('total_cost', context.get('resolved_energy_cost'))
     if type(cost) is not int or cost < 0:
         raise ValueError('Derived power requires final total cost before energy substitution')
-    delta = max(0, (cost - row['record']['energy']) * row['direction'])
     result = deepcopy(program)
     for operation in result['operations']:
-        operation['params']['power'] = row['record']['power'] + delta * row['power_per_cost']
+        operation['params']['power'] = power_at_cost(row, cost)
     return result

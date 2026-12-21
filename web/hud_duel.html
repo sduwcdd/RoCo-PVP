@@ -173,10 +173,10 @@
   .target-panel { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 3px; }
   .target-panel select { width: 100%; color: var(--text); background: #284252; border: 1px solid var(--line); border-radius: 4px; font: inherit; }
   .target-result { color: var(--warm); text-align: right; }
-  .wish-line { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; white-space: nowrap; }
-  .wish-line span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-  .wish-line b { flex-shrink: 0; color: var(--warm); }
-  .wish-scenarios { width: 100%; border-collapse: collapse; white-space: nowrap; font-size: 12px; }
+  .extra-damage { min-width: 0; overflow-wrap: anywhere; }
+  .wish-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 4px; }
+  .wish-line b { min-width: 0; margin-left: auto; color: var(--warm); }
+  .wish-scenarios { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
   .wish-scenarios td, .wish-scenarios th { padding: 1px 2px; text-align: right; }
   .wish-scenarios td:first-child { text-align: left; }
   .wish-scenarios th { color: var(--muted); font-weight: 400; }
@@ -216,6 +216,25 @@
   .world-switch button[aria-pressed="true"] { background: #ffffff1f; color: var(--text); font-weight: 600; }
   .panel { scrollbar-width: thin; scrollbar-color: #c7d9e060 transparent; }
   .panel[data-side="history"]:has(.offline) { flex: 0 0 auto; }
+  @media (max-width: 380px) {
+    .wish-scenarios, .wish-scenarios tbody { display: block; }
+    .wish-scenarios thead { position: absolute; clip-path: inset(50%); }
+    .wish-scenarios tbody tr {
+      display: grid; grid-template-columns: 50px minmax(0, 1fr); align-items: center;
+      border-top: 1px solid var(--line); padding: 2px 0;
+    }
+    .wish-scenarios td:first-child { grid-row: 1 / 3; }
+    .wish-scenarios td:not(:first-child)::before { float: left; color: var(--muted); margin-right: 3px; }
+    .wish-scenarios td:nth-child(2)::before { content: "基础"; }
+    .wish-scenarios td:nth-child(3)::before { content: "应对"; }
+    .wish-scenarios td:empty { display: none; }
+    .wish-scenarios tr:has(td:empty)::after { content: "—"; color: var(--muted); text-align: right; }
+    .wish-scenarios .ohko { white-space: nowrap; }
+    .skill:has(.damage-reference) { grid-template-columns: 26px minmax(0, 1fr) 18px; }
+    .skill:has(.damage-reference) .skill-dmg { grid-row: 2; grid-column: 1 / 3; }
+    .skill:has(.damage-reference) .target-toggle { grid-column: 3; grid-row: 1 / 3; }
+    .skill:has(.damage-reference) .skill-name { white-space: normal; }
+  }
   @media (max-width: 250px) {
     .panel { padding: 6px; }
     .head { gap: 6px; }
@@ -285,6 +304,7 @@
     if (diag && diag.fetch_error) return '本地服务连接暂缓，正在重试…';
     if (!diag) return '正在连接本地服务…';
     if (!diag.relay_ok) return '等待抓包连接<br><span class="hint">请在助手中查看抓包状态</span>';
+    if (diag.capture && diag.capture.waiting_for_battle) return '本局数据不完整<br><span class="hint">采集仍在运行，等待下一局开场</span>';
     if (diag.key_missing) return '等待游戏重新登录<br><span class="hint">请退回登录界面，再进入游戏</span>';
     return '等待对局开始<br><span class="hint">进入对局后自动同步</span>';
   }
@@ -567,6 +587,7 @@
   }
 
   function quoteText(quote) {
+    if (quote && quote.damageLabel) return '<small>' + esc(quote.damageLabel) + ' </small>' + quoteText(Object.assign({}, quote, {damageLabel:null}));
     if (quote && quote.nonDamaging) return '<span title="' + esc(quote.reason || '') + '">无伤害</span>';
     if (!quote || quote.reason && !Array.isArray(quote.conditionScenarios)) return '<span title="' + esc(quote && quote.reason || '缺少计算条件') + '">待核实</span>';
     if (Array.isArray(quote.conditionScenarios || quote.traitScenarios)) return (quote.conditionScenarios || quote.traitScenarios).map(function(branch) {
@@ -688,9 +709,19 @@
     // 结果敌方永远显示「未观测」。
     var moves = entry.moves || entry.selectedMoves || entry.move_pool || [];
     if (!Array.isArray(moves)) moves = [];
+    // Keep reported slots fixed. Observation order alone cannot identify a slot.
+    var slots = [];
+    moves.forEach(function (m) {
+      if (m && !m.observedOnly && Number.isInteger(m.slot) && m.slot >= 1 && m.slot <= 4) slots[m.slot - 1] = m;
+    });
+    moves.forEach(function (m, i) {
+      if (!m || slots.includes(m)) return;
+      var free = slots[i] ? [0, 1, 2, 3].find(function (pos) { return !slots[pos]; }) : i;
+      if (free != null) slots[free] = m;
+    });
     var rows = [];
     for (var i = 0; i < 4; i += 1) {
-      var move = moves[i];
+      var move = slots[i];
       if (!move) {
         rows.push('<div class="skill empty"><span class="skill-name">' +
                   (side === "enemy" ? "未观测" : "空技能槽") + "</span></div>");
@@ -742,6 +773,7 @@
         if (effect.attacker_trait) dmgTitle += '；攻击方特性：' + effect.attacker_trait;
         if (effect.defender_trait) dmgTitle += '；受击方特性：' + effect.defender_trait;
         if (effect.weather) dmgTitle += '；天气：' + effect.weather;
+        if (effect.adjacent_power) dmgTitle += '；相邻技能增幅：+' + effect.adjacent_power;
         if (effect.power_range) dmgTitle += '；有效威力：' + effect.power_range.join('–');
         if (effect.unreviewed_trait_ids && effect.unreviewed_trait_ids.length) dmgTitle += '；特性规则尚未完整覆盖：' + effect.unreviewed_trait_ids.join('、') + '，当前只计入已知/已同步效果';
         if (effect.calendar_source) dmgTitle += '；日期依据：' + effect.calendar_source;
@@ -754,6 +786,7 @@
       if ((normal != null || move.damageNormalMin != null) && move.oneShot) {
         dmg += '<span class="ohko" title="当前条件下最低估计伤害大于对方余血">秒！</span>';
       }
+      if (move.damageLabel) dmg = '<small>' + esc(move.damageLabel) + ' </small>' + dmg;
       var response = move.damageResponse;
       if (response) {
         var responseText = quoteText(response);
@@ -965,7 +998,7 @@
       var result = query.result, estimate = result.estimate || {};
       html += '<span title="' + esc(result.note) + '">对我方在场 ' + esc(result.targetName || target.petName || target.name || '?') + ' · ';
       if (estimate.choices) html += estimate.choices.map(function(c) { return '<div>' + esc(c.label) + ' ' + quoteText(c) + (c.response ? ' / 应对 ' + quoteText(c.response) : '') + '</div>'; }).join('');
-      else html += (estimate.nonDamaging ? '无伤害' : quoteText(estimate)) + (estimate.response ? ' / 应对 ' + quoteText(estimate.response) : '');
+      else html += quoteText(estimate) + (estimate.response ? ' / 应对 ' + quoteText(estimate.response) : '');
       html += '</span>';
     }
     return html + '</div>';

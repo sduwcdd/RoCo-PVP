@@ -296,6 +296,9 @@ def _hits_of(catalog, skill_id: int, info: dict) -> int:
     from .live_power import specification
     spec = specification(info.get("skill_id", skill_id))
     if spec and spec.get("hits"):
+        if spec.get('id') == skill_id:
+            from .live_power import response_hits
+            return response_hits(skill_id, spec['hits'])
         return spec["hits"]
     try:
         return max(1, int(_base_hits(catalog, skill_id)) or 1)
@@ -653,20 +656,33 @@ def _higher_attack_values(pet, opponent):
 def _estimate_profile(attacker, defender, profile, higher_values=None):
     if profile.get("reason"):
         raise ValueError(profile["reason"])
-    from .live_power import order_condition_spec
-    order_spec = order_condition_spec(profile['skillId']) if '_simulation_actor' not in attacker else None
-    if order_spec and type(attacker.get(order_spec['flag'])) is not bool:
+    from .live_power import order_condition_spec, hit_slot_condition, switch_condition, switch_profile, conditional_release
+    order_spec = slot_spec = switched = None
+    if '_simulation_actor' not in attacker:
+        order_spec = order_condition_spec(profile['skillId'])
+        slot_spec = hit_slot_condition(profile)
+        switched = switch_condition(profile['skillId'])
+    release = conditional_release(profile['skillId']) if '_simulation_actor' not in attacker else None
+    condition = order_spec or slot_spec or switched
+    if release:
+        condition = {'flag': '_preview_release', 'labels': release[:2], 'condition': release[2]}
+    if condition and type(attacker.get(condition['flag'])) is not bool:
         branches = []
         for flag in (False, True):
-            branch = {'conditionMet': flag, 'label': order_spec['labels'][int(flag)],
-                      'condition': ('满足：' if flag else '不满足：') + order_spec['condition'] + '；不只按速度判断'}
+            branch = {'conditionMet': flag, 'label': condition['labels'][int(flag)],
+                      'condition': ('满足：' if flag else '不满足：') + condition['condition'] + ('；不只按速度判断' if order_spec else '')}
             try:
-                branch.update(_estimate_profile({**attacker, order_spec['flag']: flag}, defender, profile, higher_values))
+                selected = switch_profile(profile, switched, flag) if switched else profile
+                if release:
+                    selected = {**profile, '_release_projection': True,
+                                'power': profile['power'] + flag * release[3],
+                                'hits': profile['hits'] + flag * release[4]}
+                branch.update(_estimate_profile({**attacker, condition['flag']: flag}, defender, selected, higher_values))
             except (ValueError, KeyError, TypeError) as error:
                 branch['reason'] = str(error)
             branches.append(branch)
         if any(q.get('reason') for q in branches):
-            return {'conditionScenarios': branches, 'reason': '出手顺序分支存在未确认条件'}
+            return {'conditionScenarios': branches, 'reason': '出手顺序分支存在未确认条件' if order_spec else '技能条件分支存在未确认项'}
         entry = dict(branches[0])
         for low, high in (('normalMin', 'normalMax'), ('perHitMin', 'perHitMax'),
                           ('criticalMin', 'criticalMax'), ('criticalPerHitMin', 'criticalPerHitMax')):
@@ -699,7 +715,7 @@ def _estimate_profile(attacker, defender, profile, higher_values=None):
     else:
         cases = [_damage_case(attacker, defender, profile, profile["kind"])]
     from .live_power import resolved_hits
-    hits = resolved_hits(attacker, profile)
+    hits = resolved_hits(attacker, profile, defender)
     minimum, maximum = min(c["minimum"] for c in cases) * hits, max(c["maximum"] for c in cases) * hits
     crit_low, crit_high = min(c["criticalMinimum"] for c in cases) * hits, max(c["criticalMaximum"] for c in cases) * hits
     exact = all(c["atkRange"][0] == c["atkRange"][1] and c["defRange"][0] == c["defRange"][1]
@@ -1049,12 +1065,20 @@ def estimate_incoming(attacker: dict, defender: dict) -> list[dict[str, Any]]:
             if canonical.get("canonical_issue"):
                 raise ValueError(canonical["canonical_issue"])
             normal_id = canonical.get("skill_id", sid)
-            from .live_power import specification
+            from .live_power import specification, counter_skill
+            counter = counter_skill(normal_id)
+            if counter:
+                strike = {**skill_math(counter, _effective_base(attacker), _effective_base(defender)), 'skillId': counter}
+                entry.update(nonDamaging=True, reason='硬门仅在应对攻击时造成伤害',
+                             response={**_estimate_profile(attacker, defender, strike), 'skillId': counter})
+                out.append(entry)
+                continue
             if (specification(normal_id) or {}).get('counter_preview'):
                 entry.update(counterPreview=True, reason='选择对方技能后估计听桥反击；未应对攻击时无反击')
                 out.append(entry)
                 continue
-            profile = {**_skill_damage_profile(normal_id, _effective_base(attacker), _effective_base(defender)),
+            target = attacker if normal_id == 7180140 else defender
+            profile = {**_skill_damage_profile(normal_id, _effective_base(attacker), _effective_base(target)),
                        "skillId": normal_id, "selectedSlot": None if move.get("observedOnly") else move.get("slot")}
             if profile.get("reason"):
                 entry["reason"] = profile["reason"]
@@ -1071,14 +1095,27 @@ def estimate_incoming(attacker: dict, defender: dict) -> list[dict[str, Any]]:
                 entry.update(_estimate_choices(attacker, defender, profile, choice))
                 out.append(entry)
                 continue
-            entry.update(_estimate_profile(attacker, defender, profile))
-            from .live_power import response_variant, specification
+            if normal_id == 7100390:
+                profile['_release_projection'] = True
+            from .live_power import cast_label
+            label = cast_label(attacker, normal_id)
+            if label:
+                entry['damageLabel'] = label
+            entry.update(_estimate_profile(attacker, target, profile))
+            if target is attacker and normal_id == 7180140:
+                entry.update(oneShot=False, lethal=False, possibleLethal=False)
+            from .live_power import response_variant, response_profile, specification
             response_id = response_variant(normal_id)
-            if response_id:
+            if not response_id:
+                shared_response = response_profile(profile)
+                if shared_response:
+                    entry['response'] = {**_estimate_profile(attacker, defender, shared_response),
+                                         'skillId': normal_id, 'condition': '应对成功'}
+            else:
                 try:
-                    response_profile = {**skill_math(response_id, _effective_base(attacker), _effective_base(defender)),
+                    response_math = {**skill_math(response_id, _effective_base(attacker), _effective_base(defender)),
                                         "skillId": response_id, "selectedSlot": profile.get("selectedSlot")}
-                    response = _estimate_profile(attacker, defender, response_profile)
+                    response = _estimate_profile(attacker, defender, response_math)
                     spec = specification(normal_id)
                     if (any(response.get(k) != entry.get(k) for k in ("normalMin", "normalMax", "hits",
                             "referenceMin", "referenceMax", "referenceUnavailable"))

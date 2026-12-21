@@ -264,6 +264,7 @@ class _Backend:
         self.samples = None
         self.decode_issues = deque(maxlen=12)
         self.battle_flow = None
+        self.waiting_for_battle = False
         self.scene_flow = None
         self.wire_commands = Counter()
         self.ack_extra_sizes = Counter()
@@ -338,9 +339,7 @@ class _Backend:
                     return
                 summary = build_opcode_summary(row, parse_content=True)
                 if summary is not None:
-                    if live_battle._is_battle_code(summary.get("opencode")):
-                        backend.battle_flow = self.flow_id
-                    backend.feed.rows.append({**summary, "provenance": "ordered_stream"})
+                    backend.queue_summary(self.flow_id, summary)
 
         class MemoryAnalyzer(RkppAnalyzer):
             missing_key_records = 0
@@ -392,6 +391,9 @@ class _Backend:
                     self.missing_key_records += 1
                 elif status.startswith(("decrypt_error", "parse_error")) or status == "ok_unparsed":
                     backend.record_decode_issue(row, be21)
+                    if backend.mode == "pvp" and be21.cmd == 0x4013 and not status.startswith("decrypt_error"):
+                        backend.discard_battle(self.analysis_listener.flow_id)
+                        return row, None
                     self.hard_decode_errors += 1
                 elif info is not None and be21.cmd == 0x4013:
                     record = info.get("record") or {}
@@ -406,6 +408,9 @@ class _Backend:
                         if battle:
                             category = "battle_schema_incomplete" if incomplete else "battle_schema_missing"
                             backend.record_decode_issue(row, be21, category=category)
+                            if backend.mode == "pvp":
+                                backend.discard_battle(self.analysis_listener.flow_id)
+                                return row, None
                             self.hard_decode_errors += 1
                         else:
                             self.unknown_nonbattle_records += 1
@@ -506,19 +511,52 @@ class _Backend:
         self.mirror.thread.start()
         self.http_thread.start()
 
+    def queue_summary(self, flow_id, summary):
+        code = summary["opencode"]
+        if self.live_battle._is_battle_code(code):
+            # Claim the battle at entry, before the queued rows are polled. A late finish
+            # on the previous socket must not transfer ownership back to that socket.
+            if int(str(code), 16) == int(self.live_battle.OP_BATTLE_ENTER, 16):
+                content = summary.get("content")
+                init = content.get("init_info") if isinstance(content, dict) else None
+                if not isinstance(init, dict) or init.get("battle_id") is None:
+                    self.discard_battle(flow_id)
+                    return
+                self.battle_flow = flow_id
+                self.waiting_for_battle = False
+            elif flow_id != self.battle_flow:
+                return
+        self.feed.rows.append({**summary, "provenance": "ordered_stream"})
+
+    def discard_battle(self, flow_id):
+        # A complete business frame can fail schema decoding without losing stream
+        # boundaries. Discard this battle and its pending rows, never resume mid-match.
+        if self.battle_flow != flow_id:
+            return
+        self.waiting_for_battle = True
+        self.feed.rows[:] = [row for row in self.feed.rows
+                             if not self.live_battle._is_battle_code(row.get("opencode"))]
+        self._clear_battle()
+
     def clear(self, flow_id=None):
         if flow_id is None or flow_id == self.scene_flow:
             self.feed.world.reset()
             self.scene_flow = None
         if flow_id is not None and flow_id != self.battle_flow:
             return
-        self.battle_flow = None
+        self.waiting_for_battle = False
         if getattr(self, "pve", None):
             self.pve.reset()
-        self.feed.tracker.reset()
         self.feed.rows.clear()
+        self._clear_battle()
+
+    def _clear_battle(self):
+        self.battle_flow = None
+        self.feed.tracker.reset()
         self.feed._published_snapshot = None
         with self.server_module.HUD_LOCK:
+            self.server_module.HUD_SNAPSHOT.pop("frames", None)
+            self.server_module.HUD_SNAPSHOT.pop("battle", None)
             self.server_module.HUD_SNAPSHOT.update(at=time.time(), payload=None, source="ordered-stream")
 
     def set_mode(self, mode):
@@ -540,6 +578,8 @@ class _Backend:
 
     def apply_mode(self):
         if self.applied_mode_generation != self.mode_generation:
+            self.battle_flow = None
+            self.waiting_for_battle = False
             self.feed.tracker.reset()
             self.feed.rows.clear()
             self.feed._published_snapshot = None
@@ -634,6 +674,7 @@ class _Backend:
             "mode": self.mode,
             "pve": self.pve.snapshot(bool(self.capture_running and mirror and mirror.accepting and mirror.queued_bytes == 0)),
             "build_id": self.release_id,
+            "waiting_for_battle": self.waiting_for_battle,
             "battle_detected": bool(self.feed.tracker.battle_id is not None and
                                     any(self.feed.tracker.teams.values())),
             "battle_round": self.feed.tracker.round,

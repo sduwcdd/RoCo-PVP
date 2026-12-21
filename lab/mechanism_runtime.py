@@ -187,6 +187,10 @@ def _flat(member, op):
     return sum(item['amount'] for item in entries if item['op'] == op)
 
 
+def scaled_hits(base, flat, percent):
+    return max(1, (base + flat) * (100 + percent) // 100)
+
+
 def modify_hits(member, base, skill_id=None, context=None):
     if type(base) is not int or base < 1:
         raise ValueError('Source sequence requires positive integer hits')
@@ -198,7 +202,7 @@ def modify_hits(member, base, skill_id=None, context=None):
     from lab.trait_runtime import hit_bonus
     flat += hit_bonus(member,(context or {}).get('trait_hit_opponent'))
     percent = sum(m['amount'] for m in records if m['op'] == 'hits.percent')
-    value = max(1, (base + flat) * (100 + percent) // 100)
+    value = scaled_hits(base, flat, percent)
     if context is not None and 'fixed_hit_count' in context:
         from lab.trait_runtime import validate_fixed_hits
         fixed = validate_fixed_hits(context)
