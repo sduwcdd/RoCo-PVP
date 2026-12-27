@@ -98,7 +98,7 @@ class Publisher:
         self.git(folder, 'config', 'user.name', 'RoCo PVP Publisher')
         self.git(folder, 'config', 'user.email', 'publisher@localhost')
         if not (folder / 'README.md').exists():
-            (folder / 'README.md').write_bytes('# 洛克 PVP 国内下载\n'.encode())
+            (folder / 'README.md').write_bytes('# 洛克辅助工具 国内下载\n'.encode())
             self.git(folder, 'add', 'README.md')
             self.git(folder, 'commit', '--quiet', '-m', 'Initialize app distribution repository')
             self.git(folder, 'push', '--quiet', '-u', 'origin', 'main')
@@ -158,7 +158,7 @@ class Publisher:
         release = self.api('GET', '/-/releases/tags/' + quote(tag, safe=''), missing_ok=True)
         if release is None:
             release = self.api('POST', '/-/releases', {'tag_name': tag, 'target_commitish': revision,
-                               'name': tag, 'body': '洛克 PVP 安装包及版本校验信息。',
+                               'name': tag, 'body': '洛克辅助工具 安装包及版本校验信息。',
                                'draft': True, 'prerelease': prerelease, 'make_latest': 'false'})
         for file in files:
             self.upload(release, file)

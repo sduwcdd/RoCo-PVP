@@ -106,7 +106,7 @@ function createWindow () {
     fullscreenable: false,
     thickFrame: false,
     useContentSize: true,
-    title: '洛克 PVP HUD',
+    title: '洛克辅助工具 HUD',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -217,7 +217,7 @@ function applyOverlayChrome () {
       if (document.getElementById('roco-overlay-strip')) return 'exists';
       var strip = document.createElement('div');
       strip.id = 'roco-overlay-strip';
-      strip.innerHTML = '<span>洛克 PVP HUD · 拖动移动</span><span class="spacer"></span>' +
+      strip.innerHTML = '<span>洛克辅助工具 HUD · 拖动移动</span><span class="spacer"></span>' +
         '<button id="roco-split" title="左我方 / 右敌方 两栏（原版是上下两行）">分栏</button>' +
         '<button id="roco-fold" title="只留拖动条">折叠</button>' +
         '<button id="roco-through" title="鼠标事件穿透到游戏">穿透</button>' +
@@ -318,7 +318,7 @@ function createTray () {
   if (icon.isEmpty()) icon = nativeImage.createEmpty()
   else icon = icon.resize({ width: 16, height: 16 })
   tray = new Tray(icon)
-  tray.setToolTip('洛克 PVP HUD')
+  tray.setToolTip('洛克辅助工具 HUD')
   updateTrayMenu()
   tray.on('double-click', function () { toggleVisible() })
 }
@@ -561,7 +561,7 @@ function createDuelWindow (side) {
     fullscreenable: false,
     thickFrame: false,
     useContentSize: true,
-    title: '洛克 PVP ' + (side === 'history' ? '回合记录' : side === 'my' ? '我方' : '敌方'),
+    title: '洛克辅助工具 ' + (side === 'history' ? '回合记录' : side === 'my' ? '我方' : '敌方'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -598,30 +598,8 @@ function setDuelThrough (enabled) {
 }
 
 function registerPanelKeys (callbacks) {
-  const labels = { through: '切换鼠标穿透', reset: '恢复面板位置', close: '关闭面板', visible: '显示或隐藏面板', split: '切换分栏' }
-  const result = {}
-  const warnings = []
-  const keys = { through: 8, reset: 9, close: 10, visible: 4, split: 3 }
-  for (const [action, callback] of Object.entries(callbacks)) {
-    const key = keys[action]
-    const options = ['Ctrl+Shift+F' + key, 'Ctrl+Shift+F' + (key > 4 ? key - 3 : key - 2), 'Ctrl+Alt+Shift+F' + key]
-    const active = options.find(accelerator => {
-      try { return globalShortcut.register(accelerator, callback) } catch (_) { return false }
-    })
-    result[action] = active || ''
-    if (active !== options[0]) {
-      warnings.push(labels[action] + '的 ' + options[0] + ' 被占用或不可用。' +
-        (active ? '已改用 ' + active + '。' : '备用键也不可用。'))
-    }
-  }
-  result.warning = warnings.join('\n')
-  console.log('[duel] shortcuts ' + JSON.stringify(result))
-  if (warnings.length) {
-    require('electron').dialog.showMessageBox({
-      type: 'warning', title: '洛克对战助手', message: '面板快捷键冲突或不可用',
-      detail: result.warning + '\n关闭并重新打开面板可重新检测。', buttons: ['知道了']
-    })
-  }
+  const keys = require('./desktop_services').registerPanelKeys(require('electron'), callbacks)
+  console.log('[duel] shortcuts ' + JSON.stringify(keys))
 }
 
 async function runDuel () {
@@ -655,7 +633,9 @@ async function runDuel () {
       fitDuelWindow(w)
     })
   }
-  registerPanelKeys({ through: () => setDuelThrough(!duelThrough), reset: resetDuelPositions, close: () => app.quit() })
+  const keys = { through: () => setDuelThrough(!duelThrough), reset: resetDuelPositions }
+  if (!process.env.ROCO_HUD_TOGGLE) keys.close = () => app.quit()
+  registerPanelKeys(keys)
 
   app.on('activate', function () {
     if (BrowserWindow.getAllWindows().length === 0) {

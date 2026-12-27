@@ -51,9 +51,9 @@ async function refresh() {
     text('packets', number(cap.target_packets)); text('records', number(cap.parsed_business_records)); text('keys', number(cap.key_hits))
     const shortcuts = state.shortcuts
     const warning = shortcuts?.warning || ''
-    text('hud-status', warning ? '快捷键冲突' : state.hudCount ? '已启动' : '未启动', warning ? 'waiting' : state.hudCount ? 'good' : 'idle')
+    text('hud-status', warning ? '快捷键冲突' : state.hudCount ? '面板已打开' : '面板已关闭', warning ? 'waiting' : state.hudCount ? 'good' : 'idle')
     for (const action of Object.keys(defaultKeys)) {
-      text('key-' + action, shortcuts ? (shortcuts[action] || '不可用') : defaultKeys[action])
+      text('key-' + action, shortcuts?.[action] === '' ? '不可用' : shortcuts?.[action] || defaultKeys[action])
     }
     text('shortcut-warning', warning)
     $('shortcut-warning').hidden = !warning

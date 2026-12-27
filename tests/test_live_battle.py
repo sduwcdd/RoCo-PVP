@@ -25,10 +25,15 @@ class PhysicalDisplayTests(unittest.TestCase):
         result = physical_info(None, voice=str(2**64 - 98))
         self.assertEqual(result['voice']['text'], '-98')
         self.assertEqual(result['medals'][0]['name'], '粗嗓门')
-        self.assertEqual(physical_info(None, voice=96)['medals'][0]['status'], 'boundary')
+        self.assertEqual(physical_info(None, voice=96)['medals'][0]['status'], 'predicted')
+        self.assertEqual(physical_info(None, voice=95)['medals'], [])
         self.assertEqual(physical_info(None, voice=97)['medals'][0]['status'], 'predicted')
-        with patch('lab.battle_data._pet_record', return_value={'height_low': 200, 'height_high': 300}):
-            self.assertEqual(physical_info(3381, height=202)['medals'][0]['status'], 'boundary')
+        with patch('lab.battle_data._pet_record', return_value={'height_low': 200, 'height_high': 300, 'weight_low': 1000, 'weight_high': 2000}):
+            self.assertEqual(physical_info(3381, height=202)['medals'], [])
+            for h, w, name in [(202, 1020, '小不点'), (298, 1980, '大块头')]:
+                self.assertEqual(physical_info(3381, height=h, weight=w)['medals'][0]['name'], name)
+                self.assertEqual(physical_info(3381, height=h, weight=1500)['medals'], [])
+            self.assertEqual(physical_info(3381, height=300, weight=1000)['medals'], [])
             self.assertEqual(physical_info(3381, height=301)['medals'], [])
         self.assertEqual(physical_info(None, height=True, weight=-1, voice='bad'), {'medals': []})
         self.assertEqual(physical_info(None, voice=0)['voice']['text'], '0')

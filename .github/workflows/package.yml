@@ -1,0 +1,72 @@
+name: Package auxiliary tools
+on:
+  push:
+    branches: [release/20261227]
+permissions:
+  contents: read
+env:
+  PYTHONUTF8: '1'
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    env:
+      npm_config_replace_registry_host: always
+      npm_config_registry: https://registry.npmjs.org/
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: python -m pip install -r requirements.txt -r requirements-release.txt
+      - run: npm ci --prefix overlay --ignore-scripts --no-audit --no-fund
+      - run: |
+          mkdir artifacts/release-tools
+          Copy-Item scripts/release_tools.package.json artifacts/release-tools/package.json
+          Copy-Item scripts/release_tools.package-lock.json artifacts/release-tools/package-lock.json
+          npm ci --prefix artifacts/release-tools --no-audit --no-fund
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if (!(Test-Path artifacts/release-tools/node_modules/electron/dist/electron.exe)) { node artifacts/release-tools/node_modules/electron/install.js }
+      - run: python scripts/build_updatable.py --id rel27 --version 1.1.24
+      - run: |
+          python -c "from scripts.publish_app_update import verify_desktop,ROOT; verify_desktop(ROOT/'artifacts/release_builds/rel27',ROOT/'dist/RocoPVP-rel27-installer')"
+      - if: failure()
+        run: Get-ChildItem artifacts/release_builds/rel27/*.log | ForEach-Object { $_.Name; Get-Content $_ -Tail 24 }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          compression-level: 0
+          path: |
+            dist/RocoPVP-rel27-installer/*.exe
+            dist/RocoPVP-rel27-installer/*.blockmap
+            dist/RocoPVP-rel27-installer/latest.yml
+            artifacts/release_builds/rel27/build-report.json
+            artifacts/release_builds/rel27/desktop-verification.json
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: python -m pip install -r requirements.txt -r requirements-release.txt
+      - run: python scripts/build_mobile_resources.py --android-source-stage --id mobile-20261227
+      - working-directory: mobile/android
+        run: ROCO_BUILD_PYTHON="$(which python)" bash gradlew :app:assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          compression-level: 0
+          path: mobile/android/app/build/outputs/apk/debug/app-debug.apk

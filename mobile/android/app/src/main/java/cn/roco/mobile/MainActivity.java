@@ -88,7 +88,7 @@ public final class MainActivity extends Activity {
         loading.setTextSize(16);
         loading.setPadding(32, 32, 32, 32);
         loading.setBackgroundColor(0xfff4f6f8);
-        loading.setText("正在准备本机对战助手…");
+        loading.setText("正在准备洛克辅助工具…");
         page.addView(loading, new FrameLayout.LayoutParams(-1, -1));
         setContentView(page);
         new Thread(() -> {
@@ -257,7 +257,7 @@ public final class MainActivity extends Activity {
         @JavascriptInterface public void copyDiagnostics(String text) {
             if (text == null || text.length() > 65536) return;
             ui.post(() -> {
-                getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("洛克助手诊断", text));
+                getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("洛克辅助工具诊断", text));
                 Toast.makeText(MainActivity.this, "诊断已复制", Toast.LENGTH_SHORT).show();
             });
         }

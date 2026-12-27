@@ -80,20 +80,26 @@ def physical_info(base_conf_id, *, height=None, weight=None, voice=None, worn_me
         base = _pet_record(str(int(base_conf_id)))
     except (ValueError, TypeError):
         base = {}
-    ranges = (("height", height, _physical_integer(base.get("height_low")),
-               _physical_integer(base.get("height_high")), 1002, 1001),
-              ("voice", voice, -100, 100, 1025, 1026))
-    for attribute, value, low, high, low_id, high_id in ranges:
-        if worn and worn[0] == attribute:
-            continue
-        if value is None or low is None or high is None or high <= low or not low <= value <= high:
-            continue
-        position, width = 100 * (value - low), high - low
-        medal_id = low_id if position <= 2 * width else high_id if position >= 98 * width else None
-        if medal_id:
-            result["medals"].append({"id": medal_id, "attribute": attribute, "name": medals[medal_id][1],
-                "status": "boundary" if position in (2 * width, 98 * width) else "predicted",
-                "basis": "已存身高范围／音调范围与奖牌范围2%描述；捕获结算前不是获得确认"})
+    # Centimetre precision alone conflates individuals near the endpoints.
+    # Require matching mass evidence before advertising a size prediction.
+    if not worn or worn[0] != "height":
+        ends = []
+        for key, value in (("height", height), ("weight", weight)):
+            low = _physical_integer(base.get(key + "_low"))
+            high = _physical_integer(base.get(key + "_high"))
+            if value is None or low is None or high is None or not 0 < low <= value <= high or low >= high:
+                break
+            position, width = 100 * (value - low), high - low
+            ends.append(1002 if position <= 2 * width else 1001 if position >= 98 * width else None)
+        if len(ends) == 2 and ends[0] and ends[0] == ends[1]:
+            medal_id = ends[0]
+            result["medals"].append({"id": medal_id, "attribute": "height", "name": medals[medal_id][1],
+                "status": "predicted", "basis": "身高、体重同时位于同侧极端2%，保守估计，待捕获确认"})
+    if (not worn or worn[0] != "voice") and voice is not None and 96 <= abs(voice) <= 100:
+        medal_id = 1026 if voice > 95 else 1025
+        result["medals"].append({"id": medal_id, "attribute": "voice", "name": medals[medal_id][1],
+            "status": "boundary" if voice == -96 else "predicted",
+            "basis": "声音大于95（实测）" if voice > 95 else "音调最低2%（预测）"})
     return result
 
 

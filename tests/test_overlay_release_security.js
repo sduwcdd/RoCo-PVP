@@ -63,6 +63,7 @@ function harness (packaged, env = {}, register = () => true) {
     process: { env: { LOCALAPPDATA: 'C:\\LocalFixture', ...env }, argv: ['--hud-only'], stdin: { setEncoding () {}, on () {} } },
     require (name) {
       if (name === 'electron') return electron
+      if (name === './desktop_services') return require('../overlay/desktop_services')
       if (name === 'node:fs') return {
         readFileSync: file => { reads.push(file); return '{}' },
         writeFileSync: (file, value) => writes.push([file, value]), mkdirSync: file => directories.push(file)

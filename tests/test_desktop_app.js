@@ -5,7 +5,7 @@ const vm = require('node:vm')
 const fs = require('node:fs')
 const path = require('node:path')
 const http = require('node:http')
-const { DesktopServices, fetchJson, electronEnv, waitForHud, tail } = require('../overlay/desktop_services')
+const { DesktopServices, fetchJson, electronEnv, waitForHud, registerPanelKeys, tail } = require('../overlay/desktop_services')
 const { EventEmitter } = require('node:events')
 
 test('tray exit awaits pending capture, preserves APP on denied stop, and waits for owned cleanup', async () => {
@@ -49,11 +49,12 @@ test('tray exit awaits pending capture, preserves APP on denied stop, and waits 
     watch() {}
     log() {}
   }
-  const electron = {app,BrowserWindow:Window,Tray,Menu:{buildFromTemplate:x=>x},ipcMain:{handle(_name,fn){invoke=fn}},shell:{},
+  const keys = new Map()
+  const electron = {app,globalShortcut: { register(key, fn) { keys.set(key, fn); return true }, unregister(key) { keys.delete(key) } },BrowserWindow:Window,Tray,Menu:{buildFromTemplate:x=>x},ipcMain:{handle(_name,fn){invoke=fn}},shell:{},
     dialog:{showErrorBox(...args){errors.push(args)}}}
   const file = path.join(__dirname,'../overlay/desktop.js')
   vm.runInNewContext(fs.readFileSync(file,'utf8'), {__dirname:path.dirname(file),process:{argv:[]},
-    require(name) { if(name==='electron')return electron; if(name==='node:child_process')return {spawn(){setImmediate(()=>hudChild.stdout.emit('data',Buffer.from('[duel] ready my\n[duel] ready enemy\n[duel] ready history\n')));return hudChild}}; if(name==='./desktop_services')return {DesktopServices:Services,electronEnv,waitForHud}; if(name==='./desktop_updater')return {DesktopUpdater:class {start(){}}}; return require(name) },setTimeout,clearTimeout})
+    require(name) { if(name==='electron')return electron; if(name==='node:child_process')return {spawn(){setImmediate(()=>hudChild.stdout.emit('data',Buffer.from('[duel] ready my\n[duel] ready enemy\n[duel] ready history\n')));return hudChild}}; if(name==='./desktop_services')return {DesktopServices:Services,electronEnv,waitForHud,registerPanelKeys:require('../overlay/desktop_services').registerPanelKeys}; if(name==='./desktop_updater')return {DesktopUpdater:class {start(){}}}; return require(name) },setTimeout,clearTimeout})
   await new Promise(resolve=>setImmediate(resolve))
   assert.equal(started.length,1); assert.equal(windows.length,1)
   assert.match(trays[0].icon,/dimo\.ico$/)
@@ -61,7 +62,18 @@ test('tray exit awaits pending capture, preserves APP on denied stop, and waits 
   assert.equal(windows[0].hidden,true); assert.equal(windows[0].destroyed,false); assert.equal(stopped.length,0)
   trays[0].emit('double-click'); assert.equal(windows[0].hidden,false)
   windows[0].close(); app.emit('second-instance'); assert.equal(windows[0].hidden,false)
-  await invoke({sender:windows[0].webContents},'hud-open')
+  const toggle = keys.get('Ctrl+Shift+F10')
+  assert.equal(typeof toggle, 'function')
+  await toggle()
+  assert.equal(hudChild.hudReady, true)
+  const closing = toggle()
+  await new Promise(resolve=>setImmediate(resolve))
+  assert.equal(hudChild.killed, true)
+  hudChild.emit('exit', 0)
+  await closing
+  hudChild.killed = false; hudChild.hudReady = false
+  await toggle()
+  assert.equal(hudChild.hudReady, true)
   let finishStart
   services[0].captureOperation = new Promise(resolve => { finishStart = resolve })
   trays[0].menu.find(item=>item.label==='退出').click()
@@ -369,6 +381,25 @@ test('environment button renders unknown capability, partial query errors and re
   assert.equal(get('environment-check').disabled, false)
   assert.equal(get('environment-report').disabled, true)
   assert.equal(get('environment-result').hidden, true)
+})
+
+test('panel toggle reports conflicts and keeps a usable fallback before any panel opens', () => {
+  const alerts = [], registrations = new Map()
+  const api = {
+    globalShortcut: { register(key, cb) {
+      if (key === 'Ctrl+Shift+F10') return false
+      registrations.set(key, cb)
+      return true
+    } },
+    dialog: { showMessageBox(message) { alerts.push(message) } }
+  }
+  const toggle = () => {}
+  const result = registerPanelKeys(api, { toggle })
+  assert.equal(result.toggle, 'Ctrl+Shift+F7')
+  assert.equal(registrations.get(result.toggle), toggle)
+  assert.equal(alerts.length, 1)
+  assert.ok(alerts[0].detail.includes('Ctrl+Shift+F10'))
+  assert.ok(alerts[0].detail.includes(result.toggle))
 })
 
 test('HUD startup reports actual shortcuts even across split UTF-8 chunks', async () => {

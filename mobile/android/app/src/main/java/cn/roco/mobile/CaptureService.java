@@ -47,7 +47,7 @@ public final class CaptureService extends VpnService {
         PendingIntent open = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
         PendingIntent stop = PendingIntent.getService(this, 1, new Intent(this, CaptureService.class).setAction(STOP), PendingIntent.FLAG_IMMUTABLE);
         Notification notification = new Notification.Builder(this, "capture").setSmallIcon(android.R.drawable.ic_menu_view)
-            .setContentTitle("洛克同机助手").setContentText("仅转发你选定的游戏；点击打开状态面板")
+            .setContentTitle("洛克辅助工具").setContentText("仅转发你选定的游戏；点击打开状态面板")
             .setContentIntent(open).setOngoing(true).addAction(new Notification.Action.Builder(null, "停止采集", stop).build()).build();
         if (Build.VERSION.SDK_INT >= 34) startForeground(1, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
         else startForeground(1, notification);
@@ -105,7 +105,7 @@ public final class CaptureService extends VpnService {
                 "misc:\n  log-level: warn\n  max-session-count: 128\n";
             try (OutputStream output = new FileOutputStream(config)) { output.write(yaml.getBytes(StandardCharsets.UTF_8)); }
             if (stopping) return;
-            Builder builder = new Builder().setSession("洛克同机助手").setMtu(1500)
+            Builder builder = new Builder().setSession("洛克辅助工具").setMtu(1500)
                 .addAddress("198.18.0.1", 32).addAddress("fd00:726f:636f::1", 128)
                 .addRoute("0.0.0.0", 0).addRoute("::", 0)
                 .addAllowedApplication(selected).setBlocking(false);
@@ -290,7 +290,8 @@ public final class CaptureService extends VpnService {
             overlayWeb.setVisibility(overlayExpanded ? View.VISIBLE : View.GONE);
             collapse.setVisibility(overlayExpanded ? View.VISIBLE : View.GONE);
             dismiss.setVisibility(overlayExpanded ? View.VISIBLE : View.GONE);
-            handle.setText(overlayExpanded ? "洛克助手 · 拖动" : "洛克\n助手");
+            handle.setTextSize(overlayExpanded ? 12 : 10);
+            handle.setText(overlayExpanded ? "洛克辅助工具 · 拖动" : "洛克\n辅助工具");
             if (overlayExpanded) {
                 overlayWeb.onResume();
                 if (overlayWeb.getUrl() == null)

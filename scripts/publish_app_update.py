@@ -63,7 +63,7 @@ def verify_desktop(work, output):
         raise RuntimeError('请在 Windows 构建机验证桌面后发布')
     isolated = 'ROCO_VERIFY_PROFILE_ROOT' in (work / 'overlay/desktop.js').read_text(encoding='utf8')
     if not isolated:
-        query = "@(Get-Process -Name '洛克PVP' -ErrorAction SilentlyContinue).Count"
+        query = "@(Get-Process -Name '洛克辅助工具','洛克PVP' -ErrorAction SilentlyContinue).Count"
         active = subprocess.run(['powershell.exe', '-NoProfile', '-NonInteractive', '-Command', query],
                                 capture_output=True, text=True, check=True, timeout=20)
         if active.stdout.strip() != '0':
@@ -81,7 +81,7 @@ def verify_desktop(work, output):
                    LOCALAPPDATA=str(profile / 'Local'))
     started = time.time()
     with (work / 'publish-desktop.stdout.log').open('wb') as out, (work / 'publish-desktop.stderr.log').open('wb') as err:
-        child = subprocess.Popen([str(output / 'win-unpacked/洛克PVP.exe'), '--verify-desktop'],
+        child = subprocess.Popen([str(output / 'win-unpacked/洛克辅助工具.exe'), '--verify-desktop'],
                                  cwd=output, env=env, stdout=out, stderr=err, creationflags=subprocess.CREATE_NO_WINDOW)
         try:
             code = child.wait(timeout=55)
@@ -145,9 +145,9 @@ def publish(build_id, notes_file=None, dry_run=False):
     if release and '[WITHDRAWN_DO_NOT_PUBLISH]' in (release.get('body') or ''):
         raise RuntimeError('此候选已撤回，请使用新的修正版本号')
     if release is None:
-        notes = Path(notes_file).read_text('utf-8') if notes_file else '洛克PVP 辅助工具更新。可在设置中下载、校验后安装并重启；使用当前辅助工具的统一游戏规则。'
+        notes = Path(notes_file).read_text('utf-8') if notes_file else '洛克辅助工具更新。可在设置中下载、校验后安装并重启；使用当前辅助工具的统一游戏规则。'
         release = request('POST', base + '/releases', token,
-                          {'tag_name': tag, 'name': '洛克PVP ' + version, 'body': notes, 'draft': True, 'prerelease': False})
+                          {'tag_name': tag, 'name': '洛克辅助工具 ' + version, 'body': notes, 'draft': True, 'prerelease': False})
     assets = {a['name']: a for a in release['assets']}
     receipts = []
     for p in files:

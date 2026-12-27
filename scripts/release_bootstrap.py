@@ -266,7 +266,7 @@ def main(mount_resources):
     os.environ['ROCO_RELEASE'] = '1'
     os.environ.pop('PYTHONPATH', None)
     if len(sys.argv) < 2:
-        raise SystemExit('请从洛克PVP桌面入口启动')
+        raise SystemExit('请从洛克辅助工具桌面入口启动')
     command, args = sys.argv[1], sys.argv[2:]
     if command == 'capture-control':
         return _capture_control(args)

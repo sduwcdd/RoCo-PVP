@@ -12,6 +12,33 @@ function electronEnv(overrides = {}) {
   delete env.ELECTRON_RUN_AS_NODE
   return env
 }
+function registerPanelKeys ({ globalShortcut, dialog }, callbacks) {
+  const labels = { through: '切换鼠标穿透', reset: '恢复面板位置', close: '关闭面板', toggle: '打开或关闭面板', visible: '显示或隐藏面板', split: '切换分栏' }
+  const result = {}
+  const warnings = []
+  const keys = { through: 8, reset: 9, close: 10, toggle: 10, visible: 4, split: 3 }
+  for (const [action, callback] of Object.entries(callbacks)) {
+    const key = keys[action]
+    const options = ['Ctrl+Shift+F' + key, 'Ctrl+Shift+F' + (key > 4 ? key - 3 : key - 2), 'Ctrl+Alt+Shift+F' + key]
+    const active = options.find(accelerator => {
+      try { return globalShortcut.register(accelerator, callback) } catch (_) { return false }
+    })
+    result[action] = active || ''
+    if (active !== options[0]) {
+      warnings.push(labels[action] + '的 ' + options[0] + ' 被占用或不可用。' +
+        (active ? '已改用 ' + active + '。' : '备用键也不可用。'))
+    }
+  }
+  result.warning = warnings.join('\n')
+  if (warnings.length) {
+    dialog.showMessageBox({
+      type: 'warning', title: '洛克辅助工具', message: '面板快捷键冲突或不可用',
+      detail: result.warning + (callbacks.toggle ? '\n重启助手可重新检测。' : '\n关闭并重新打开面板可重新检测。'), buttons: ['知道了']
+    })
+  }
+  return result
+}
+
 function waitForHud(child, timeout = 15000) {
   return new Promise((resolve, reject) => {
     const sides = new Set()
@@ -282,4 +309,4 @@ class DesktopServices {
       hudCount, lastError: this.lastError, logs: this.entries.slice(-35) }
   }
 }
-module.exports = { DesktopServices, fetchJson, readJson, electronEnv, waitForHud, tail }
+module.exports = { DesktopServices, fetchJson, readJson, electronEnv, waitForHud, registerPanelKeys, tail }

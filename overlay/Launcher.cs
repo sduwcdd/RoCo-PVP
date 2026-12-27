@@ -3,8 +3,8 @@ using System.Diagnostics;
 using System.IO;
 using System.Reflection;
 using System.Windows.Forms;
-[assembly: AssemblyTitle("洛克PVP")]
-[assembly: AssemblyProduct("洛克PVP 对战助手")]
+[assembly: AssemblyTitle("洛克辅助工具")]
+[assembly: AssemblyProduct("洛克辅助工具")]
 [assembly: AssemblyDescription("迪莫 · 工作台与实战连接控制台")]
 [assembly: AssemblyVersion("1.0.0.0")]
 
@@ -30,7 +30,7 @@ internal static class Launcher
         }
         catch (Exception error)
         {
-            MessageBox.Show(error.Message, "Roco PVP - Startup error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show(error.Message, "洛克辅助工具 - Startup error", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 }

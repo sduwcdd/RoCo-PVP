@@ -1,0 +1,206 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src blob:; style-src 'unsafe-inline'; media-src blob:; img-src data: blob:; connect-src blob:">
+<title>洛克直播伤害估计器</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:3vw;max-width:1100px;background:#101922;color:#f5f9fc;font:15px/1.6 system-ui}
+h1{font-size:clamp(23px,4vw,34px);margin:0}p,small,footer{color:#afc2d1}header,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between}
+section,details{background:#1a2937;border:1px solid #304354;padding:18px;border-radius:14px;margin:12px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}label{display:block;flex:1;min-width:100px}
+input,button,select{font:inherit;border-radius:8px;padding:8px 12px;background:#101922;border:1px solid #435969;color:inherit}input{width:100%}button,summary{cursor:pointer}button:hover,button.active{border-color:#66ead3;color:#66ead3}button.primary{background:#77ebd0;color:#10231f;font-weight:bold}
+output{display:block;color:#77ebd0;font-size:30px;font-weight:700;margin:8px 0}section+section output{color:#ffcd87}
+canvas{width:100%;touch-action:none;cursor:crosshair}video{display:none}#status{color:#ffcd87}ol{padding-left:24px}small{display:block;min-height:24px}
+@media(max-width:680px){.grid{display:block}section{padding:12px}}
+</style>
+<header><h1>洛克直播伤害估计器</h1><button id="reset">新对局</button></header>
+<p>60 级对战 · 本机离线计算 · <span id="version"></span></p>
+<div class="grid" id="sides"></div>
+<datalist id="pets"></datalist><datalist id="moves"></datalist>
+<details open><summary>画面识别</summary>
+<p>选择游戏或直播窗口，再依次拖框圈住两侧精灵名和出招提示中的技能名。每框只留一行名称。两侧共用提示时，请手动在对应一侧输入技能。也可直接在上方输入。</p>
+<div class="row"><button class="primary" id="share">选择画面</button><button id="stop">停止共享</button><select aria-label="框选区域" id="zone"></select><button id="clear">移除当前框</button></div>
+<p id="status" role="status">尚未共享画面</p><video muted playsinline></video><canvas hidden></canvas>
+</details>
+<details open><summary>实测对照</summary>
+<p>输入实际扣血总量，按同一对阵、同一攻击类别筛选攻防组合。只记录完整命中且未溢出的基础伤害。换人、强化、天气等变化后请清空校准。动态威力、特性、减伤和额外连击需另行核对。</p>
+<button id="undo">撤销上一条</button> <button id="forget">清空校准</button><ol id="history"></ol></details>
+<footer>数据来自本地对战模型与 BWIKI 快照。文字识别使用 Tesseract.js 5.1.1、Tesseract.js-core 和简体中文语言包（Apache 2.0）。画面不会上传。</footer>
+<details><summary>第三方许可 · Apache 2.0</summary><pre style="white-space:pre-wrap">/*LICENSE*/</pre></details>
+<script>
+'use strict'
+const model=/*MODEL*/, assets=/*OCR*/
+const $=id=>document.getElementById(id)
+const sides=['左方','右方'], zones=['pet0','pet1','move0','move1']
+$('version').textContent='资料版本 '+model.version.slice(0,8)
+for(const list of ['pets','moves']){
+  for(const name of Object.keys(model[list])) $(list).append(new Option(name,name))
+}
+for(const [i,side] of sides.entries()){
+  $('sides').insertAdjacentHTML('beforeend',`<section><div class="row">
+    <label>${side}精灵<input autocomplete="off" id="pet${i}" list="pets" placeholder="选择形态"></label>
+    <label>使用技能<input autocomplete="off" id="move${i}" list="moves" placeholder="输入技能名"></label></div>
+    <output id="out${i}" aria-live="polite"></output><small id="info${i}"></small>
+    <div class="row"><label><input aria-label="${side}造成的实际扣血" id="loss${i}" type="number" min="1" placeholder="实际扣血"></label>
+    <button id="add${i}">记录${side}伤害</button></div></section>`)
+  $('add'+i).onclick=()=>record(i)
+}
+let historyRows=[]
+function clearMove(id){
+  const move='move'+id.at(-1)
+  $(move).value='';delete votes[move]
+}
+function estimate(i){
+  const a=$('pet'+i).value.trim(), b=$('pet'+(1-i)).value.trim(), name=$('move'+i).value.trim()
+  const attacker=model.pets[a], defender=model.pets[b], move=model.moves[name]
+  if(!attacker?.panels || !defender?.panels || !Object.hasOwn(model.moves,name)) return {error:'请选择双方形态和技能'}
+  if(!move.power) return {error:'无直接伤害或缺少固定威力'}
+  if(!['physical','magical'].includes(move.kind)) return {error:'需先确定实际攻击类别'}
+  const stat=move.kind==='physical'?'phy':'mag'
+  const rate=defender.rates[move.skillType]
+  const mult=(move.ignoreResistance && rate>0 && rate<1?1:rate)*(attacker.types.includes(move.skillType)?model.stab:1)
+  const key=JSON.stringify([i,a,b,stat]), prior=historyRows.filter(row=>row.key===key)
+  const damage=(atk,def)=>Math.floor(Math.round(atk*move.power*mult*(37/41))/def)*move.hits
+  let low=Infinity,high=0
+  const possible=new Set()
+  for(const atk of attacker.panels[stat+'Atk']) for(const def of defender.panels[stat+'Def']){
+    if(!prior.every(row=>row.damage(atk,def)===row.loss)) continue
+    const d=damage(atk,def)
+    possible.add(d)
+    low=Math.min(low,d); high=Math.max(high,d)
+  }
+  return {key,damage,possible,low,high,label:sides[i]+' '+a+' → '+b+' · '+name,
+    info:[stat==='phy'?'物攻':'魔攻',move.power+' 威力 × '+move.hits+' 段','倍率 '+mult,prior.length+' 条校准'].join(' · ')}
+}
+function render(){
+  for(const i of [0,1]){
+    const r=estimate(i)
+    $('out'+i).textContent=r.error?'—':(r.low===r.high?r.low:r.low+' – '+r.high)+' 伤害'
+    $('info'+i).textContent=r.error||r.info
+    $('add'+i).disabled=!!r.error
+  }
+  $('history').replaceChildren(...historyRows.slice().reverse().map(row=>{
+    const li=document.createElement('li');li.textContent=row.text;return li
+  }))
+}
+function record(i){
+  const r=estimate(i), loss=Number($('loss'+i).value)
+  if(r.error || !Number.isSafeInteger(loss) || loss<1) return $('info'+i).textContent='请填写正整数扣血量'
+  const fits=r.possible.has(loss)
+  historyRows.push({key:fits?r.key:null,damage:r.damage,loss,
+    text:r.label+'　预测 '+r.low+'–'+r.high+'，实测 '+loss+(fits?'':'（与模型冲突，未校准）')})
+  $('loss'+i).value='';render()
+}
+$('undo').onclick=()=>{historyRows.pop();render()}
+$('forget').onclick=()=>{historyRows=[];render()}
+$('reset').onclick=()=>{document.querySelectorAll('input').forEach(el=>el.value='');votes={};$('forget').click()}
+for(const id of zones){
+  $('zone').add(new Option(sides[+id.at(-1)]+(id.startsWith('pet')?'精灵':'技能'),id))
+  $(id).oninput=()=>{
+    delete boxes[id];delete votes[id]
+    if(id.startsWith('pet')) clearMove(id)
+    $('loss0').value=$('loss1').value=''
+    render()
+  }
+}
+render()
+const video=document.querySelector('video'), canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d')
+let boxes={},votes={},start,worker,session=0
+function bytes(name){return Uint8Array.from(atob(assets[name]),c=>c.charCodeAt(0))}
+function script(...parts){return URL.createObjectURL(new Blob(parts,{type:'text/javascript'}))}
+async function initOCR(){
+  const lib=document.createElement('script')
+  await new Promise((ok,fail)=>{lib.onload=ok;lib.onerror=fail;lib.src=script(bytes('tesseract.min.js'));document.head.append(lib)})
+  // Supply the bundled language file inside the worker, including on file://.
+  const localLanguage = `self.fetch=async url=>{
+    if(!String(url).endsWith('/chi_sim.traineddata.gz'))throw Error('未知语言包')
+    return new Response(Uint8Array.from(atob('${assets['chi_sim.traineddata.gz']}'),c=>c.charCodeAt(0)))
+  };
+`
+  const w=await Tesseract.createWorker('chi_sim',1,{
+    workerPath:script(localLanguage,bytes('tesseract-core-lstm.wasm.js'),bytes('worker.min.js')),
+    workerBlobURL:false,cacheMethod:'none'})
+  await w.setParameters({tessedit_pageseg_mode:'7',tessedit_char_whitelist:[...new Set([...Object.keys(model.pets),...Object.keys(model.moves)].join(''))].join('')})
+  return w
+}
+function point(e){
+  const rect=canvas.getBoundingClientRect()
+  return [Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width)),Math.max(0,Math.min(1,(e.clientY-rect.top)/rect.height))]
+}
+function box(e){
+  const [x,y]=point(e),[a,b]=start
+  return [Math.min(x,a),Math.min(y,b),Math.abs(a-x),Math.abs(b-y)]
+}
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);start=point(e)}
+canvas.onpointermove=e=>{if(start)paint(box(e))}
+canvas.onpointerup=e=>{
+  if(!start)return
+  const area=box(e);start=null
+  if(area[2]*canvas.width<12||area[3]*canvas.height<8)return
+  const id=$('zone').value
+  boxes[id]=area;delete votes[id];$(id).value='';render()
+  $('zone').selectedIndex=($('zone').selectedIndex+1)%4;paint()
+}
+$('clear').onclick=()=>{delete boxes[$('zone').value];paint()}
+function paint(draft){
+  if(!video.videoWidth)return
+  canvas.width=video.videoWidth;canvas.height=video.videoHeight
+  ctx.drawImage(video,0,0)
+  for(const [id,area] of Object.entries(draft?{...boxes,[$('zone').value]:draft}:boxes)){
+    ctx.strokeStyle=id.endsWith('0')?'#77ebd0':'#ffcd87';ctx.lineWidth=3
+    ctx.strokeRect(...area.map((v,i)=>v*(i%2?canvas.height:canvas.width)))
+  }
+}
+function match(id,text){
+  const clean=s=>s.replace(/[\s！!·（）()]/g,'')
+  const names=Object.keys(id.startsWith('pet')?model.pets:model.moves).filter(n=>clean(n)===clean(text))
+  return names.length===1?names[0]:''
+}
+async function scan(token){
+  if(token!==session)return
+  if(!start)paint()
+  if(!Object.keys(boxes).length){setTimeout(()=>scan(token),250);return}
+  try{
+    const frame=document.createElement('canvas')
+    frame.width=video.videoWidth;frame.height=video.videoHeight
+    frame.getContext('2d').drawImage(video,0,0)
+    for(const [id,area] of Object.entries(boxes)){
+      if(token!==session)return
+      if(boxes[id]!==area)continue
+      const crop=document.createElement('canvas')
+      crop.width=Math.min(1600,Math.round(64*area[2]*video.videoWidth/(area[3]*video.videoHeight)));crop.height=64
+      crop.getContext('2d').drawImage(frame,...area.map((v,i)=>v*(i%2?frame.height:frame.width)),0,0,crop.width,64)
+      const {data}=await worker.recognize(crop)
+      if(token!==session || boxes[id]!==area)continue
+      const name=data.confidence>=55?match(id,data.text):''
+      if(name && (name===votes[id] || (id.startsWith('move') && data.confidence>=90)) && $(id).value!==name){
+        $(id).value=name
+        if(id.startsWith('pet'))clearMove(id)
+        $('loss0').value=$('loss1').value=''
+        render()
+      }
+      votes[id]=name
+      $('status').textContent='识别中 · '+zones.filter(k=>boxes[k]).map(k=>votes[k]||'待识别').join(' / ')+' · 保留上次结果，手输可解除对应框'
+    }
+    setTimeout(()=>scan(token),250)
+  }catch(err){if(token===session){stop();$('status').textContent='识别中断，可手输或重新选择画面。'+err.message}}
+}
+function stop(){
+  session++;video.srcObject?.getTracks().forEach(t=>t.stop());video.srcObject=null
+  canvas.hidden=true;boxes={};votes={};start=null
+  $('status').textContent='已停止共享，保留最后一次结果'
+}
+$('stop').onclick=stop
+$('share').onclick=async()=>{
+  stop();const token=session
+  try{
+    const stream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:false})
+    if(token!==session){stream.getTracks().forEach(t=>t.stop());return}
+    video.srcObject=stream;stream.getVideoTracks()[0].onended=stop
+    await video.play();if(token!==session)return
+    canvas.hidden=false;paint();$('status').textContent='正在加载本地中文识别…'
+    worker??=await initOCR()
+    if(token!==session)return
+    $('status').textContent='请在下方画面拖框';scan(token)
+  }catch(err){if(token===session){stop();$('status').textContent='未启动识别，可手动输入。'+err.message}}
+}
+</script></html>

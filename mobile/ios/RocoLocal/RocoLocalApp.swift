@@ -13,7 +13,7 @@ struct LocalPanel: View {
     var body: some View {
         VStack(spacing: 10) {
             HStack {
-                Text("洛克 · 本机助手").font(.headline)
+                Text("洛克辅助工具").font(.headline)
                 Spacer()
                 Button("画中画") { preview.start() }.disabled(!preview.possible)
                     .accessibilityHint("只读状态视频；完整操作请在助手内进行")
